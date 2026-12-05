@@ -61,7 +61,23 @@ jobs:
           echo "Building pomodoro-v${VERSION}.apk"
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          # Maven Central occasionally rate-limits shared runner IPs (HTTP 429),
+          # which fails dependency resolution before any compilation happens.
+          # Retry with backoff instead of failing the whole release.
+          for attempt in 1 2 3; do
+            echo "::group::Build attempt ${attempt}"
+            if flutter build apk --release; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            delay=$(( attempt * 30 ))
+            echo "Attempt ${attempt} failed; retrying in ${delay}s"
+            sleep "${delay}"
+          done
+          echo "error: release APK build failed after 3 attempts" >&2
+          exit 1
 
       - name: Collect and rename APK
         run: |
