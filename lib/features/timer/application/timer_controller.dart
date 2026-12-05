@@ -1,0 +1,186 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pomodoro/core/clock.dart';
+import 'package:pomodoro/core/database/database_providers.dart';
+import 'package:pomodoro/core/notifications/notification_providers.dart';
+import 'package:pomodoro/core/notifications/notification_service.dart';
+import 'package:pomodoro/features/activity_log/application/activity_controller.dart';
+import 'package:pomodoro/features/activity_log/domain/pomodoro_session.dart';
+import 'package:pomodoro/features/activity_log/domain/session_repository.dart';
+import 'package:pomodoro/features/settings/application/settings_providers.dart';
+import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
+import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
+import 'package:pomodoro/features/tasks/domain/task_repository.dart';
+import 'package:pomodoro/features/timer/application/timer_state.dart';
+import 'package:pomodoro/features/timer/domain/session_type.dart';
+import 'package:pomodoro/features/timer/domain/timer_engine.dart';
+
+/// How often the running timer re-reads the clock. Overridable so tests do not
+/// have to wait a real second.
+final Provider<Duration> tickIntervalProvider =
+    Provider<Duration>((ref) => const Duration(seconds: 1));
+
+final NotifierProvider<TimerController, TimerState> timerProvider =
+    NotifierProvider<TimerController, TimerState>(TimerController.new);
+
+/// Drives [TimerEngine] from the UI and persists finished focus sessions.
+///
+/// The engine is the source of truth; this class only schedules ticks, converts
+/// the engine to a [TimerState] and writes to the database.
+class TimerController extends Notifier<TimerState> {
+  late TimerEngine _engine;
+  Timer? _ticker;
+  bool _disposed = false;
+  bool _permissionRequested = false;
+
+  DateTime _now() => ref.read(clockProvider)();
+
+  @override
+  TimerState build() {
+    _disposed = false;
+    _stopTicker();
+
+    final PomodoroSettings settings = ref.watch(settingsProvider);
+    _engine = TimerEngine(settings: settings, now: _now());
+
+    ref.onDispose(() {
+      _disposed = true;
+      _stopTicker();
+    });
+
+    return _snapshot();
+  }
+
+  void _stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  void _schedule() {
+    _stopTicker();
+    if (_disposed || _engine.status != TimerStatus.running) return;
+
+    // A one-shot timer re-armed after every tick: no timer exists while the
+    // clock is stopped, which keeps background usage and tests clean.
+    _ticker = Timer(ref.read(tickIntervalProvider), _onTick);
+  }
+
+  void _onTick() {
+    if (_disposed) return;
+
+    final CompletedPhase? finished = _engine.tick(_now());
+    if (finished != null) {
+      unawaited(_handleFinished(finished));
+    }
+
+    state = _snapshot();
+    _schedule();
+  }
+
+  TimerState _snapshot() {
+    final DateTime now = _now();
+    return TimerState(
+      phase: _engine.phase,
+      status: _engine.status,
+      remaining: _engine.remaining(now),
+      phaseLength: _engine.phaseLength,
+      cyclePosition: _engine.cyclePosition,
+      taskId: _engine.taskId,
+    );
+  }
+
+  void start() {
+    if (!_permissionRequested) {
+      _permissionRequested = true;
+      unawaited(ref.read(notificationServiceProvider).requestPermission());
+    }
+
+    _engine.start(_now());
+    state = _snapshot();
+    _schedule();
+  }
+
+  void pause() {
+    _engine.pause(_now());
+    state = _snapshot();
+    _stopTicker();
+  }
+
+  void toggle() {
+    if (_engine.status == TimerStatus.running) {
+      pause();
+    } else {
+      start();
+    }
+  }
+
+  void reset() {
+    _engine.reset(_now());
+    state = _snapshot();
+    _stopTicker();
+  }
+
+  Future<void> skip() async {
+    final CompletedPhase? finished = _engine.skip(_now());
+
+    state = _snapshot();
+    _schedule();
+
+    if (finished != null) {
+      await _handleFinished(finished);
+    }
+  }
+
+  /// Links the current (and following) focus phases to a task. Null clears it.
+  void selectTask(int? taskId) {
+    _engine.taskId = taskId;
+    state = _snapshot();
+  }
+
+  Future<void> _handleFinished(CompletedPhase finished) async {
+    if (!finished.completed) return;
+
+    final bool isFocus = finished.type == SessionType.focus;
+
+    final NotificationService notifications =
+        ref.read(notificationServiceProvider);
+    final SessionRepository sessions = ref.read(sessionRepositoryProvider);
+    final TaskRepository tasks = ref.read(taskRepositoryProvider);
+
+    unawaited(
+      notifications.showPhaseComplete(
+        finished: finished.type,
+        next: _engine.phase,
+      ),
+    );
+
+    if (!isFocus) return;
+
+    try {
+      await sessions.add(
+        PomodoroSession(
+          type: finished.type,
+          startedAt: finished.startedAt,
+          endedAt: finished.endedAt,
+          plannedSeconds: finished.planned.inSeconds,
+          actualSeconds: finished.actual.inSeconds,
+          taskId: finished.taskId,
+        ),
+      );
+
+      final int? taskId = finished.taskId;
+      if (taskId != null) {
+        await tasks.incrementPomodoro(taskId);
+      }
+    } catch (_) {
+      // A failed write must never take the timer down with it.
+      return;
+    }
+
+    if (_disposed) return;
+
+    ref.invalidate(activityProvider);
+    ref.invalidate(tasksProvider);
+  }
+}

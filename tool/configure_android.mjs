@@ -273,6 +273,50 @@ function patchGradle() {
 }
 
 // ---------------------------------------------------------------------------
+// 4b. Core library desugaring
+// ---------------------------------------------------------------------------
+// flutter_local_notifications uses java.time, which does not exist on older
+// Android releases. Desugaring backports it; without this the release build
+// fails at :app:minifyReleaseWithR8 or at runtime on API < 26.
+const DESUGAR_DEPENDENCY = 'com.android.tools:desugar_jdk_libs:2.1.4';
+const DESUGAR_MARKER = 'desugar_jdk_libs';
+
+function patchDesugaring() {
+  const ktsPath = path.join(appDir, 'build.gradle.kts');
+  if (!existsSync(ktsPath)) {
+    fail('android/app/build.gradle.kts not found — run "flutter create --platforms=android" first');
+  }
+
+  const text = readFileSync(ktsPath, 'utf8');
+  if (text.includes(DESUGAR_MARKER)) {
+    info('desugaring: already enabled');
+    return;
+  }
+
+  const lines = text.split('\n');
+  const compileIdx = lines.findIndex((line) => /^\s*compileOptions\s*\{\s*$/.test(line));
+  if (compileIdx === -1) {
+    fail(
+      'could not find `compileOptions {` in build.gradle.kts — the Flutter template changed, ' +
+        'update tool/configure_android.mjs',
+    );
+  }
+
+  const indent = `${(lines[compileIdx].match(/^\s*/) ?? [''])[0]}    `;
+  lines.splice(compileIdx + 1, 0, `${indent}isCoreLibraryDesugaringEnabled = true`);
+
+  const patched = `${lines.join('\n').trimEnd()}
+
+dependencies {
+    coreLibraryDesugaring("${DESUGAR_DEPENDENCY}")
+}
+`;
+
+  writeFileSync(ktsPath, patched);
+  info(`desugaring: enabled with ${DESUGAR_DEPENDENCY}`);
+}
+
+// ---------------------------------------------------------------------------
 // 5. ProGuard rules
 // ---------------------------------------------------------------------------
 const PROGUARD_RULES = `# R8 keep rules for Flutter.
@@ -299,5 +343,6 @@ patchManifest();
 writeSigningMaterial();
 patchRepositories();
 patchGradle();
+patchDesugaring();
 writeProguardRules();
 console.log('Android configuration complete.');

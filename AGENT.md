@@ -4,7 +4,7 @@ Read this first when resuming. It records what exists, what is decided, what is
 forbidden, and what to do next. `TASKS.md` is the ordered plan; this file is the
 context that the plan does not carry.
 
-Last updated: 2026-12-05 (v0.1.1 released)
+Last updated: 2026-12-06 (Tasks 2–9 implemented; v0.2.0 not tagged yet)
 
 ---
 
@@ -12,18 +12,19 @@ Last updated: 2026-12-05 (v0.1.1 released)
 
 | Item | State |
 | --- | --- |
-| Stack | Flutter 3.50 (stable), Dart 3.4+, **no Material / no Cupertino**, Riverpod |
-| App code | Custom UI shell: timer tab with a working local countdown, tasks tab (in-memory), activity placeholder. No storage, no notifications yet |
+| Stack | Flutter 3.50 (stable), Dart 3.4+, **no Material / no Cupertino**, Riverpod, sqflite, shared_preferences, flutter_local_notifications |
+| App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker, persisted focus sessions), tasks with SQLite CRUD and rename, activity log with per-day stats, task selector on the timer, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
-| Latest release | `v0.1.1` — `pomodoro-v0.1.1-arm64.apk` (15.1 MB), `-arm32.apk` (12.6 MB) |
+| Latest release | `v0.1.1` — `pomodoro-v0.1.1-arm64.apk` (15.1 MB), `-arm32.apk` (12.6 MB). It predates the data layer |
 | Signing | Release-signed, certificate `CN=Pomodoro`, valid until 2054 |
-| CI | Green. `analyze` → `test` → `build apk --release --split-per-abi` → release |
-| Next task | **Task 2 — settings and core models** (see `TASKS.md`) |
+| CI | `analyze` → `test` → `build apk --release --split-per-abi` → release |
+| Next task | **Task 11 — test suite completion**, then cut `v0.2.0` (Task 14 remainder) |
 
-Done: Task 1 (Flutter migration), Task 10 (Android config), Task 12 (workflow),
-Task 13 (docs), Task 14 (first release), Task 16 (signing + shrinking),
-Task 17 (signed splits), Task 18 (custom design system).
-Open: Tasks 2–9, 11, 15.
+Done: Task 1 (Flutter migration), Tasks 2–9 (settings, storage, engine,
+controller, tasks, activity, notifications, UI polish), Task 10 (Android
+config), Task 12 (workflow), Task 13 (docs), Task 14 (first release), Task 16
+(signing + shrinking), Task 17 (signed splits), Task 18 (custom design system).
+Open: Task 11, Task 15, and the on-device checks in Tasks 8 and 14.
 
 ## 2. Hard rules
 
@@ -115,7 +116,32 @@ shadows except the accent glow, no cards, hierarchy by opacity, motion only on
 action or state change. If a new screen needs a container, it uses `GlassPanel`
 rather than inventing a second surface style.
 
-## 8. How to resume
+## 8. Data and state
+
+```
+lib/core/database/app_database.dart    schema v1 (tasks, sessions), PRAGMA foreign_keys
+lib/core/database/database_providers   appDatabase / taskRepository / sessionRepository
+lib/core/clock.dart                    clockProvider — the only place DateTime.now is read
+lib/core/notifications/                NotificationService + Local/Noop implementations
+lib/features/<feature>/{domain,data,application,presentation}
+```
+
+- Riverpod 2 without codegen: `Notifier` for settings and the timer,
+  `AsyncNotifier` for tasks and activity. No `StateNotifier`, no `.g.dart`.
+- `TimerEngine` takes `now` on every call and never reads the clock; the
+  controller is the only place that does (`clockProvider`), which is what makes
+  a 25-minute phase testable in 60 ms.
+- Widget tests override `taskRepositoryProvider`, `sessionRepositoryProvider`
+  and `notificationServiceProvider` with the fakes in
+  `test/support/fake_repositories.dart`; database tests use
+  `sqflite_common_ffi` against a temp file.
+- A skipped phase is reported with `completed: false` and never written to the
+  log.
+- `flutter_local_notifications` needs core-library desugaring; that patch lives
+  in `tool/configure_android.mjs` (`patchDesugaring`), not in a checked-in
+  Gradle file.
+
+## 9. How to resume
 
 1. Read `TASKS.md`, find the first unchecked task.
 2. Read the relevant feature folder under `lib/features/`.

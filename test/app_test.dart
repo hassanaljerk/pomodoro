@@ -2,26 +2,45 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pomodoro/app.dart';
+import 'package:pomodoro/core/database/database_providers.dart';
+import 'package:pomodoro/core/notifications/notification_providers.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
-const Widget _app = ProviderScope(child: PomodoroApp());
+import 'support/fake_repositories.dart';
+
+Widget buildApp({
+  FakeTaskRepository? tasks,
+  FakeSessionRepository? sessions,
+}) {
+  return ProviderScope(
+    overrides: <Override>[
+      taskRepositoryProvider.overrideWithValue(tasks ?? FakeTaskRepository()),
+      sessionRepositoryProvider
+          .overrideWithValue(sessions ?? FakeSessionRepository()),
+      notificationServiceProvider
+          .overrideWithValue(RecordingNotificationService()),
+    ],
+    child: const PomodoroApp(),
+  );
+}
 
 int _tabIndex(WidgetTester tester) =>
     tester.widget<IndexedStack>(find.byType(IndexedStack)).index ?? 0;
 
 void main() {
   testWidgets('boots into the timer tab', (WidgetTester tester) async {
-    await tester.pumpWidget(_app);
+    await tester.pumpWidget(buildApp());
 
     expect(find.byKey(const ValueKey<String>('timer-screen')), findsOneWidget);
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text('Focus'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+    expect(find.text('No task selected'), findsOneWidget);
   });
 
   testWidgets('the floating pill switches tabs', (WidgetTester tester) async {
-    await tester.pumpWidget(_app);
+    await tester.pumpWidget(buildApp());
     expect(_tabIndex(tester), 0);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
@@ -38,7 +57,7 @@ void main() {
   });
 
   testWidgets('adding a task puts it in the list', (WidgetTester tester) async {
-    await tester.pumpWidget(_app);
+    await tester.pumpWidget(buildApp());
     await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
     await tester.pumpAndSettle();
 
@@ -61,8 +80,9 @@ void main() {
     expect(find.text('No tasks yet'), findsNothing);
   });
 
-  testWidgets('start runs the countdown and pause resumes it', (WidgetTester tester) async {
-    await tester.pumpWidget(_app);
+  testWidgets('start runs the countdown and pause resumes it',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(buildApp());
 
     await tester.tap(find.text('Start'));
     await tester.pump();
@@ -78,7 +98,7 @@ void main() {
   });
 
   testWidgets('skip moves to the break phase', (WidgetTester tester) async {
-    await tester.pumpWidget(_app);
+    await tester.pumpWidget(buildApp());
 
     await tester.tap(find.byType(GhostIconButton).at(1));
     await tester.pump();

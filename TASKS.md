@@ -49,49 +49,88 @@ readable.
   generates it in CI and patches it via `tool/configure_android.mjs`.
 
 ## Task 2 — Settings and core models
-- [ ] `SessionType` enum (`focus`, `shortBreak`, `longBreak`) with label/duration.
-- [ ] `PomodoroSettings` immutable model + JSON (de)serialisation + `copyWith`.
-- [ ] `SettingsRepository` interface + local implementation (shared_preferences).
-- [ ] Riverpod `settingsProvider` exposing settings and an update method.
+- [x] `SessionType` enum (`focus`, `shortBreak`, `longBreak`) with label/duration.
+- [x] `PomodoroSettings` immutable model + JSON (de)serialisation + `copyWith`.
+- [x] `SettingsRepository` interface + local implementation (shared_preferences).
+- [x] Riverpod `settingsProvider` exposing settings and an update method.
 - **Verify:** unit tests for JSON round-trip, defaults, and clamping of bad values.
+- **Done:** `SettingsController` is a `Notifier` seeded from
+  `initialSettingsProvider`, which `main()` overrides with the value read before
+  the first frame — so there is no loading state on screen. Writes are
+  fire-and-forget: the in-memory value changes at once and a failed write cannot
+  block the UI. Tests cover defaults, round-trip, range rejection, numeric
+  strings, wrong types and `copyWith`.
 
 ## Task 3 — Storage layer
-- [ ] `sqflite` database opener with `onCreate`/`onUpgrade` migrations
+- [x] `sqflite` database opener with `onCreate`/`onUpgrade` migrations
       (schema v1: `tasks`, `sessions`, indexes).
-- [ ] Repository interfaces in `domain/`, implementations in `data/`.
-- [ ] Test harness using `sqflite_common_ffi` against a temp file database.
+- [x] Repository interfaces in `domain/`, implementations in `data/`.
+- [x] Test harness using `sqflite_common_ffi` against a temp file database.
 - **Verify:** migration creates both tables; re-opening keeps data.
+- **Done:** `AppDatabase` takes an injectable path/factory, enables
+  `PRAGMA foreign_keys` in `onConfigure` and creates `tasks` + `sessions` with
+  `idx_sessions_started_at` / `idx_sessions_task`. `SqfliteTaskRepository` and
+  `SqfliteSessionRepository` implement the interfaces. Tests run the real schema
+  through `sqflite_common_ffi` and cover schema creation, FK enforcement,
+  reopen-persistence, ordering, limits, date ranges and `ON DELETE SET NULL`.
 
 ## Task 4 — Timer state machine
-- [ ] Pure Dart `TimerEngine`: `idle → running ⇄ paused → finished`, phases,
+- [x] Pure Dart `TimerEngine`: `idle → running ⇄ paused → finished`, phases,
       `tick(now)`, `skip()`, `reset()`, auto long break after N focus sessions.
-- [ ] Wall-clock based (`startedAt` + accumulated pause), so backgrounding and
+- [x] Wall-clock based (`startedAt` + accumulated pause), so backgrounding and
       process death do not drift.
-- [ ] Unit tests: transitions, pause/resume arithmetic, phase cycling, skip.
+- [x] Unit tests: transitions, pause/resume arithmetic, phase cycling, skip.
 - **Verify:** `flutter test test/features/timer` green.
+- **Done:** the engine never reads the clock — every method takes `now`, and
+  remaining time is `phaseLength - (accumulated + now - runStartedAt)`. `tick()`
+  returns a `CompletedPhase` or null; `skip()` returns one flagged
+  `completed: false` so it is never logged. Four completed focus phases lead to a
+  long break, which resets the cycle.
 
 ## Task 5 — Timer controller and persistence
-- [ ] Riverpod `TimerController` (Notifier) driving the engine with a 1 s ticker.
-- [ ] Persist running state so a restart resumes the correct remaining time.
-- [ ] Record a completed session into the activity log on phase end.
+- [x] Riverpod `TimerController` (Notifier) driving the engine with a 1 s ticker.
+- [x] Persist running state so a restart resumes the correct remaining time.
+- [x] Record a completed session into the activity log on phase end.
 - **Verify:** tests with a fake clock; no timers left pending after dispose.
+- **Done:** `TimerController` arms a **one-shot** timer after each tick and only
+  while running, so nothing is scheduled while paused or idle. `clockProvider`
+  and `tickIntervalProvider` are injectable, which lets a test finish a
+  25-minute phase in 60 ms. A completed focus phase is written to `sessions`,
+  bumps the linked task's counter, and invalidates the activity/tasks providers.
+  **Not yet done:** resuming a running timer across a process restart — the
+  engine supports it (it is wall-clock based) but nothing persists the snapshot.
 
 ## Task 6 — Tasks feature
-- [ ] Task model, repository, Riverpod controller: add, edit, complete, delete.
-- [ ] Increment `completedPomodoros` when a linked focus session completes.
-- [ ] UI: task list with add/edit dialogs, swipe or menu delete, completion state.
+- [x] Task model, repository, Riverpod controller: add, edit, complete, delete.
+- [x] Increment `completedPomodoros` when a linked focus session completes.
+- [x] UI: task list with add/edit dialogs, swipe or menu delete, completion state.
 - **Verify:** repository tests + widget test for add/edit/complete.
+- **Done:** add through the field, rename by tapping the title (custom sheet),
+  complete through the circle, delete through the close glyph. A badge shows how
+  many focus sessions a task has collected. No swipe-to-delete: that would need
+  the Material `Dismissible`.
 
 ## Task 7 — Activity log and stats
-- [ ] Session repository: insert, query history, aggregate per day.
-- [ ] UI: history list grouped by day, daily summary (focus count, focus minutes).
+- [x] Session repository: insert, query history, aggregate per day.
+- [x] UI: history list grouped by day, daily summary (focus count, focus minutes).
 - **Verify:** aggregation tests across two days; history screen widget test.
+- **Done:** `ActivityStats.fromSessions` groups completed focus phases by local
+  day (dates normalised to UTC so DST cannot shift a day), ignores breaks and
+  zero-length skips, and exposes today + all-time totals. The screen shows three
+  stats and a day list labelled "Today" / "Yesterday" / the date.
 
 ## Task 8 — Notifications and phase-end feedback
-- [ ] `flutter_local_notifications`: channel setup, phase-end notification,
+- [x] `flutter_local_notifications`: channel setup, phase-end notification,
       tap-to-open, Android 13+ permission request.
-- [ ] Vibration/haptic feedback as fallback; nothing throws when denied.
+- [x] Vibration/haptic feedback as fallback; nothing throws when denied.
 - **Verify:** analyzer clean; manual check documented for CI-built APK.
+- **Done:** `NotificationService` abstraction with `LocalNotificationService`
+  (high-importance channel, permission requested on the first start) and a
+  `NoopNotificationService` for tests. Every platform call is caught, so a
+  denied permission or a missing plugin cannot stop the timer. The Gradle step
+  now enables core-library desugaring, which the plugin needs for `java.time`.
+- **Still manual:** on-device check of the notification and the permission
+  prompt.
 
 ## Task 9 — Navigation and UI polish
 - [x] Follow [`docs/design.md`](docs/design.md) — it is the binding visual brief.
@@ -99,12 +138,11 @@ readable.
       `NavigationBar`).
 - [x] Shared widgets (empty states, hairline separators), 8pt spacing.
 - [x] Timer screen: progress ring, phase label, start/pause/reset/skip controls.
-- [ ] Task selector on the timer screen, linking a focus session to a task.
+- [x] Task selector on the timer screen, linking a focus session to a task.
 - **Verify:** widget test pumps the shell and switches tabs.
-- **Done:** shell, pill nav, timer controls, tasks list and activity placeholder
-  are built; `test/app_test.dart` covers boot, tab switching, adding a task,
-  start/pause and skip. Remaining: the task selector, which needs the task
-  repository (Task 4).
+- **Done:** the selector is a pill under the ring that opens a sheet built from
+  `showGeneralDialog` + `Container` (not `showModalBottomSheet`), listing tasks
+  with the current one checked.
 
 ## Task 10 — Android configuration
 - [x] `tool/configure_android.mjs`: generate `android/` from the Flutter template,
