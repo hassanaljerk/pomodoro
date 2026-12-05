@@ -94,16 +94,17 @@ readable.
 - **Verify:** analyzer clean; manual check documented for CI-built APK.
 
 ## Task 9 — Navigation and UI polish
-- [ ] Follow [`docs/design.md`](docs/design.md) — it is the binding visual brief.
-- [ ] `NavigationBar` shell with Timer / Tasks / Activity tabs.
-- [ ] Shared widgets (empty states, section headers), consistent spacing.
-- [ ] Timer screen: progress ring, phase label, start/pause/reset/skip controls,
-      task selector for the current focus session.
+- [x] Follow [`docs/design.md`](docs/design.md) — it is the binding visual brief.
+- [x] Tab shell with Timer / Tasks / Activity (custom `PillNav`, no
+      `NavigationBar`).
+- [x] Shared widgets (empty states, hairline separators), 8pt spacing.
+- [x] Timer screen: progress ring, phase label, start/pause/reset/skip controls.
+- [ ] Task selector on the timer screen, linking a focus session to a task.
 - **Verify:** widget test pumps the shell and switches tabs.
-- **Foundation already in place:** `lib/core/theme/app_palette.dart` holds the
-  tokens, `app_theme.dart` derives both schemes from them, and the placeholder
-  timer screen already uses the field/numeral/tick direction. Phase tinting needs
-  a `ThemeExtension` — add it here, not before.
+- **Done:** shell, pill nav, timer controls, tasks list and activity placeholder
+  are built; `test/app_test.dart` covers boot, tab switching, adding a task,
+  start/pause and skip. Remaining: the task selector, which needs the task
+  repository (Task 4).
 
 ## Task 10 — Android configuration
 - [x] `tool/configure_android.mjs`: generate `android/` from the Flutter template,
@@ -205,3 +206,15 @@ readable.
   CN=Pomodoro` for both files, and each split is roughly half the universal size.
 - **Note:** the keystore is the app's identity. It lives outside the repo and is
   gitignored; losing it means this `applicationId` can never be updated again.
+
+## Task 18 — Custom UI without Material or Cupertino
+- [x] Replace `MaterialApp` with `WidgetsApp`; delete the Material theme layer.
+- [x] Design tokens: `core/design/app_colors.dart` (#0F1115, #181B22, #6366F1),
+      `app_spacing.dart` (strict 8pt), `app_text_styles.dart` (opacity hierarchy).
+- [x] Primitives: `Pressable` (scale/opacity feedback), `GlassPanel` (1px
+      hairline, no shadow), `AppButton`, `GhostIconButton`, `PillNav`,
+      `GlassTextField` (border + glow on focus), `RingProgress`, `AppIcon`
+      (path-drawn glyphs instead of the Material icon font).
+- [x] Rebuild the three tabs and the shell on those primitives.
+- **Verify:** `grep -rn "flutter/material.dart" lib test` is empty; CI runs
+  analyze, tests and the split build.

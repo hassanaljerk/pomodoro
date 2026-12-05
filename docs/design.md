@@ -1,107 +1,131 @@
-# Design plan — Pomodoro
+# Design system — Pomodoro
 
-Written before the UI work, following the `frontend-design` skill: plan, review
-against the generic defaults, then build. Re-read this before any screen work.
+Binding visual brief. Read before touching a screen.
 
-## Brief (derived — the owner gave no visual direction)
+## The hard rule
 
-- **Product:** a Pomodoro timer on a phone.
-- **Audience:** someone about to start focused work, often one-handed, often in
-  low light, glancing at the phone rather than studying it.
-- **Job of the screen:** show the remaining time legibly from arm's length, make
-  the next action obvious, and otherwise stay out of the way.
+**No Material, no Cupertino, no pre-built components.** That means no
+`Scaffold`, `AppBar`, `Card`, `ElevatedButton`, `TextButton`, `FloatingActionButton`,
+`SnackBar`, `ThemeData`, `Colors`, or `Icons`. Screens are built from
+`Container`, `Row`, `Column`, `Stack`, `CustomPaint`, `GestureDetector`,
+`AnimatedContainer` and `SafeArea`, with `WidgetsApp` supplying only what Flutter
+cannot function without (MediaQuery, Directionality, Navigator).
 
-## Concept: the instrument, not the app
+Icons are painted from paths (`core/widgets/app_icon.dart`); nothing depends on
+the Material icon font.
 
-A kitchen timer is a physical object you set and then ignore. The screen borrows
-that: a quiet, single-surface field, one number that carries all the weight, and
-a small physical trace of where you are in the cycle.
+## Brief
 
-**The one bold decision:** the field colour is the state. Focus, short break and
-long break each tint the whole background, so the phase is readable peripherally
-without reading a label. Everything else stays quiet.
+- **Product:** a Pomodoro timer used in short bursts, often one-handed, often in
+  low light.
+- **Job:** show the remaining time from arm's length, make the next action
+  obvious, stay out of the way otherwise.
+- **Constraint:** dark-only. A timer that flashes a white screen at 23:00 is a
+  failed timer.
+
+## Concept: an instrument in a dark room
+
+One deep field, one raised surface, one accent. The screen reads like a piece of
+hardware: a thin arc, a numeral, four dots. Nothing is boxed that does not need a
+box.
 
 ## Tokens
 
-### Colour
+### Colour (`core/design/app_colors.dart`)
 
-| Token | Light | Dark | Role |
-| --- | --- | --- | --- |
-| `field.focus` | `#E7ECE7` | `#16241F` | Focus phase background |
-| `field.shortBreak` | `#E7EBF1` | `#1B2230` | Short break background |
-| `field.longBreak` | `#ECE7EF` | `#241E2A` | Long break background |
-| `ink` | `#191C1A` | `#F2F4F2` | The numeral and primary text |
-| `inkMuted` | `#5C6560` | `#A8B2AC` | Phase label, secondary text |
-| `signal` | `#E9B949` | `#E9B949` | Running state, active cycle tick |
-| `signalInk` | `#1A1508` | `#1A1508` | Text on `signal` |
-| `outline` | `#B9C2BC` | `#3A4642` | Inactive ticks, dividers |
-
-Deliberately absent: pure black, pure white, gradients, shadows.
-
-### Type
-
-One family (the platform sans — Roboto), three roles, no serif:
-
-| Role | Size / weight | Notes |
+| Token | Value | Use |
 | --- | --- | --- |
-| Numeral | 96 / 300, `tabularFigures` | The only large element. Tabular figures stop the digits from shifting as time passes |
-| Phase label | 15 / 500, sentence case | Directly under the numeral |
-| Supporting | 13 / 400, muted | One line maximum |
+| `background` | `#0F1115` | Page field |
+| `surface` | `#181B22` | Panels, inputs, ghost buttons |
+| `surfaceRaised` | `#1F232C` | Pressed / nested |
+| `border` | `rgba(255,255,255,0.08)` | Every hairline |
+| `borderStrong` | `rgba(255,255,255,0.15)` | Focus rings, inactive ticks |
+| `accent` | `#6366F1` | State and the single primary action |
+| `accentMuted` | `rgba(99,102,241,0.18)` | Selection fill, glow |
+| `textPrimary` | `white @ 92%` | The numeral, task titles |
+| `textSecondary` | `white @ 62%` | Body |
+| `textTertiary` | `white @ 44%` | Labels, phase name |
+| `textDisabled` | `white @ 30%` | Hints, empty-state glyphs |
 
-A display face is deferred: bundling a font asset needs a verified build, and the
-platform sans with tabular figures already reads cleanly at 96pt.
+Two extra colours exist and are never decorative: `danger` and `success`.
 
-### Layout
+### Spacing (`core/design/app_spacing.dart`)
 
-Single column, centred on the optical centre (slightly above true centre), safe
-padding 24. Controls sit at thumb height, not under the numeral.
+Strict 8pt scale: `8, 16, 24, 32, 40, 48, 64`. A `4` half-step exists only for
+optical nudges inside dense rows. Radii: 12 (small), 20 (panels, inputs), 28,
+and a pill radius for buttons and nav.
+
+### Type (`core/design/app_text_styles.dart`)
+
+One family (platform sans). Hierarchy is size + weight + opacity, never rules or
+boxes.
+
+| Role | Size / weight | Opacity |
+| --- | --- | --- |
+| display (timer) | 72 / 200, tracking -2.4 | 92% |
+| title | 22 / 600 | 92% |
+| body | 15 / 400 | 62% |
+| label | 13 / 500 | 62% |
+| caption | 12 / 400 | 44% |
+| overline (screen name) | 12 / 600, tracking 0.6 | 44% |
+
+## Layout
 
 ```
-┌─────────────────────────────┐
-│  Pomodoro                   │  small, muted, top-left
-│                             │
-│          ○ ○ ○ ○            │  cycle ticks — 4 focus sessions
-│                             │
-│          25:00              │  the one bold element
-│          Focus              │  phase, sentence case, muted
-│                             │
-│                             │
-│   [  Start  ]    ↺     ⏭    │  Task 9: primary + reset + skip
-└─────────────────────────────┘
+┌──────────────────────────────────┐
+│ Pomodoro                  ● ● ○ ○│   overline + cycle dots
+│                                  │
+│             ╭────╮               │
+│            │ 25:00 │             │   252px arc, 3px stroke, glow
+│            │ Focus │             │
+│             ╰────╯               │
+│                                  │
+│      ( ↺ )   [ Start ]   ( ⏭ )    │   ghost circles + accent pill
+│                                  │
+│  ╭────────────────────────────╮  │
+│  │  ⏱ Timer   ▤ Tasks   ▥ Activity │  floating pill nav
+│  ╰────────────────────────────╯  │
+└──────────────────────────────────┘
 ```
 
-Alignment: centred. The subject is a single number on a dial, not a document, so
-left-aligned text would fight the symmetry.
+## Components (`core/widgets/`)
+
+| Component | What it is |
+| --- | --- |
+| `Pressable` | `GestureDetector` + `AnimatedScale`/`AnimatedOpacity`. All feedback is scale and opacity — no ripple, no splash. |
+| `GlassPanel` | Translucent gradient + 1px hairline. No shadow, no elevation. |
+| `AppButton` | Filled accent pill, the only filled control on screen. |
+| `GhostIconButton` | 56px hairline circle for secondary actions. |
+| `PillNav` | Floating pill with one animated selection capsule. |
+| `GlassTextField` | `EditableText` + border/glow transition on focus. |
+| `RingProgress` | `CustomPaint` arc with a blurred glow stroke. |
+| `AppIcon` | Path glyphs in a 24×24 space. |
+
+## Motion
+
+- Press feedback: 120 ms, scale 0.96, opacity 0.82.
+- Focus border: 180 ms.
+- Nav selection: 220 ms `easeOutCubic`.
+- Cycle dots: 260 ms.
+
+No entrance animations, no parallax, no decorative looping. Motion only answers
+an action or reports a state change.
 
 ## Review against the generic defaults
 
-Checked against the tells listed in the skill, and what was changed:
+- *Cream + serif + terracotta* → not applicable: dark-only, no serif.
+- *Near-black `#000` + acid green* → background is `#0F1115`, not black; accent is
+  indigo `#6366F1`, used for state only.
+- *SaaS cards with identical radius and grey shadow* → one panel style, no
+  shadows, hierarchy from type.
+- *All-caps eyebrows* → the screen name is sentence case at 44% opacity.
+- *Fade-and-slide on every element* → only press, focus and state transitions.
 
-- *Cream `#F4F1EA` + high-contrast serif + terracotta* → rejected. Surfaces are
-  cool chalk/pine, there is no serif, and the accent is amber rather than clay.
-- *Near-black + acid green* → rejected. Dark fields are desaturated
-  pine/slate/aubergine, never `#000`, and there is no neon accent.
-- *SaaS cards, one radius everywhere, `rgba(0,0,0,.1)` shadows* → no cards at all.
-- *All-caps eyebrow labels, `A · B · C` meta strings* → none.
-- *Numbered `01 / 02 / 03` markers* → the four ticks are dots, and they earn
-  their place because the content genuinely is a cycle of four.
-- *Fade-and-slide entrance on everything* → motion is reserved for the phase
-  change (the field cross-fades, the ticks advance), which answers what happened.
+## Accessibility floor
 
-## Principles
-
-1. One bold element per screen. If the numeral is not the loudest thing, remove
-   whatever is competing with it.
-2. Colour encodes state, never decoration.
-3. No container boxes. Space and type do the grouping.
-4. The screen must be readable at arm's length in bright light and dim light.
-5. When in doubt, delete an element rather than shrink it.
-
-## Implementation notes
-
-- Raw hex values live in `lib/core/theme/app_palette.dart`; `app_theme.dart`
-  derives the Material 3 schemes from them.
-- Phase tinting needs a `ThemeExtension` so widgets can read the current phase
-  colour; that lands with the timer UI (Task 9), not before.
-- Accessibility floor: contrast of `ink` on every `field` is above 7:1; the
-  signal colour is only used on non-text elements or on `signalInk`.
+- Body and numeral text sit at ≥ 62% white on `#0F1115`, comfortably above 7:1.
+- Every icon-only control carries a `Semantics` label (`Reset session`,
+  `Skip to next phase`).
+- Tap targets: 56px circles, 48px+ nav items, 52px primary button.
+- The timer is never the only signal: phase name and cycle dots are textual and
+  visual redundancies.

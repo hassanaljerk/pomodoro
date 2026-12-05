@@ -1,30 +1,89 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pomodoro/app.dart';
-import 'package:pomodoro/core/constants/app_constants.dart';
+import 'package:pomodoro/core/widgets/app_button.dart';
+import 'package:pomodoro/core/widgets/pressable.dart';
+
+const Widget _app = ProviderScope(child: PomodoroApp());
+
+int _tabIndex(WidgetTester tester) =>
+    tester.widget<IndexedStack>(find.byType(IndexedStack)).index;
 
 void main() {
-  testWidgets('app boots and shows the timer screen', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: PomodoroApp()));
-    await tester.pumpAndSettle();
+  testWidgets('boots into the timer tab', (WidgetTester tester) async {
+    await tester.pumpWidget(_app);
 
-    expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text(AppConstants.appName), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('timer-screen')), findsOneWidget);
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text('Focus'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
   });
 
-  testWidgets('theme follows the platform brightness', (WidgetTester tester) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  testWidgets('the floating pill switches tabs', (WidgetTester tester) async {
+    await tester.pumpWidget(_app);
+    expect(_tabIndex(tester), 0);
 
-    await tester.pumpWidget(const ProviderScope(child: PomodoroApp()));
+    await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
+    await tester.pumpAndSettle();
+    expect(_tabIndex(tester), 1);
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-activity')));
+    await tester.pumpAndSettle();
+    expect(_tabIndex(tester), 2);
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-timer')));
+    await tester.pumpAndSettle();
+    expect(_tabIndex(tester), 0);
+  });
+
+  testWidgets('adding a task puts it in the list', (WidgetTester tester) async {
+    await tester.pumpWidget(_app);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
     await tester.pumpAndSettle();
 
-    final MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.system);
-    expect(app.darkTheme?.colorScheme.brightness, Brightness.dark);
-    expect(app.theme?.colorScheme.brightness, Brightness.light);
+    expect(find.text('No tasks yet'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'Write the report');
+
+    // The leading glyph is the submit affordance.
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey<String>('tasks-screen')),
+            matching: find.byType(Pressable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Write the report'), findsOneWidget);
+    expect(find.text('No tasks yet'), findsNothing);
+  });
+
+  testWidgets('start runs the countdown and pause resumes it', (WidgetTester tester) async {
+    await tester.pumpWidget(_app);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('Pause'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
+
+    // Dispose the ticker so no timer outlives the test.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('skip moves to the break phase', (WidgetTester tester) async {
+    await tester.pumpWidget(_app);
+
+    await tester.tap(find.byType(GhostIconButton).at(1));
+    await tester.pump();
+
+    expect(find.text('Short break'), findsOneWidget);
+    expect(find.text('05:00'), findsOneWidget);
   });
 }

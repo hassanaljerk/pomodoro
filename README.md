@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/hassanaljerk/pomodoro/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hassanaljerk/pomodoro?label=release"></a>
-  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-Material%203-02569B">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-custom%20UI-02569B">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Status" src="https://img.shields.io/badge/status-phase%201%20(in%20progress)-orange">
 </p>
@@ -32,7 +32,7 @@
 | سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | قيد التنفيذ |
 | إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | قيد التنفيذ |
 | إشعارات | إشعار محلي واهتزاز عند انتهاء كل مرحلة | قيد التنفيذ |
-| الوضع الليلي | سمة Material 3 فاتحة وداكنة تتبع إعداد النظام | ✅ جاهز |
+| واجهة مخصصة | واجهة داكنة مبنية من الصفر بلا Material أو Cupertino: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً | ✅ جاهز |
 
 > **ملاحظة صريحة:** الإصدار الحالي `v0.1.0` هو **هيكل المشروع فقط** — يفتح
 > شاشة واحدة تعرض `25:00`. الميزات أعلاه تُبنى بالترتيب الموضح في
@@ -134,7 +134,7 @@ git push origin v0.1.1
 ```
 lib/
 ├── main.dart                  نقطة الدخول (ProviderScope)
-├── app.dart                   MaterialApp والسمات
+├── app.dart                   WidgetsApp والجذر
 ├── core/                      الثوابت، السمات، الأدوات المشتركة
 └── features/
     ├── timer/                 منطق المؤقت + الواجهة
@@ -146,7 +146,7 @@ lib/
 كل ميزة مقسّمة إلى `data` (التخزين)، `domain` (النماذج والمنطق)،
 `presentation` (الشاشات والحالة). منطق العمل لا يعتمد على واجهة Flutter.
 
-**التقنيات:** Flutter + Material 3، إدارة الحالة عبر Riverpod، التخزين
+**التقنيات:** Flutter بواجهة مخصصة بالكامل (بلا Material/Cupertino)، إدارة الحالة عبر Riverpod، التخزين
 `sqflite` (SQL علائقي مناسب لتجميع الجلسات يومياً، بلا خطوة توليد كود)،
 والإشعارات عبر `flutter_local_notifications`.
 
@@ -174,7 +174,7 @@ entirely on the device, stores your sessions locally, and works offline.
 | Activity log | Every completed session recorded (type, duration, start/end, task) | In progress |
 | Daily stats | Focus sessions and total focus minutes per day | In progress |
 | Notifications | Local notification + vibration when a phase ends | In progress |
-| Dark mode | Material 3 light/dark themes following the system setting | ✅ Ready |
+| Custom UI | Dark interface built from layout primitives — no Material or Cupertino widgets, hand-drawn icons and controls | ✅ Ready |
 
 > **Honest note:** `v0.1.0` is **scaffolding only** — it opens a single screen
 > showing `25:00`. The features above are built in the order listed in
@@ -275,8 +275,10 @@ release).
 ```
 lib/
 ├── main.dart                 entry point (ProviderScope)
-├── app.dart                  MaterialApp + themes
-├── core/                     constants, theme, shared utilities
+├── app.dart                  WidgetsApp root
+├── core/design/              colour, 8pt spacing and type tokens
+├── core/widgets/             pressable, panel, button, pill nav, text field,
+│                             progress ring, path-drawn icons
 └── features/
     ├── timer/                timer logic + UI
     ├── tasks/                task management
@@ -288,7 +290,7 @@ Each feature is split into `data` (storage), `domain` (models and logic) and
 `presentation` (screens and state). Business logic never imports Flutter widgets,
 so the UI can be replaced.
 
-**Stack:** Flutter + Material 3, Riverpod for state, `sqflite` for storage
+**Stack:** Flutter with a fully custom UI (no Material/Cupertino), Riverpod for state, `sqflite` for storage
 (relational SQL suits daily aggregation and needs no code generation), and
 `flutter_local_notifications` for phase-end alerts.
 

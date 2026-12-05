@@ -1,79 +1,176 @@
-import 'package:flutter/material.dart';
-import 'package:pomodoro/core/constants/app_constants.dart';
+import 'dart:async';
 
-/// Home screen for the scaffolding milestone.
+import 'package:flutter/widgets.dart';
+import 'package:pomodoro/core/design/app_colors.dart';
+import 'package:pomodoro/core/design/app_spacing.dart';
+import 'package:pomodoro/core/design/app_text_styles.dart';
+import 'package:pomodoro/core/widgets/app_button.dart';
+import 'package:pomodoro/core/widgets/app_icon.dart';
+import 'package:pomodoro/core/widgets/ring_progress.dart';
+
+/// The timer tab.
 ///
-/// Visual direction follows `docs/design.md`: a quiet field, one numeral that
-/// carries the weight, and four ticks showing where you are in the cycle.
-/// The controls and the live countdown arrive with the timer logic (Tasks 4–9).
-class TimerScreen extends StatelessWidget {
+/// The countdown here is deliberately local UI state so the controls are real
+/// and reviewable. Task 4 replaces it with the pure `TimerEngine` and Task 5
+/// persists it; the layout should survive that swap unchanged.
+class TimerScreen extends StatefulWidget {
   const TimerScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+  State<TimerScreen> createState() => _TimerScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.appName)),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const _CycleTicks(
-                  completed: 0,
-                  total: AppConstants.defaultSessionsBeforeLongBreak,
-                ),
-                const SizedBox(height: 28),
-                Text(
-                  _format(AppConstants.defaultFocusDuration),
-                  style: theme.textTheme.displayLarge?.copyWith(
-                    fontSize: 96,
-                    fontWeight: FontWeight.w300,
-                    height: 1,
-                    color: scheme.onSurface,
-                    // Tabular figures keep the digits from shifting as time runs.
-                    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+class _TimerScreenState extends State<TimerScreen> {
+  static const int _focusSeconds = 25 * 60;
+  static const int _breakSeconds = 5 * 60;
+  static const int _cycleLength = 4;
+
+  Timer? _ticker;
+  bool _running = false;
+  bool _isFocus = true;
+  int _remaining = _focusSeconds;
+  int _completed = 0;
+
+  int get _phaseSeconds => _isFocus ? _focusSeconds : _breakSeconds;
+
+  double get _progress =>
+      _phaseSeconds == 0 ? 0 : 1 - (_remaining / _phaseSeconds);
+
+  String get _timeLabel {
+    final int minutes = _remaining ~/ 60;
+    final int seconds = _remaining % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  String get _phaseLabel => _isFocus ? 'Focus' : 'Short break';
+
+  String get _actionLabel {
+    if (_running) return 'Pause';
+    return _remaining == _phaseSeconds ? 'Start' : 'Resume';
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  void _toggle() {
+    if (_running) {
+      _ticker?.cancel();
+      setState(() => _running = false);
+      return;
+    }
+
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    setState(() => _running = true);
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    setState(() {
+      if (_remaining > 0) {
+        _remaining -= 1;
+      }
+      if (_remaining == 0) {
+        _advancePhase();
+      }
+    });
+  }
+
+  void _advancePhase() {
+    if (_isFocus) {
+      if (_completed < _cycleLength) _completed += 1;
+      _isFocus = false;
+      _remaining = _breakSeconds;
+    } else {
+      _isFocus = true;
+      _remaining = _focusSeconds;
+      if (_completed >= _cycleLength) _completed = 0;
+    }
+  }
+
+  void _reset() {
+    _ticker?.cancel();
+    setState(() {
+      _running = false;
+      _remaining = _phaseSeconds;
+    });
+  }
+
+  void _skip() {
+    setState(_advancePhase);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const ValueKey<String>('timer-screen'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.x3,
+        AppSpacing.x2,
+        AppSpacing.x3,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text('Pomodoro', style: AppTextStyles.overline),
+              const Spacer(),
+              _CycleTicks(completed: _completed, total: _cycleLength),
+            ],
+          ),
+          const Spacer(flex: 2),
+          Center(
+            child: RingProgress(
+              progress: _progress,
+              size: 252,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(_timeLabel, style: AppTextStyles.display),
+                  const SizedBox(height: AppSpacing.x1),
+                  Text(
+                    _phaseLabel,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Focus',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 40),
-                Text(
-                  'Timer controls arrive with the timer logic.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
+          const Spacer(flex: 3),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              GhostIconButton(
+                icon: AppIconType.reset,
+                onTap: _reset,
+                label: 'Reset session',
+              ),
+              const SizedBox(width: AppSpacing.x3),
+              AppButton(label: _actionLabel, onTap: _toggle),
+              const SizedBox(width: AppSpacing.x3),
+              GhostIconButton(
+                icon: AppIconType.skip,
+                onTap: _skip,
+                label: 'Skip to next phase',
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.x3),
+        ],
       ),
     );
   }
-
-  /// `mm:ss` — Phase 1 sessions never exceed an hour.
-  static String _format(Duration duration) {
-    final int totalSeconds = duration.inSeconds;
-    final String minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-    final String seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
 }
 
-/// Four dots: filled as focus sessions complete, because the cycle really is a
-/// sequence of four. Decorative numbering would not survive the same test.
+/// Four dots: how far through the cycle you are. The content really is a
+/// sequence, so the marker is information rather than decoration.
 class _CycleTicks extends StatelessWidget {
   const _CycleTicks({required this.completed, required this.total});
 
@@ -82,26 +179,26 @@ class _CycleTicks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List<Widget>.generate(total, (int index) {
-        final bool isDone = index < completed;
-        return Container(
-          width: 7,
-          height: 7,
-          margin: EdgeInsets.only(right: index == total - 1 ? 0 : 10),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isDone ? scheme.secondary : Colors.transparent,
-            border: Border.all(
-              color: isDone ? scheme.secondary : scheme.outline,
-              width: 1,
+      children: <Widget>[
+        for (int i = 0; i < total; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOut,
+            width: 6,
+            height: 6,
+            margin: EdgeInsets.only(right: i == total - 1 ? 0 : AppSpacing.x1),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < completed ? AppColors.accent : const Color(0x00000000),
+              border: Border.all(
+                color: i < completed ? AppColors.accent : AppColors.borderStrong,
+                width: AppSpacing.hairline,
+              ),
             ),
           ),
-        );
-      }),
+      ],
     );
   }
 }

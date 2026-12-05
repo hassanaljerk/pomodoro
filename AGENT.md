@@ -12,8 +12,8 @@ Last updated: 2026-12-05 (v0.1.1 released)
 
 | Item | State |
 | --- | --- |
-| Stack | Flutter 3.50 (stable), Dart 3.4+, Material 3, Riverpod |
-| App code | **Scaffolding only.** One screen showing `25:00`; no timer logic, no tasks, no log yet |
+| Stack | Flutter 3.50 (stable), Dart 3.4+, **no Material / no Cupertino**, Riverpod |
+| App code | Custom UI shell: timer tab with a working local countdown, tasks tab (in-memory), activity placeholder. No storage, no notifications yet |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.1.1` — `pomodoro-v0.1.1-arm64.apk` (15.1 MB), `-arm32.apk` (12.6 MB) |
 | Signing | Release-signed, certificate `CN=Pomodoro`, valid until 2054 |
@@ -22,7 +22,7 @@ Last updated: 2026-12-05 (v0.1.1 released)
 
 Done: Task 1 (Flutter migration), Task 10 (Android config), Task 12 (workflow),
 Task 13 (docs), Task 14 (first release), Task 16 (signing + shrinking),
-Task 17 (signed splits).
+Task 17 (signed splits), Task 18 (custom design system).
 Open: Tasks 2–9, 11, 15.
 
 ## 2. Hard rules
@@ -40,6 +40,11 @@ Open: Tasks 2–9, 11, 15.
 6. **Never claim something is verified when it was not.** There is no Flutter SDK
    in this Termux environment — `flutter analyze`/`flutter test` only run in CI.
    Say "CI is the compile check", not "it works".
+7. **No Material, no Cupertino, no pre-built components.** No `Scaffold`,
+   `AppBar`, `Card`, `ElevatedButton`, `TextButton`, `FloatingActionButton`,
+   `SnackBar`, `ThemeData`, `Colors` or `Icons`. Build from `Container`, `Row`,
+   `Column`, `Stack`, `CustomPaint`, `GestureDetector`, `AnimatedContainer`,
+   `SafeArea`. `grep -rn "flutter/material.dart" lib` must stay empty.
 
 ## 3. Environment facts (Termux on Android)
 
@@ -93,9 +98,22 @@ The `frontend-design` skill is vendored at `.codebuddy/skills/frontend-design/`.
 Use it for every UI task: write a short design plan first, check it against the
 generic defaults the skill lists, then build.
 
-The plan for this app is in [`docs/design.md`](docs/design.md). Read it before
-touching any screen. Short version: phase-tinted field, one bold numeral, four
-cycle ticks, no cards, no shadows, no gradients, motion only on phase change.
+[`docs/design.md`](docs/design.md) is the binding brief: tokens, type scale, 8pt
+spacing, component map and motion rules.
+
+Layout of the UI code:
+
+```
+lib/core/design/     app_colors, app_spacing, app_text_styles
+lib/core/widgets/    pressable, glass_panel, app_button, app_icon,
+                     pill_nav, glass_text_field, ring_progress
+lib/features/shell/  app_shell (background + tabs + pill nav)
+```
+
+Rules that keep it consistent: one accent, one filled control per screen, no
+shadows except the accent glow, no cards, hierarchy by opacity, motion only on
+action or state change. If a new screen needs a container, it uses `GlassPanel`
+rather than inventing a second surface style.
 
 ## 8. How to resume
 
