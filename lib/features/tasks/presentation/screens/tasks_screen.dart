@@ -66,9 +66,9 @@ class _TasksScreenState extends State<TasksScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Tasks', style: AppTextStyles.overline),
+          const Text('Tasks', style: AppTextStyles.overline),
           const SizedBox(height: AppSpacing.x2),
-          Text('What are you focusing on?', style: AppTextStyles.title),
+          const Text('What are you focusing on?', style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.x3),
           GlassTextField(
             controller: _controller,
@@ -200,7 +200,7 @@ class _EmptyTasks extends StatelessWidget {
             style: AppTextStyles.body.copyWith(color: AppColors.textTertiary),
           ),
           const SizedBox(height: AppSpacing.half),
-          Text(
+          const Text(
             'Add one above, then start a focus session.',
             textAlign: TextAlign.center,
             style: AppTextStyles.caption,

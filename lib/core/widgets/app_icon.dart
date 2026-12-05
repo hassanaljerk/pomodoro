@@ -83,7 +83,7 @@ class _GlyphPainter extends CustomPainter {
 
       case AppIconType.reset:
         canvas.drawArc(
-          ui.Rect.fromLTWH(5.5, 6, 13, 13),
+          const ui.Rect.fromLTWH(5.5, 6, 13, 13),
           -math.pi * 0.35,
           math.pi * 1.6,
           false,

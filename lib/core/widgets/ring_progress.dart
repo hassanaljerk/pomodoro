@@ -89,7 +89,7 @@ class _RingPainter extends CustomPainter {
       sweep,
       false,
       ui.Paint()
-        ..color = Color(0x4D6366F1)
+        ..color = const Color(0x4D6366F1)
         ..style = ui.PaintingStyle.stroke
         ..strokeWidth = strokeWidth * 4
         ..strokeCap = ui.StrokeCap.round

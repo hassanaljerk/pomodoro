@@ -8,7 +8,7 @@ import 'package:pomodoro/core/widgets/pressable.dart';
 const Widget _app = ProviderScope(child: PomodoroApp());
 
 int _tabIndex(WidgetTester tester) =>
-    tester.widget<IndexedStack>(find.byType(IndexedStack)).index;
+    tester.widget<IndexedStack>(find.byType(IndexedStack)).index ?? 0;
 
 void main() {
   testWidgets('boots into the timer tab', (WidgetTester tester) async {

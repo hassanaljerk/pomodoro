@@ -35,7 +35,7 @@ class PomodoroApp extends StatelessWidget {
       pageRouteBuilder: _pageRoute,
       // WidgetsApp installs its own DefaultTextStyle; this one replaces the
       // framework default so every Text in the app starts from our body style.
-      home: DefaultTextStyle(
+      home: const DefaultTextStyle(
         style: AppTextStyles.body,
         child: const AppShell(),
       ),

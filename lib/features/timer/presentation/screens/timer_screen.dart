@@ -118,7 +118,7 @@ class _TimerScreenState extends State<TimerScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text('Pomodoro', style: AppTextStyles.overline),
+              const Text('Pomodoro', style: AppTextStyles.overline),
               const Spacer(),
               _CycleTicks(completed: _completed, total: _cycleLength),
             ],

@@ -14,9 +14,9 @@ class ActivityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      key: const ValueKey<String>('activity-screen'),
-      padding: const EdgeInsets.fromLTRB(
+    return const Padding(
+      key: ValueKey<String>('activity-screen'),
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.x3,
         AppSpacing.x2,
         AppSpacing.x3,
@@ -26,12 +26,12 @@ class ActivityScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text('Activity', style: AppTextStyles.overline),
-          const SizedBox(height: AppSpacing.x2),
+          SizedBox(height: AppSpacing.x2),
           Text('Your focus history', style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.x3),
+          SizedBox(height: AppSpacing.x3),
           GlassPanel(
             child: Row(
-              children: const <Widget>[
+              children: <Widget>[
                 _Stat(value: '0', label: 'Sessions'),
                 _StatDivider(),
                 _Stat(value: '0m', label: 'Focus time'),
@@ -40,9 +40,9 @@ class ActivityScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Spacer(),
-          const _EmptyHistory(),
-          const Spacer(flex: 2),
+          Spacer(),
+          _EmptyHistory(),
+          Spacer(flex: 2),
         ],
       ),
     );
