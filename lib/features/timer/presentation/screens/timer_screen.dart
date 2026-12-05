@@ -275,8 +275,8 @@ class _TaskPickerSheet extends StatelessWidget {
                                   .pop(_TaskChoice(task.id)),
                             ),
                           if (tasks.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
+                            const Padding(
+                              padding: EdgeInsets.symmetric(
                                 vertical: AppSpacing.x2,
                               ),
                               child: Text(

@@ -264,7 +264,7 @@ class _Hairline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Container(height: AppSpacing.hairline, color: AppColors.border);
+    return Container(height: AppSpacing.hairline, color: AppColors.border);
   }
 }
 

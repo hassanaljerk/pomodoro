@@ -58,7 +58,9 @@ class TimerEngine {
   DateTime? _runStartedAt;
 
   int _focusCompleted = 0;
-  int? _taskId;
+
+  /// The task the current phases are logged against, or null for none.
+  int? taskId;
 
   SessionType get phase => _phase;
 
@@ -67,10 +69,6 @@ class TimerEngine {
   bool get isRunning => _status == TimerStatus.running;
 
   Duration get phaseLength => _phaseLength;
-
-  int? get taskId => _taskId;
-
-  set taskId(int? value) => _taskId = value;
 
   /// How many of the four dots are filled.
   int get cyclePosition {
@@ -152,7 +150,7 @@ class TimerEngine {
       planned: _phaseLength,
       actual: actual,
       completed: completed,
-      taskId: _taskId,
+      taskId: taskId,
     );
 
     if (completed && _phase == SessionType.focus) {
