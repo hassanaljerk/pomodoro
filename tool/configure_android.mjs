@@ -108,6 +108,8 @@ function writeSigningMaterial() {
       `storePassword=${storePassword}`,
       `keyAlias=${keyAlias}`,
       `keyPassword=${keyPassword}`,
+      // keytool on JDK 9+ produces PKCS12 unless told otherwise.
+      `storeType=${process.env.ANDROID_KEYSTORE_TYPE || 'PKCS12'}`,
       '',
     ].join('\n'),
   );
@@ -190,6 +192,7 @@ const SIGNING_CONFIGS = [
   '                storePassword = keystoreProperties.getProperty("storePassword")',
   '                keyAlias = keystoreProperties.getProperty("keyAlias")',
   '                keyPassword = keystoreProperties.getProperty("keyPassword")',
+  '                storeType = keystoreProperties.getProperty("storeType", "PKCS12")',
   '            }',
   '        }',
   '    }',

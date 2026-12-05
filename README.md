@@ -41,15 +41,21 @@
 ### التحميل والتثبيت
 
 1. افتح صفحة **[Releases](https://github.com/hassanaljerk/pomodoro/releases)**.
-2. نزّل أحدث ملف بصيغة `pomodoro-vX.Y.Z.apk` من قسم **Assets**.
+2. نزّل الملف المناسب لمعمارية جهازك من قسم **Assets**:
+   - `pomodoro-vX.Y.Z-arm64.apk` — للأجهزة الحديثة (64 بت). **اختر هذا** إن لم تكن متأكداً.
+   - `pomodoro-vX.Y.Z-arm32.apk` — للأجهزة القديمة (32 بت).
 3. عند فتح الملف، سيطلب أندرويد السماح بالتثبيت من هذا المصدر — اسمح به
    (الإعدادات ← تطبيقات ← التطبيق ← التثبيت من مصادر غير معروفة).
 4. ثبّت وافتح التطبيق.
 
 **المتطلبات:** أندرويد ٥.٠ (API 21) أو أحدث.
 
-> الإصدارات الحالية موقّعة بمفتاح debug (انظر قسم *التوقيع*). هذا كافٍ
-> للتثبيت اليدوي، لكنه ليس توقيعاً رسمياً للنشر على المتاجر.
+**لماذا ملفان؟** كل ملف يحتوي مكتبات المعمارية الخاصة به فقط، بدل حزمة واحدة
+تحمل الاثنتين. النتيجة: حجم كل ملف أقل بنحو النصف. إن ثبّت الملف الخطأ،
+سيرفض أندرويد التثبيت — نزّل الملف الآخر.
+
+> الإصدارات موقّعة بمفتاح الإصدار الخاص بالتطبيق (شهادة `CN=Pomodoro`)، لا
+> بمفتاح debug. للتحقق من التوقيع: `apksigner verify --print-certs <file>.apk`.
 
 ### البناء من المصدر
 
@@ -63,8 +69,10 @@ flutter test
 
 # إنشاء مجلد android/ ثم البناء
 flutter create --platforms=android --project-name pomodoro .
-flutter build apk --release
-# الناتج: build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --split-per-abi
+# الناتج:
+#   build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   (64 بت)
+#   build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (32 بت)
 ```
 
 مجلد `android/` غير محفوظ في المستودع (يحتوي على Gradle wrapper ثنائي ويُعاد
@@ -175,15 +183,21 @@ entirely on the device, stores your sessions locally, and works offline.
 ### Download & install
 
 1. Open the **[Releases](https://github.com/hassanaljerk/pomodoro/releases)** page.
-2. Download the latest `pomodoro-vX.Y.Z.apk` from **Assets**.
+2. Download the file matching your device's architecture from **Assets**:
+   - `pomodoro-vX.Y.Z-arm64.apk` — modern 64-bit devices. **Pick this one** if unsure.
+   - `pomodoro-vX.Y.Z-arm32.apk` — older 32-bit devices.
 3. Android will ask permission to install from this source — allow it
    (Settings → Apps → the app → Install unknown apps).
 4. Install and open.
 
 **Requires:** Android 5.0 (API 21) or newer.
 
-> Current builds are debug-signed (see *Signing*). That is fine for sideloading,
-> but it is not a store-ready signature.
+**Why two files?** Each APK contains only its own architecture's native
+libraries instead of one bundle carrying both, which roughly halves the download.
+Android refuses to install the wrong one — grab the other file if that happens.
+
+> Builds are signed with the app's release key (certificate `CN=Pomodoro`), not
+> the debug key. Verify with `apksigner verify --print-certs <file>.apk`.
 
 ### Build from source
 
@@ -196,8 +210,9 @@ flutter analyze
 flutter test
 
 flutter create --platforms=android --project-name pomodoro .
-flutter build apk --release
-# → build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --split-per-abi
+# → build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   (64-bit)
+# → build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (32-bit)
 ```
 
 `android/` is not committed (it holds a binary Gradle wrapper and is regenerated

@@ -186,3 +186,17 @@ readable.
   keystore needs `keytool` (no JDK in Termux) and the password must be chosen and
   backed up by the repository owner. Until they are added, releases stay
   debug-signed by design, with a warning in the workflow log.
+
+## Task 17 — Signed release with per-ABI APK splits
+- [x] Generate the app's own signing key and store it outside the repository
+      (`../keys/`, PKCS12, `CN=Pomodoro`, code-signing EKU, valid to 2054).
+- [x] Upload `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+      `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` as repository secrets.
+- [x] `storeType` is written into `key.properties` and read by the Gradle signing
+      config, so a PKCS12 keystore loads correctly.
+- [x] Build with `--split-per-abi` and publish two assets:
+      `pomodoro-v<version>-arm64.apk` and `pomodoro-v<version>-arm32.apk`.
+- **Verify:** the workflow log shows `certificate DN: C=US, O=Pomodoro,
+  CN=Pomodoro` for both files, and each split is roughly half the universal size.
+- **Note:** the keystore is the app's identity. It lives outside the repo and is
+  gitignored; losing it means this `applicationId` can never be updated again.
