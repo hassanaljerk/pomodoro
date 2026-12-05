@@ -90,8 +90,20 @@ jobs:
       - name: Verify APK signature
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
-          keytool -printcert -jarfile "$APK" | sed -n '1,12p'
-          if keytool -printcert -jarfile "$APK" | grep -q 'CN=Android Debug'; then
+
+          # Modern APKs use Signature Scheme v2/v3, which `keytool -printcert
+          # -jarfile` cannot read ("Not a signed jar file"); apksigner is the
+          # correct tool.
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" \
+            -name apksigner -type f 2>/dev/null | sort -V | tail -1)"
+
+          if [[ -z "$APKSIGNER" ]]; then
+            echo "::warning::apksigner not found — skipping signature verification"
+            exit 0
+          fi
+
+          "$APKSIGNER" verify --print-certs "$APK" | tee certs.txt
+          if grep -q 'CN=Android Debug' certs.txt; then
             echo "::warning::APK is debug-signed. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD to publish a properly signed build."
           else
             echo "APK is signed with the configured release key."
