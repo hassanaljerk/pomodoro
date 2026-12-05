@@ -118,12 +118,21 @@ function writeSigningMaterial() {
 // ---------------------------------------------------------------------------
 // 3. Gradle: release signing config + shrinking
 // ---------------------------------------------------------------------------
+// Imports must precede the plugins block in a .kts script. Fully qualified
+// `java.util.Properties` does NOT work here: Gradle's Kotlin DSL binds `java`
+// to the Java plugin extension, so the package path fails to resolve.
+const IMPORTS = [
+  'import java.io.FileInputStream',
+  'import java.util.Properties',
+  '',
+];
+
 const PRELUDE = [
   '// --- release signing: written by tool/configure_android.mjs ---',
-  'val keystoreProperties = java.util.Properties()',
+  'val keystoreProperties = Properties()',
   'val keystorePropertiesFile = rootProject.file("key.properties")',
   'if (keystorePropertiesFile.exists()) {',
-  '    keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))',
+  '    keystoreProperties.load(FileInputStream(keystorePropertiesFile))',
   '}',
   '',
 ];
@@ -163,7 +172,9 @@ function patchGradle() {
 
   const lines = source.split('\n');
 
-  // 3a. Keystore properties loader, before the `android {` block.
+  // 3a. Imports, then the keystore properties loader before `android {`.
+  lines.splice(0, 0, ...IMPORTS);
+
   const androidIdx = lines.findIndex((line) => /^android\s*\{\s*$/.test(line));
   if (androidIdx === -1) fail('could not find the top-level `android {` block in build.gradle.kts');
   lines.splice(androidIdx, 0, ...PRELUDE);
