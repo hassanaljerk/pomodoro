@@ -94,11 +94,16 @@ readable.
 - **Verify:** analyzer clean; manual check documented for CI-built APK.
 
 ## Task 9 — Navigation and UI polish
+- [ ] Follow [`docs/design.md`](docs/design.md) — it is the binding visual brief.
 - [ ] `NavigationBar` shell with Timer / Tasks / Activity tabs.
 - [ ] Shared widgets (empty states, section headers), consistent spacing.
 - [ ] Timer screen: progress ring, phase label, start/pause/reset/skip controls,
       task selector for the current focus session.
 - **Verify:** widget test pumps the shell and switches tabs.
+- **Foundation already in place:** `lib/core/theme/app_palette.dart` holds the
+  tokens, `app_theme.dart` derives both schemes from them, and the placeholder
+  timer screen already uses the field/numeral/tick direction. Phase tinting needs
+  a `ThemeExtension` — add it here, not before.
 
 ## Task 10 — Android configuration
 - [x] `tool/configure_android.mjs`: generate `android/` from the Flutter template,
