@@ -128,3 +128,13 @@ readable.
 ## Task 14 — First release
 - [ ] Tag `v0.1.0`, push, confirm the release and APK appear on the Releases page.
 - **Verify:** APK installs on device; timer, tasks and log work end to end.
+
+## Task 15 — Follow-up: migrate off `package:flutter/material.dart`
+- [ ] Flutter 3.50 flags `package:flutter/material.dart` as deprecated in favour
+      of `package:material_ui/material_ui.dart`. Add the package, switch the five
+      imports, and drop the `deprecated_member_use: ignore` override from
+      `analysis_options.yaml`.
+- **Verify:** `flutter analyze` is clean without the override.
+- **Why deferred:** the override was needed to get the first release building;
+  changing imports without a local SDK to compile against would have been a
+  blind edit.
