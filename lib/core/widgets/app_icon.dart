@@ -44,9 +44,6 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   void paint(ui.Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 24, size.height / 24);
-
     final ui.Paint stroke = ui.Paint()
       ..color = color
       ..style = ui.PaintingStyle.stroke
@@ -58,6 +55,15 @@ class _GlyphPainter extends CustomPainter {
       ..color = color
       ..style = ui.PaintingStyle.fill;
 
+    // save/restore must be balanced: every branch below returns, so the drawing
+    // itself happens in _drawGlyph and the canvas is restored exactly once here.
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    _drawGlyph(canvas, stroke, fill);
+    canvas.restore();
+  }
+
+  void _drawGlyph(ui.Canvas canvas, ui.Paint stroke, ui.Paint fill) {
     switch (type) {
       case AppIconType.play:
         canvas.drawPath(
