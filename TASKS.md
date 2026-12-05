@@ -1,75 +1,130 @@
-# Pomodoro App — Phase 1 Tasks
+# Pomodoro — Flutter Phase 1 Tasks
 
-Sequential plan. One task at a time: implement, verify, tick the box, commit.
+Sequential plan for the Flutter rewrite. One task at a time: implement, verify,
+tick the box, commit.
 
 Legend: `[ ]` pending · `[x]` done and verified
 
+## Decision log
+
+**2026-12-05 — Option B: reset the code, keep the repository.**
+The previous iteration was a zero-dependency Node.js CLI (`src/config.js`,
+`src/main.js`, `bin/pomo.js`, `node --test` suites). Nothing in it survives the
+move to Flutter: argument parsing, env-var configuration and terminal output are
+all replaced by widgets, `SharedPreferences`-style settings and platform
+notifications. Rewriting it in Dart would have been a port, not a migration, and
+keeping the files around would mislead anyone reading the tree. What was kept:
+the Git repository and its history, the agreed defaults (25 / 5 / 15 minutes,
+long break every 4 focus sessions), the "configuration in one place" rule, and
+the shape of this task list. The removal is a single explicit commit
+(`refactor!: replace Node CLI scaffold with Flutter app`) so history stays
+readable.
+
 ---
 
-## Task 1 — Project setup and structure
-- [x] Create the project skeleton: `package.json`, `bin/`, `src/`, `src/core/`, `src/ui/`, `tests/`.
-- [x] Add `src/config.js` as the single source of truth for durations, paths and env overrides.
-- [x] Add `src/main.js` CLI entry with `--help` / `--version` and a command registry stub.
-- [x] Add `.gitignore`, `README.md` (initial), `git init`.
-- **Verify:** `node src/main.js --version` and `--help` work; `npm test` passes; config defaults + env override load correctly.
-- **Done:** 12/12 tests pass; `pomo config` reflects `POMODORO_FOCUS_MINUTES=50`; unknown command exits 2.
+## Task 1 — Cleanup and Flutter scaffolding foundation
+- [x] Delete the Node stack: `src/`, `tests/`, `bin/`, `package.json`.
+- [x] Create the Flutter project layout: `pubspec.yaml`, `analysis_options.yaml`,
+      `.gitignore` (Flutter flavour), `lib/`, `test/`.
+- [x] `lib/main.dart` + `lib/app.dart`: `ProviderScope`, `MaterialApp`, Material 3
+      light/dark themes, system theme mode.
+- [x] `lib/core/constants/app_constants.dart`: app name, version, default
+      durations, long-break interval, database name — the single config source.
+- [x] `lib/core/theme/app_theme.dart`: seeded M3 light and dark `ThemeData`.
+- [x] Feature-first skeleton with `data/`, `domain/`, `presentation/` per feature,
+      plus a placeholder `TimerScreen` so the app boots.
+- [x] Tests: constants sanity test + widget smoke test.
+- [x] Rewrite `README.md` for the Flutter project (structure, storage choice,
+      how the app is built).
+- **Verify:** tree matches the documented structure; no JavaScript remains;
+  `pubspec.yaml` declares only resolvable, caret-pinned deps; every Dart file
+  imports resolve within the tree; CI (`flutter analyze` + `flutter test`) is the
+  real compile check.
+- **Done:** Node files removed; 4 Dart sources + 2 test suites added; all
+  `package:pomodoro/...` imports resolve; no `.js`/`package.json` left. Not yet
+  compiled locally — no Dart SDK in Termux, so Task 11/12 (CI) is the first real
+  `analyze`/`test` run.
+- **Note:** the `android/` platform folder is intentionally not committed (no
+  `flutter create` available here and the Gradle wrapper is a binary). Task 10
+  generates it in CI and patches it via `tool/configure_android.sh`.
 
-## Task 2 — Data storage layer
-- [ ] `src/core/storage.js`: open SQLite DB (built-in `node:sqlite`) at the configured path, create parent dir.
-- [ ] Schema v1: `tasks`, `sessions`, `meta` tables + indexes; idempotent migration runner (`meta.schema_version`).
-- [ ] `openDatabase()` / `close()` helpers; WAL mode; foreign keys on.
-- **Verify:** temp-dir test — DB created, schema version = 1, re-open is idempotent.
+## Task 2 — Settings and core models
+- [ ] `SessionType` enum (`focus`, `shortBreak`, `longBreak`) with label/duration.
+- [ ] `PomodoroSettings` immutable model + JSON (de)serialisation + `copyWith`.
+- [ ] `SettingsRepository` interface + local implementation (shared_preferences).
+- [ ] Riverpod `settingsProvider` exposing settings and an update method.
+- **Verify:** unit tests for JSON round-trip, defaults, and clamping of bad values.
 
-## Task 3 — Timer engine
-- [ ] `src/core/timer.js`: pure state machine — `idle → running ⇄ paused → finished`.
-- [ ] Phases: focus / short break / long break; long break after N focus sessions.
-- [ ] Actions: start, pause, resume, reset, skip; `tick(now)` returns remaining ms and transition events.
-- [ ] Injectable clock (no `Date.now()` inside logic); no I/O in this module.
-- **Verify:** unit tests for transitions, pause/resume arithmetic, auto long-break after 4 focus sessions, skip.
+## Task 3 — Storage layer
+- [ ] `sqflite` database opener with `onCreate`/`onUpgrade` migrations
+      (schema v1: `tasks`, `sessions`, indexes).
+- [ ] Repository interfaces in `domain/`, implementations in `data/`.
+- [ ] Test harness using `sqflite_common_ffi` against a temp file database.
+- **Verify:** migration creates both tables; re-opening keeps data.
 
-## Task 4 — Task management service
-- [ ] `src/core/tasks.js`: add, list, get, edit, complete, delete; validation (non-empty title).
-- [ ] `incrementPomodoros(taskId)` counter used by completed focus sessions.
-- **Verify:** CRUD round-trip test on a temp DB; deleting a task leaves sessions intact (task_id set NULL).
+## Task 4 — Timer state machine
+- [ ] Pure Dart `TimerEngine`: `idle → running ⇄ paused → finished`, phases,
+      `tick(now)`, `skip()`, `reset()`, auto long break after N focus sessions.
+- [ ] Wall-clock based (`startedAt` + accumulated pause), so backgrounding and
+      process death do not drift.
+- [ ] Unit tests: transitions, pause/resume arithmetic, phase cycling, skip.
+- **Verify:** `flutter test test/features/timer` green.
 
-## Task 5 — Activity log and statistics
-- [ ] `src/core/log.js`: record completed session (type, planned/actual duration, start/end, task id).
-- [ ] `history({from,to,limit})`, `dailyStats(date)` → focus count, total focus minutes, break minutes.
-- **Verify:** insert sessions across two days, assert per-day aggregates and ordering.
+## Task 5 — Timer controller and persistence
+- [ ] Riverpod `TimerController` (Notifier) driving the engine with a 1 s ticker.
+- [ ] Persist running state so a restart resumes the correct remaining time.
+- [ ] Record a completed session into the activity log on phase end.
+- **Verify:** tests with a fake clock; no timers left pending after dispose.
 
-## Task 6 — Notifications
-- [ ] `src/core/notify.js`: terminal bell (BEL) always; use `termux-notification` when present; silent no-op otherwise.
-- [ ] Title/body per phase end; never throw if the binary is missing.
-- **Verify:** unit test with injected `spawn` stub — bell emitted, missing binary handled.
+## Task 6 — Tasks feature
+- [ ] Task model, repository, Riverpod controller: add, edit, complete, delete.
+- [ ] Increment `completedPomodoros` when a linked focus session completes.
+- [ ] UI: task list with add/edit dialogs, swipe or menu delete, completion state.
+- **Verify:** repository tests + widget test for add/edit/complete.
 
-## Task 7 — CLI: timer commands
-- [ ] `start [--task <id>] [--minutes N]`, `pause`, `resume`, `reset`, `skip`, `status`.
-- [ ] Live countdown loop in `src/ui/cli.js` (1 s tick), reads state file so commands work across invocations.
-- [ ] On phase end: record session, notify, advance phase.
-- **Verify:** manual run with `--minutes 1` (and a 5 s smoke script), state persists between commands.
+## Task 7 — Activity log and stats
+- [ ] Session repository: insert, query history, aggregate per day.
+- [ ] UI: history list grouped by day, daily summary (focus count, focus minutes).
+- **Verify:** aggregation tests across two days; history screen widget test.
 
-## Task 8 — CLI: task commands
-- [ ] `task add <title>`, `task list [--all]`, `task edit <id> --title`, `task done <id>`, `task rm <id>`.
-- [ ] Aligned table output; pomodoro count per task.
-- **Verify:** manual round-trip of every subcommand.
+## Task 8 — Notifications and phase-end feedback
+- [ ] `flutter_local_notifications`: channel setup, phase-end notification,
+      tap-to-open, Android 13+ permission request.
+- [ ] Vibration/haptic feedback as fallback; nothing throws when denied.
+- **Verify:** analyzer clean; manual check documented for CI-built APK.
 
-## Task 9 — CLI: log and stats commands
-- [ ] `log [--days N] [--limit N]`, `stats [--date YYYY-MM-DD]`, `today` alias.
-- **Verify:** seeded data renders correct table and totals.
+## Task 9 — Navigation and UI polish
+- [ ] `NavigationBar` shell with Timer / Tasks / Activity tabs.
+- [ ] Shared widgets (empty states, section headers), consistent spacing.
+- [ ] Timer screen: progress ring, phase label, start/pause/reset/skip controls,
+      task selector for the current focus session.
+- **Verify:** widget test pumps the shell and switches tabs.
 
-## Task 10 — Test suite pass
-- [ ] `npm test` runs all unit tests via `node --test`; add integration test for the CLI dispatcher.
-- **Verify:** full green run, no network, no leftover temp files.
+## Task 10 — Android configuration
+- [ ] `tool/configure_android.sh`: generate `android/` from the Flutter template,
+      then patch app label, `applicationId`, `minSdk`, and notification/vibrate
+      permissions in the manifest.
+- [ ] Launcher icon placeholder.
+- **Verify:** manifest reviewed; `flutter build apk --release` succeeds in CI.
 
-## Task 11 — Documentation
-- [ ] Finalize `README.md`: stack justification, install, usage examples, config table, project structure, Termux notes.
-- **Verify:** every documented command actually runs as written.
+## Task 11 — Test suite completion
+- [ ] Repository, engine, controller and widget tests; `flutter test` green.
+- [ ] `flutter analyze` clean under `flutter_lints`.
+- **Verify:** CI logs show 0 issues and all tests passing.
 
-## Task 12 — GitHub Actions build & release
-- [ ] `.github/workflows/ci.yml`: test on push/PR (Node 22 + 24).
-- [ ] `.github/workflows/release.yml`: on `v*` tag — test, build tarball artifact, create GitHub Release with notes + attached `.tar.gz`.
-- **Verify:** `actionlint`-style review + YAML parse check locally; document tagging flow in README.
+## Task 12 — GitHub Actions build and release
+- [ ] `.github/workflows/build-release.yml`: `v*` tags + `workflow_dispatch`,
+      JDK 17, Flutter stable with cache, `pub get` → `analyze` → `test` →
+      `build apk --release`.
+- [ ] Rename artifact to `pomodoro-<version>.apk`, upload as workflow artifact,
+      publish to GitHub Releases with `permissions: contents: write`.
+- **Verify:** YAML parses; tag push produces a downloadable APK.
 
-## Task 13 — Git history and first tag
-- [ ] Clean commit history, `.gitignore` verified, tag `v0.1.0` after the release workflow is in place.
-- **Verify:** `git log --oneline` is readable; `git status` clean.
+## Task 13 — Documentation
+- [ ] README: features, architecture, storage rationale, build/release steps,
+      release-keystore instructions via GitHub Secrets.
+- **Verify:** every command in the README matches the actual workflow.
+
+## Task 14 — First release
+- [ ] Tag `v0.1.0`, push, confirm the release and APK appear on the Releases page.
+- **Verify:** APK installs on device; timer, tasks and log work end to end.

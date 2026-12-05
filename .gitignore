@@ -1,23 +1,45 @@
-# Dependencies (none required today, ignored for the future)
-node_modules/
-npm-debug.log*
+# Dart / Flutter build output
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
 
-# Runtime data — the database and timer state live outside the repo by default
-*.db
-*.db-wal
-*.db-shm
-*.sqlite
-*.sqlite3
-.pomodoro/
+# Note: pubspec.lock is intentionally committed — this is an application, not a
+# package, so builds should be reproducible.
 
-# Local/temporary files
-tmp/
-coverage/
-.env
-.env.*
-*.log
+# Android
+android/.gradle/
+android/captures/
+android/local.properties
+android/key.properties
+**/*.jks
+**/*.keystore
+*.apk
+*.aab
+*.ap_
+*.ipa
 
-# Editor / OS noise
-.DS_Store
+# iOS / macOS (not built in Phase 1, ignored for safety)
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+macos/Pods/
+**/Podfile.lock
+**/.symlinks/
+
+# IDE
 .idea/
+*.iml
 .vscode/
+*.swp
+
+# Coverage and generated reports
+coverage/
+lcov.info
+test/failures/
+
+# OS noise
+.DS_Store
+Thumbs.db
