@@ -101,11 +101,17 @@ readable.
 - **Verify:** widget test pumps the shell and switches tabs.
 
 ## Task 10 — Android configuration
-- [ ] `tool/configure_android.sh`: generate `android/` from the Flutter template,
+- [x] `tool/configure_android.sh`: generate `android/` from the Flutter template,
       then patch app label, `applicationId`, `minSdk`, and notification/vibrate
       permissions in the manifest.
-- [ ] Launcher icon placeholder.
+- [x] Launcher icon placeholder.
 - **Verify:** manifest reviewed; `flutter build apk --release` succeeds in CI.
+- **Done (pulled forward):** `tool/configure_android.sh` sets the label to
+  `Pomodoro` and injects `POST_NOTIFICATIONS`, `VIBRATE` and
+  `RECEIVE_BOOT_COMPLETED`; `applicationId` is `com.aljerk.pomodoro` from
+  `flutter create --org com.aljerk`. The default Flutter launcher icon is used
+  until a real asset is added. `minSdk` is the template default (21+), which
+  satisfies `flutter_local_notifications`.
 
 ## Task 11 — Test suite completion
 - [ ] Repository, engine, controller and widget tests; `flutter test` green.
@@ -113,12 +119,17 @@ readable.
 - **Verify:** CI logs show 0 issues and all tests passing.
 
 ## Task 12 — GitHub Actions build and release
-- [ ] `.github/workflows/build-release.yml`: `v*` tags + `workflow_dispatch`,
+- [x] `.github/workflows/build-release.yml`: `v*` tags + `workflow_dispatch`,
       JDK 17, Flutter stable with cache, `pub get` → `analyze` → `test` →
       `build apk --release`.
-- [ ] Rename artifact to `pomodoro-<version>.apk`, upload as workflow artifact,
+- [x] Rename artifact to `pomodoro-<version>.apk`, upload as workflow artifact,
       publish to GitHub Releases with `permissions: contents: write`.
 - **Verify:** YAML parses; tag push produces a downloadable APK.
+- **Done (pulled forward):** run `47544339758` is green — analyze, test, build,
+  artifact upload and release publish all pass. Two fixes were needed:
+  (1) Flutter 3.50 flags `flutter/material.dart` as deprecated, handled via an
+  analyzer override + Task 15; (2) Maven Central returned HTTP 429 on the first
+  run, so the build step retries three times with backoff.
 
 ## Task 13 — Documentation
 - [ ] README: features, architecture, storage rationale, build/release steps,
@@ -126,8 +137,14 @@ readable.
 - **Verify:** every command in the README matches the actual workflow.
 
 ## Task 14 — First release
-- [ ] Tag `v0.1.0`, push, confirm the release and APK appear on the Releases page.
+- [x] Tag `v0.1.0`, push, confirm the release and APK appear on the Releases page.
 - **Verify:** APK installs on device; timer, tasks and log work end to end.
+- **Done:** `v0.1.0` published at
+  https://github.com/hassanaljerk/pomodoro/releases/tag/v0.1.0 with
+  `pomodoro-v0.1.0.apk` (43 MB, debug-signed). The repository is public.
+  **Still open:** on-device install check and end-to-end use of timer/tasks/log —
+  they cannot pass yet because those features are Tasks 2–9. Re-verify after
+  Task 9 and cut `v0.2.0`.
 
 ## Task 15 — Follow-up: migrate off `package:flutter/material.dart`
 - [ ] Flutter 3.50 flags `package:flutter/material.dart` as deprecated in favour

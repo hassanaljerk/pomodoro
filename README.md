@@ -3,8 +3,12 @@
 A focused Pomodoro timer for Android, built with Flutter: a 25/5/15 minute cycle,
 a task list that counts pomodoros, and an automatic activity log with daily stats.
 
-> **Status:** Phase 1 in progress — scaffolding in place. The ordered plan lives
-> in [`TASKS.md`](TASKS.md).
+> **Status:** Phase 1 in progress — scaffolding shipped, features next. The
+> ordered plan lives in [`TASKS.md`](TASKS.md).
+>
+> **Download:** the current APK is attached to
+> [Releases](https://github.com/hassanaljerk/pomodoro/releases) —
+> `pomodoro-v0.1.0.apk` (debug-signed, sideload only).
 
 ---
 
