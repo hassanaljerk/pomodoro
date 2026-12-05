@@ -175,6 +175,13 @@ readable.
   template (patch, idempotency, keystore decode, manifest indentation) and fails
   loudly if the template anchors move. CI run must stay green with no secrets
   (debug fallback) and produce a release-signed APK once secrets exist.
+- **Done:** run `47552658752` is green end to end. Three CI-only bugs were found
+  and fixed on the way: `java.util.Properties` does not resolve in Kotlin DSL
+  (needs imports), Maven Central kept returning 429 (added Google's mirror of
+  Maven Central ahead of it), and `keytool -printcert -jarfile` cannot read
+  v2/v3 APKs (switched to `apksigner`). The log now shows
+  `certificate DN: C=US, O=Android, CN=Android Debug` plus a warning, which is
+  the expected state until the secrets exist.
 - **Open:** the secrets themselves. They cannot be created from here — the
   keystore needs `keytool` (no JDK in Termux) and the password must be chosen and
   backed up by the repository owner. Until they are added, releases stay
