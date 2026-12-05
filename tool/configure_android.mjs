@@ -116,7 +116,52 @@ function writeSigningMaterial() {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Gradle: release signing config + shrinking
+// 3. Maven Central mirror
+// ---------------------------------------------------------------------------
+// GitHub's shared runners share a small pool of IPs and Maven Central answers
+// with HTTP 429 (Too Many Requests) often enough to break releases. Google's
+// mirror serves the same artifacts; it is listed first, and the default
+// endpoint stays as a fallback.
+const MAVEN_MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/';
+const MIRROR_MARKER = 'maven-central.storage-download.googleapis.com';
+
+function addMirrorTo(filePath, label) {
+  if (!existsSync(filePath)) {
+    info(`repositories: ${label} not found, skipped`);
+    return;
+  }
+
+  const text = readFileSync(filePath, 'utf8');
+  if (text.includes(MIRROR_MARKER)) {
+    info(`repositories: ${label} already has the mirror`);
+    return;
+  }
+
+  const lines = text.split('\n');
+  const idx = lines.findIndex((line) => /^\s*mavenCentral\(\)\s*$/.test(line));
+  if (idx === -1) {
+    info(`repositories: no mavenCentral() anchor in ${label}, skipped`);
+    return;
+  }
+
+  const indent = (lines[idx].match(/^\s*/) ?? [''])[0];
+  lines.splice(
+    idx,
+    0,
+    `${indent}// Maven Central mirror — the default endpoint rate-limits CI IPs.`,
+    `${indent}maven("${MAVEN_MIRROR}")`,
+  );
+  writeFileSync(filePath, lines.join('\n'));
+  info(`repositories: mirror added to ${label}`);
+}
+
+function patchRepositories() {
+  addMirrorTo(path.join(androidDir, 'settings.gradle.kts'), 'settings.gradle.kts');
+  addMirrorTo(path.join(androidDir, 'build.gradle.kts'), 'build.gradle.kts');
+}
+
+// ---------------------------------------------------------------------------
+// 4. Gradle: release signing config + shrinking
 // ---------------------------------------------------------------------------
 // Imports must precede the plugins block in a .kts script. Fully qualified
 // `java.util.Properties` does NOT work here: Gradle's Kotlin DSL binds `java`
@@ -225,7 +270,7 @@ function patchGradle() {
 }
 
 // ---------------------------------------------------------------------------
-// 4. ProGuard rules
+// 5. ProGuard rules
 // ---------------------------------------------------------------------------
 const PROGUARD_RULES = `# R8 keep rules for Flutter.
 # The engine ships its own consumer rules for most classes; these cover the
@@ -249,6 +294,7 @@ function writeProguardRules() {
 console.log('Configuring Android release build:');
 patchManifest();
 writeSigningMaterial();
+patchRepositories();
 patchGradle();
 writeProguardRules();
 console.log('Android configuration complete.');

@@ -70,21 +70,21 @@ jobs:
 
       - name: Build release APK
         run: |
-          # Maven Central occasionally rate-limits shared runner IPs (HTTP 429),
-          # which fails dependency resolution before any compilation happens.
-          # Retry with backoff instead of failing the whole release.
-          for attempt in 1 2 3; do
+          # Even with the Maven mirror, dependency resolution can still hit a
+          # rate limit or a flaky network on shared runners. Retry with backoff
+          # instead of failing the whole release.
+          for attempt in 1 2 3 4; do
             echo "::group::Build attempt ${attempt}"
             if flutter build apk --release; then
               echo "::endgroup::"
               exit 0
             fi
             echo "::endgroup::"
-            delay=$(( attempt * 30 ))
+            delay=$(( attempt * 45 ))
             echo "Attempt ${attempt} failed; retrying in ${delay}s"
             sleep "${delay}"
           done
-          echo "error: release APK build failed after 3 attempts" >&2
+          echo "error: release APK build failed after 4 attempts" >&2
           exit 1
 
       - name: Verify APK signature
