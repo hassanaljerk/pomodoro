@@ -1,0 +1,23 @@
+# Dependencies (none required today, ignored for the future)
+node_modules/
+npm-debug.log*
+
+# Runtime data — the database and timer state live outside the repo by default
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.pomodoro/
+
+# Local/temporary files
+tmp/
+coverage/
+.env
+.env.*
+*.log
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
