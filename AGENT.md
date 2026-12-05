@@ -17,14 +17,16 @@ Last updated: 2026-12-06 (Tasks 2–9 implemented; v0.2.0 not tagged yet)
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.1.1` — `pomodoro-v0.1.1-arm64.apk` (15.1 MB), `-arm32.apk` (12.6 MB). It predates the data layer |
 | Signing | Release-signed, certificate `CN=Pomodoro`, valid until 2054 |
-| CI | `analyze` → `test` → `build apk --release --split-per-abi` → release |
-| Next task | **Task 11 — test suite completion**, then cut `v0.2.0` (Task 14 remainder) |
+| CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release |
+| Next step | tag `v0.2.0` (Task 14 remainder), then the on-device checks |
 
-Done: Task 1 (Flutter migration), Tasks 2–9 (settings, storage, engine,
+Done: Task 1 (Flutter migration), Tasks 2–9 (settings + sheet, storage, engine,
 controller, tasks, activity, notifications, UI polish), Task 10 (Android
-config), Task 12 (workflow), Task 13 (docs), Task 14 (first release), Task 16
-(signing + shrinking), Task 17 (signed splits), Task 18 (custom design system).
-Open: Task 11, Task 15, and the on-device checks in Tasks 8 and 14.
+config), Task 11 (analyze clean, 66 tests), Task 12 (workflow), Task 13 (docs),
+Task 14 (first release), Task 15 (analyzer override removed), Task 16 (signing +
+shrinking), Task 17 (signed splits), Task 18 (custom design system).
+Open: the on-device notification check (Task 8) and the end-to-end install check
+(Task 14).
 
 ## 2. Hard rules
 

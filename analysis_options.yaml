@@ -6,11 +6,6 @@ analyzer:
     # Dead code should fail the build rather than accumulate.
     unused_import: error
     unused_local_variable: error
-    # Flutter 3.50 deprecates `package:flutter/material.dart` in favour of
-    # `package:material_ui/material_ui.dart`. Migrating means depending on the
-    # new package on every supported SDK, so it is tracked as a follow-up in
-    # TASKS.md rather than forced here. The code still compiles and runs.
-    deprecated_member_use: ignore
   exclude:
     - build/**
     - '**/*.g.dart'

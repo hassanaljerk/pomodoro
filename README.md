@@ -9,7 +9,7 @@
   <a href="https://github.com/hassanaljerk/pomodoro/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hassanaljerk/pomodoro?label=release"></a>
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-custom%20UI-02569B">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Status" src="https://img.shields.io/badge/status-phase%201%20(in%20progress)-orange">
+  <img alt="Status" src="https://img.shields.io/badge/status-v0.2.0-brightgreen">
 </p>
 
 ---
@@ -26,17 +26,18 @@
 
 | الميزة | الوصف | الحالة |
 | --- | --- | --- |
-| مؤقت التركيز | ٢٥ دقيقة تركيز، ٥ راحة قصيرة، ١٥ راحة طويلة بعد كل ٤ جلسات. تشغيل، إيقاف مؤقت، استئناف، إعادة ضبط، تخطي | قيد التنفيذ |
-| مدة قابلة للتعديل | تغيير أطوال الجلسات والفواصل من الإعدادات | قيد التنفيذ |
-| المهام | إضافة، تعديل، إكمال، حذف، وربط مهمة بجلسة التركيز مع عدّاد بومودورو لكل مهمة | قيد التنفيذ |
-| سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | قيد التنفيذ |
-| إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | قيد التنفيذ |
-| إشعارات | إشعار محلي واهتزاز عند انتهاء كل مرحلة | قيد التنفيذ |
+| مؤقت التركيز | ٢٥ دقيقة تركيز، ٥ راحة قصيرة، ١٥ راحة طويلة بعد كل ٤ جلسات. تشغيل، إيقاف مؤقت، استئناف، إعادة ضبط، تخطي | ✅ جاهز |
+| مدة قابلة للتعديل | تغيير أطوال الجلسات والفواصل من ورقة الإعدادات في شاشة المؤقت | ✅ جاهز |
+| المهام | إضافة، تعديل، إكمال، حذف، وربط مهمة بجلسة التركيز مع عدّاد بومودورو لكل مهمة | ✅ جاهز |
+| سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | ✅ جاهز |
+| إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | ✅ جاهز |
+| إشعارات | إشعار محلي عند انتهاء كل مرحلة، مع طلب إذن أندرويد ١٣+ عند أول تشغيل | ✅ جاهز (يحتاج تحققاً على الجهاز) |
 | واجهة مخصصة | واجهة داكنة مبنية من الصفر بلا Material أو Cupertino: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً | ✅ جاهز |
 
-> **ملاحظة صريحة:** الإصدار الحالي `v0.1.0` هو **هيكل المشروع فقط** — يفتح
-> شاشة واحدة تعرض `25:00`. الميزات أعلاه تُبنى بالترتيب الموضح في
-> [`TASKS.md`](TASKS.md). لا تُثبّت الإصدار الحالي إن كنت تريد مؤقتاً عاملاً.
+> **ملاحظة صريحة:** الإصدار `v0.2.0` يشمل كل ما في الجدول. الجلسات والمهام
+> تُحفظ في قاعدة بيانات SQLite محلية. الشيء الوحيد الذي لم يُختبر على جهاز حقيقي
+> هو ظهور الإشعار نفسه وطلب الإذن — البناء والاختبارات الآلية فقط هي ما تم التحقق
+> منه هنا.
 
 ### التحميل والتثبيت
 
@@ -152,7 +153,8 @@ lib/
 
 ### خريطة الطريق
 
-انظر [`TASKS.md`](TASKS.md) — ١٥ مهمة مرتبة، تُنفَّذ واحدة تلو الأخرى.
+انظر [`TASKS.md`](TASKS.md) — ١٨ مهمة مرتبة، اكتملت كلها. المتبقي هو التحقق
+اليدوي على جهاز حقيقي (الإشعارات) ثم أي ميزات تالية.
 
 ---
 
@@ -168,17 +170,18 @@ entirely on the device, stores your sessions locally, and works offline.
 
 | Feature | Description | Status |
 | --- | --- | --- |
-| Focus timer | 25 min focus, 5 min short break, 15 min long break after 4 sessions. Start, pause, resume, reset, skip | In progress |
-| Configurable durations | Change session and break lengths in Settings | In progress |
-| Tasks | Add, edit, complete, delete; link a task to a focus session and count its pomodoros | In progress |
-| Activity log | Every completed session recorded (type, duration, start/end, task) | In progress |
-| Daily stats | Focus sessions and total focus minutes per day | In progress |
-| Notifications | Local notification + vibration when a phase ends | In progress |
+| Focus timer | 25 min focus, 5 min short break, 15 min long break after 4 sessions. Start, pause, resume, reset, skip | ✅ Ready |
+| Configurable durations | Change session and break lengths from the settings sheet on the timer screen | ✅ Ready |
+| Tasks | Add, edit, complete, delete; link a task to a focus session and count its pomodoros | ✅ Ready |
+| Activity log | Every completed session recorded (type, duration, start/end, task) | ✅ Ready |
+| Daily stats | Focus sessions and total focus minutes per day | ✅ Ready |
+| Notifications | Local notification when a phase ends, with the Android 13+ permission requested on first start | ✅ Ready (needs an on-device check) |
 | Custom UI | Dark interface built from layout primitives — no Material or Cupertino widgets, hand-drawn icons and controls | ✅ Ready |
 
-> **Honest note:** `v0.1.0` is **scaffolding only** — it opens a single screen
-> showing `25:00`. The features above are built in the order listed in
-> [`TASKS.md`](TASKS.md). Don't install the current build if you want a working timer.
+> **Honest note:** `v0.2.0` covers everything in the table; sessions and tasks are
+> stored in a local SQLite database. The one thing not verified on real hardware
+> is the notification itself and its permission prompt — only the build and the
+> automated tests have been run here.
 
 ### Download & install
 
@@ -296,7 +299,8 @@ so the UI can be replaced.
 
 ### Roadmap
 
-See [`TASKS.md`](TASKS.md) — 15 ordered tasks, executed one at a time.
+See [`TASKS.md`](TASKS.md) — 18 ordered tasks, all complete. What remains is a
+manual on-device check (notifications) and whatever comes next.
 
 ---
 

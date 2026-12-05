@@ -5,7 +5,20 @@ import 'package:flutter/widgets.dart';
 import 'package:pomodoro/core/design/app_colors.dart';
 
 /// The icon set, drawn from paths instead of the Material icon font.
-enum AppIconType { play, pause, reset, skip, timer, tasks, activity, plus, check, close }
+enum AppIconType {
+  play,
+  pause,
+  reset,
+  skip,
+  timer,
+  tasks,
+  activity,
+  plus,
+  minus,
+  check,
+  close,
+  sliders,
+}
 
 /// A stroked glyph painted in a 24×24 design space.
 class AppIcon extends StatelessWidget {
@@ -139,6 +152,17 @@ class _GlyphPainter extends CustomPainter {
       case AppIconType.plus:
         canvas.drawLine(const ui.Offset(12, 6), const ui.Offset(12, 18), stroke);
         canvas.drawLine(const ui.Offset(6, 12), const ui.Offset(18, 12), stroke);
+        return;
+
+      case AppIconType.minus:
+        canvas.drawLine(const ui.Offset(6, 12), const ui.Offset(18, 12), stroke);
+        return;
+
+      case AppIconType.sliders:
+        canvas.drawLine(const ui.Offset(4.5, 8.5), const ui.Offset(19.5, 8.5), stroke);
+        canvas.drawLine(const ui.Offset(4.5, 15.5), const ui.Offset(19.5, 15.5), stroke);
+        canvas.drawCircle(const ui.Offset(9, 8.5), 2.2, fill);
+        canvas.drawCircle(const ui.Offset(15, 15.5), 2.2, fill);
         return;
 
       case AppIconType.check:

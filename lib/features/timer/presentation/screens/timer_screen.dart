@@ -10,10 +10,12 @@ import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/core/widgets/ring_progress.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
+import 'package:pomodoro/features/settings/presentation/settings_sheet.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 import 'package:pomodoro/features/timer/application/timer_controller.dart';
 import 'package:pomodoro/features/timer/application/timer_state.dart';
+import 'package:pomodoro/features/timer/domain/timer_engine.dart';
 
 /// The timer tab.
 ///
@@ -48,6 +50,24 @@ class TimerScreen extends ConsumerWidget {
               _CycleTicks(
                 completed: timer.cyclePosition,
                 total: ref.watch(settingsProvider).longBreakEvery,
+              ),
+              const SizedBox(width: AppSpacing.x2),
+              Pressable(
+                onTap: () => unawaited(
+                  showSettingsSheet(
+                    context,
+                    enabled: timer.status == TimerStatus.idle,
+                  ),
+                ),
+                scale: 0.9,
+                child: const Padding(
+                  padding: EdgeInsets.all(AppSpacing.half),
+                  child: AppIcon(
+                    AppIconType.sliders,
+                    size: 18,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
               ),
             ],
           ),

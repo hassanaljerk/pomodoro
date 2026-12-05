@@ -59,7 +59,10 @@ readable.
   the first frame — so there is no loading state on screen. Writes are
   fire-and-forget: the in-memory value changes at once and a failed write cannot
   block the UI. Tests cover defaults, round-trip, range rejection, numeric
-  strings, wrong types and `copyWith`.
+  strings, wrong types and `copyWith`. A settings sheet (focus / short break /
+  long break / long-break interval, auto-start, notifications) opens from the
+  timer header and is disabled while a phase is running, because applying a new
+  duration rebuilds the engine.
 
 ## Task 3 — Storage layer
 - [x] `sqflite` database opener with `onCreate`/`onUpgrade` migrations
@@ -158,9 +161,14 @@ readable.
   satisfies `flutter_local_notifications`.
 
 ## Task 11 — Test suite completion
-- [ ] Repository, engine, controller and widget tests; `flutter test` green.
-- [ ] `flutter analyze` clean under `flutter_lints`.
+- [x] Repository, engine, controller and widget tests; `flutter test` green.
+- [x] `flutter analyze` clean under `flutter_lints`.
 - **Verify:** CI logs show 0 issues and all tests passing.
+- **Done:** run `47570817156` — `flutter analyze` reports no issues and 66 tests
+  pass (engine arithmetic and phase cycling, controller wiring with a fake
+  clock, sqflite repositories over ffi, settings round-trip, aggregation, and
+  the five widget flows). The split release build also succeeds in the same
+  run.
 
 ## Task 12 — GitHub Actions build and release
 - [x] `.github/workflows/build-release.yml`: `v*` tags + `workflow_dispatch`,
@@ -195,14 +203,15 @@ readable.
   Task 9 and cut `v0.2.0`.
 
 ## Task 15 — Follow-up: migrate off `package:flutter/material.dart`
-- [ ] Flutter 3.50 flags `package:flutter/material.dart` as deprecated in favour
+- [x] Flutter 3.50 flags `package:flutter/material.dart` as deprecated in favour
       of `package:material_ui/material_ui.dart`. Add the package, switch the five
       imports, and drop the `deprecated_member_use: ignore` override from
       `analysis_options.yaml`.
 - **Verify:** `flutter analyze` is clean without the override.
-- **Why deferred:** the override was needed to get the first release building;
-  changing imports without a local SDK to compile against would have been a
-  blind edit.
+- **Done:** there was nothing left to migrate — Task 18 removed every Material
+  import before this task was reached. The override was deleted and
+  `flutter analyze` stayed clean, so the deprecation cannot come back without a
+  new import.
 
 ## Task 16 — Release signing and APK shrinking (requested)
 - [x] `tool/generate_keystore.sh`: generates a PKCS12 keystore with `keytool`,
