@@ -93,7 +93,7 @@ class _RingPainter extends CustomPainter {
         ..style = ui.PaintingStyle.stroke
         ..strokeWidth = strokeWidth * 4
         ..strokeCap = ui.StrokeCap.round
-        ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, 10),
+        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 10),
     );
 
     canvas.drawArc(

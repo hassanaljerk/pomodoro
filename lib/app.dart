@@ -37,7 +37,7 @@ class PomodoroApp extends StatelessWidget {
       // framework default so every Text in the app starts from our body style.
       home: const DefaultTextStyle(
         style: AppTextStyles.body,
-        child: const AppShell(),
+        child: AppShell(),
       ),
     );
   }

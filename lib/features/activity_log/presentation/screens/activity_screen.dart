@@ -108,7 +108,7 @@ class _EmptyHistory extends StatelessWidget {
           style: AppTextStyles.body.copyWith(color: AppColors.textTertiary),
         ),
         const SizedBox(height: AppSpacing.half),
-        Text(
+        const Text(
           'Completed sessions show up here, grouped by day.',
           textAlign: TextAlign.center,
           style: AppTextStyles.caption,
