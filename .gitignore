@@ -8,13 +8,24 @@ build/
 # Note: pubspec.lock is intentionally committed — this is an application, not a
 # package, so builds should be reproducible.
 
+# ---------------------------------------------------------------------------
+# Signing material — MUST never be committed to a public repository.
+# The keystore and its passwords are the app's identity; leaking them lets
+# anyone publish updates in this app's name.
+# ---------------------------------------------------------------------------
+key.properties
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+upload-keystore.*
+
 # Android
 android/.gradle/
 android/captures/
 android/local.properties
-android/key.properties
-**/*.jks
-**/*.keystore
 *.apk
 *.aab
 *.ap_

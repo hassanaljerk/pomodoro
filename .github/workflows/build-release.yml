@@ -36,13 +36,21 @@ jobs:
           cache: true
 
       # android/ is not committed; generate it from the official template so the
-      # Gradle files always match the Flutter version in use.
-      - name: Generate Android platform folder
+      # Gradle files always match the Flutter version in use, then apply the app
+      # label, permissions, release signing config and shrinking rules.
+      # Signing secrets are optional: without them the APK stays debug-signed so
+      # forks and pull requests still build.
+      - name: Generate Android project and configure signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           flutter create --platforms=android --org com.aljerk --project-name pomodoro \
             --no-pub "$RUNNER_TEMP/scaffold"
           cp -R "$RUNNER_TEMP/scaffold/android" ./android
-          bash tool/configure_android.sh
+          node tool/configure_android.mjs
 
       - name: Install dependencies
         run: flutter pub get
@@ -79,6 +87,16 @@ jobs:
           echo "error: release APK build failed after 3 attempts" >&2
           exit 1
 
+      - name: Verify APK signature
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          keytool -printcert -jarfile "$APK" | sed -n '1,12p'
+          if keytool -printcert -jarfile "$APK" | grep -q 'CN=Android Debug'; then
+            echo "::warning::APK is debug-signed. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD to publish a properly signed build."
+          else
+            echo "APK is signed with the configured release key."
+          fi
+
       - name: Collect and rename APK
         run: |
           mkdir -p dist
@@ -93,7 +111,7 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
 
-      # Only tag pushes publish a release; workflow_dispatch just leaves the artifact.
+      # Only tag pushes publish a release; workflow_dispatch leaves the artifact.
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2

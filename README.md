@@ -1,156 +1,288 @@
-# Pomodoro
+# Pomodoro · مؤقت بومودورو
 
-A focused Pomodoro timer for Android, built with Flutter: a 25/5/15 minute cycle,
-a task list that counts pomodoros, and an automatic activity log with daily stats.
+<p align="center">
+  <b>تطبيق بومودورو بسيط يعمل بالكامل على جهازك — بلا حساب، بلا إعلانات، بلا إنترنت.</b><br>
+  <b>A simple, local-first Pomodoro timer — no account, no ads, no network.</b>
+</p>
 
-> **Status:** Phase 1 in progress — scaffolding shipped, features next. The
-> ordered plan lives in [`TASKS.md`](TASKS.md).
->
-> **Download:** the current APK is attached to
-> [Releases](https://github.com/hassanaljerk/pomodoro/releases) —
-> `pomodoro-v0.1.0.apk` (debug-signed, sideload only).
+<p align="center">
+  <a href="https://github.com/hassanaljerk/pomodoro/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hassanaljerk/pomodoro?label=release"></a>
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-Material%203-02569B">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="Status" src="https://img.shields.io/badge/status-phase%201%20(in%20progress)-orange">
+</p>
 
 ---
 
-## What it does (Phase 1 scope)
+## العربية
 
-| Feature | Behaviour |
-| --- | --- |
-| **Timer** | Focus / short break / long break. Start, pause, resume, reset, skip. Long break every 4 focus sessions. Durations configurable. Survives backgrounding and app restarts. |
-| **Tasks** | Add, edit, complete, delete. Link a task to a focus session; each completed focus session increments that task's pomodoro count. |
-| **Activity log** | Every completed session is stored (type, duration, start/end, task). History screen plus per-day totals: focus sessions and focus minutes. |
+### الفكرة
 
-## Tech stack and why
+مؤقت بومودورو لتقنية واحدة فقط: أن تركز ٢٥ دقيقة ثم تستريح. أغلب التطبيقات
+المشابهة تطلب حساباً، أو تعرض إعلانات، أو ترفع بياناتك إلى خادم. هذا التطبيق
+يعمل بالكامل على الجهاز، ويحفظ جلساتك ومهامك محلياً، ويعمل دون اتصال.
 
-| Choice | Package | Reasoning |
+### المميزات (المرحلة الأولى)
+
+| الميزة | الوصف | الحالة |
 | --- | --- | --- |
-| UI | Flutter (Material 3) | Single codebase, native-feeling widgets, the requested target. |
-| State | `flutter_riverpod` | Compile-safe DI and testable controllers without `BuildContext`; logic stays out of widgets. |
-| Storage | `sqflite` (planned, Task 3) | Sessions are relational data with date-range aggregation for daily stats — SQL is the right fit. `sqflite` is small, stable, and needs **no code generation**; Drift would require `build_runner`, which cannot run in this Termux workspace, and Hive v2 is effectively unmaintained (`hive_ce` would be the only viable fork). Repositories hide the database so it can be swapped later. |
-| Notifications | `flutter_local_notifications` (Task 8) | Local, offline, no server; supports channels, tap actions and Android 13+ permission flow. |
-| Tests | `flutter_test` + `sqflite_common_ffi` | Repository tests run on the host without a device. |
+| مؤقت التركيز | ٢٥ دقيقة تركيز، ٥ راحة قصيرة، ١٥ راحة طويلة بعد كل ٤ جلسات. تشغيل، إيقاف مؤقت، استئناف، إعادة ضبط، تخطي | قيد التنفيذ |
+| مدة قابلة للتعديل | تغيير أطوال الجلسات والفواصل من الإعدادات | قيد التنفيذ |
+| المهام | إضافة، تعديل، إكمال، حذف، وربط مهمة بجلسة التركيز مع عدّاد بومودورو لكل مهمة | قيد التنفيذ |
+| سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | قيد التنفيذ |
+| إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | قيد التنفيذ |
+| إشعارات | إشعار محلي واهتزاز عند انتهاء كل مرحلة | قيد التنفيذ |
+| الوضع الليلي | سمة Material 3 فاتحة وداكنة تتبع إعداد النظام | ✅ جاهز |
 
-Deliberately avoided: code generation (`build_runner`), Firebase, analytics, and
-any package that would need a desktop toolchain to build.
+> **ملاحظة صريحة:** الإصدار الحالي `v0.1.0` هو **هيكل المشروع فقط** — يفتح
+> شاشة واحدة تعرض `25:00`. الميزات أعلاه تُبنى بالترتيب الموضح في
+> [`TASKS.md`](TASKS.md). لا تُثبّت الإصدار الحالي إن كنت تريد مؤقتاً عاملاً.
 
-## Project structure
+### التحميل والتثبيت
 
-Feature-first, with a `data / domain / presentation` split inside each feature.
-`domain` holds models and interfaces, `data` holds implementations (SQLite,
-preferences), `presentation` holds screens, widgets and Riverpod controllers.
-Business logic never imports Flutter widgets.
+1. افتح صفحة **[Releases](https://github.com/hassanaljerk/pomodoro/releases)**.
+2. نزّل أحدث ملف بصيغة `pomodoro-vX.Y.Z.apk` من قسم **Assets**.
+3. عند فتح الملف، سيطلب أندرويد السماح بالتثبيت من هذا المصدر — اسمح به
+   (الإعدادات ← تطبيقات ← التطبيق ← التثبيت من مصادر غير معروفة).
+4. ثبّت وافتح التطبيق.
 
-```
-lib/
-├── main.dart                     # entry point: ProviderScope + runApp
-├── app.dart                      # MaterialApp, themes, initial route
-├── core/
-│   ├── constants/app_constants.dart   # defaults, durations, ids — one source of truth
-│   ├── theme/app_theme.dart           # Material 3 light + dark
-│   └── utils/                         # small shared helpers
-└── features/
-    ├── timer/
-    │   ├── data/                 # persisted timer state
-    │   ├── domain/               # TimerEngine (pure Dart state machine)
-    │   └── presentation/         # TimerScreen, widgets, controller
-    ├── tasks/{data,domain,presentation}
-    ├── activity_log/{data,domain,presentation}
-    └── settings/{data,domain,presentation}
-test/
-├── app_test.dart                 # widget smoke tests
-├── core/
-└── features/
-```
+**المتطلبات:** أندرويد ٥.٠ (API 21) أو أحدث.
 
-Rule of thumb: if a file needs `BuildContext`, it belongs in `presentation`.
+> الإصدارات الحالية موقّعة بمفتاح debug (انظر قسم *التوقيع*). هذا كافٍ
+> للتثبيت اليدوي، لكنه ليس توقيعاً رسمياً للنشر على المتاجر.
 
-## Requirements
-
-- Flutter **3.22+** (stable) and Dart **3.4+**
-- For local Android builds: Android SDK + JDK 17
-- This repository does **not** vendor the `android/` platform folder — it is
-  generated from the Flutter template and patched in CI (see *Building*), which
-  keeps template churn out of the diff.
-
-## Getting started
+### البناء من المصدر
 
 ```bash
+git clone https://github.com/hassanaljerk/pomodoro.git
+cd pomodoro
+
 flutter pub get
 flutter analyze
 flutter test
-```
 
-To run on a device or emulator, generate the platform folder first (it is not
-committed):
-
-```bash
+# إنشاء مجلد android/ ثم البناء
 flutter create --platforms=android --project-name pomodoro .
-flutter run
+flutter build apk --release
+# الناتج: build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## Building the APK
+مجلد `android/` غير محفوظ في المستودع (يحتوي على Gradle wrapper ثنائي ويُعاد
+توليده من قالب Flutter في كل بناء). لذلك تُطبَّق إعدادات التطبيق عبر
+`tool/configure_android.mjs`، وهو ما يفعله الـ workflow تلقائياً.
 
-Locally:
+### التوقيع الرسمي (Release Signing)
+
+البناء في GitHub Actions يقرأ مفتاح التوقيع من **GitHub Secrets**، ولا يوجد أي
+مفتاح داخل المستودع.
+
+**١. توليد المفتاح** (يحتاج `keytool` من JDK 17):
 
 ```bash
-flutter build apk --release     # → build/app/outputs/flutter-apk/app-release.apk
+bash tool/generate_keystore.sh          # يُنشئ upload-keystore.jks
 ```
 
-In CI: `.github/workflows/build-release.yml` builds on every `v*` tag and on
-manual dispatch, then attaches `pomodoro-<version>.apk` to a GitHub Release.
+**٢. إضافة الأسرار الأربعة** في
+`Settings → Secrets and variables → Actions → New repository secret`:
 
-## Releasing
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-The workflow then runs `flutter analyze`, `flutter test`, builds the release APK
-and publishes it to **Releases** on the repository page, where the APK can be
-downloaded directly. You can also trigger a build without tagging via
-*Actions → Build & Release → Run workflow*.
-
-The version in the APK name comes from `version:` in `pubspec.yaml`, so bump it
-(`0.1.0+2`) together with the tag.
-
-## Signing
-
-Phase 1 ships with the default debug keystore so the pipeline works out of the
-box. To sign with a real release keystore later:
-
-1. Create a keystore locally (never commit it):
-   ```bash
-   keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA \
-     -keysize 2048 -validity 10000 -alias upload
-   ```
-2. Base64-encode it and add it as the repository secret `ANDROID_KEYSTORE_BASE64`:
-   ```bash
-   base64 -w 0 upload-keystore.jks
-   ```
-3. Add these secrets as well: `ANDROID_KEYSTORE_PASSWORD`,
-   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-4. Add a workflow step that decodes the secret into
-   `android/app/upload-keystore.jks`, writes `android/key.properties`, and
-   reference `key.properties` from `android/app/build.gradle` as documented by
-   Flutter.
-
-`*.jks`, `*.keystore` and `android/key.properties` are already in `.gitignore`.
-
-## Configuration
-
-Defaults live in `lib/core/constants/app_constants.dart`:
-
-| Constant | Default |
+| السر | القيمة |
 | --- | --- |
-| `defaultFocusDuration` | 25 min |
-| `defaultShortBreakDuration` | 5 min |
-| `defaultLongBreakDuration` | 15 min |
-| `defaultSessionsBeforeLongBreak` | 4 |
+| `ANDROID_KEYSTORE_BASE64` | ناتج `base64 -w 0 upload-keystore.jks` (سطر واحد) |
+| `ANDROID_KEYSTORE_PASSWORD` | كلمة مرور الـ keystore |
+| `ANDROID_KEY_ALIAS` | اسم المفتاح، الافتراضي `upload` |
+| `ANDROID_KEY_PASSWORD` | كلمة مرور المفتاح (عادةً نفس كلمة المرور) |
 
-User-editable settings are stored by the settings feature (Task 2) and override
-these defaults at runtime.
+أو عبر GitHub CLI:
+
+```bash
+base64 -w 0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD --body "كلمة-المرور"
+gh secret set ANDROID_KEY_ALIAS --body "upload"
+gh secret set ANDROID_KEY_PASSWORD --body "كلمة-المرور"
+```
+
+**٣. البناء:** الـ workflow يفكّ ترميز المفتاح إلى `android/app/upload-keystore.jks`،
+يكتب `android/key.properties`، ثم يبني APK موقّعاً. خطوة *Verify APK signature*
+تطبع شهادة التوقيع في سجل البناء، وتُظهر تحذيراً واضحاً إذا كان الملف موقّعاً
+بمفتاح debug.
+
+> ⚠️ **احتفظ بالمفتاح وكلمة المروره في مكان آمن.** فقدانه يعني عدم القدرة على
+> تحديث التطبيق بنفس `applicationId` إلى الأبد. لا ترفعه إلى المستودع مطلقاً —
+> `*.jks` و `*.keystore` و `key.properties` مُستثناة في `.gitignore`.
+
+### إصدار نسخة جديدة
+
+```bash
+# ارفع رقم النسخة في pubspec.yaml ثم:
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+يبني الـ workflow الملف ويرفعه تلقائياً إلى صفحة Releases. يمكن أيضاً تشغيل
+البناء يدوياً من `Actions → Build & Release → Run workflow` (دون نشر Release).
+
+### البنية
+
+```
+lib/
+├── main.dart                  نقطة الدخول (ProviderScope)
+├── app.dart                   MaterialApp والسمات
+├── core/                      الثوابت، السمات، الأدوات المشتركة
+└── features/
+    ├── timer/                 منطق المؤقت + الواجهة
+    ├── tasks/                 إدارة المهام
+    ├── activity_log/          السجل والإحصائيات
+    └── settings/              الإعدادات
+```
+
+كل ميزة مقسّمة إلى `data` (التخزين)، `domain` (النماذج والمنطق)،
+`presentation` (الشاشات والحالة). منطق العمل لا يعتمد على واجهة Flutter.
+
+**التقنيات:** Flutter + Material 3، إدارة الحالة عبر Riverpod، التخزين
+`sqflite` (SQL علائقي مناسب لتجميع الجلسات يومياً، بلا خطوة توليد كود)،
+والإشعارات عبر `flutter_local_notifications`.
+
+### خريطة الطريق
+
+انظر [`TASKS.md`](TASKS.md) — ١٥ مهمة مرتبة، تُنفَّذ واحدة تلو الأخرى.
+
+---
+
+## English
+
+### The idea
+
+A Pomodoro timer with one job: help you focus for 25 minutes, then rest. Most
+similar apps want an account, show ads, or upload your data. This one runs
+entirely on the device, stores your sessions locally, and works offline.
+
+### Features (Phase 1)
+
+| Feature | Description | Status |
+| --- | --- | --- |
+| Focus timer | 25 min focus, 5 min short break, 15 min long break after 4 sessions. Start, pause, resume, reset, skip | In progress |
+| Configurable durations | Change session and break lengths in Settings | In progress |
+| Tasks | Add, edit, complete, delete; link a task to a focus session and count its pomodoros | In progress |
+| Activity log | Every completed session recorded (type, duration, start/end, task) | In progress |
+| Daily stats | Focus sessions and total focus minutes per day | In progress |
+| Notifications | Local notification + vibration when a phase ends | In progress |
+| Dark mode | Material 3 light/dark themes following the system setting | ✅ Ready |
+
+> **Honest note:** `v0.1.0` is **scaffolding only** — it opens a single screen
+> showing `25:00`. The features above are built in the order listed in
+> [`TASKS.md`](TASKS.md). Don't install the current build if you want a working timer.
+
+### Download & install
+
+1. Open the **[Releases](https://github.com/hassanaljerk/pomodoro/releases)** page.
+2. Download the latest `pomodoro-vX.Y.Z.apk` from **Assets**.
+3. Android will ask permission to install from this source — allow it
+   (Settings → Apps → the app → Install unknown apps).
+4. Install and open.
+
+**Requires:** Android 5.0 (API 21) or newer.
+
+> Current builds are debug-signed (see *Signing*). That is fine for sideloading,
+> but it is not a store-ready signature.
+
+### Build from source
+
+```bash
+git clone https://github.com/hassanaljerk/pomodoro.git
+cd pomodoro
+
+flutter pub get
+flutter analyze
+flutter test
+
+flutter create --platforms=android --project-name pomodoro .
+flutter build apk --release
+# → build/app/outputs/flutter-apk/app-release.apk
+```
+
+`android/` is not committed (it holds a binary Gradle wrapper and is regenerated
+from the Flutter template on every build), so app-level Android settings are
+applied by `tool/configure_android.mjs`, which the workflow runs automatically.
+
+### Release signing
+
+CI reads the signing key from **GitHub Secrets**. No key material is stored in
+the repository.
+
+**1. Generate a keystore** (requires `keytool` from JDK 17):
+
+```bash
+bash tool/generate_keystore.sh          # creates upload-keystore.jks
+```
+
+**2. Add four repository secrets**
+(`Settings → Secrets and variables → Actions → New repository secret`):
+
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | output of `base64 -w 0 upload-keystore.jks` (one line) |
+| `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
+| `ANDROID_KEY_ALIAS` | key alias, default `upload` |
+| `ANDROID_KEY_PASSWORD` | key password (usually the same) |
+
+Or with the GitHub CLI:
+
+```bash
+base64 -w 0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD --body "your-password"
+gh secret set ANDROID_KEY_ALIAS --body "upload"
+gh secret set ANDROID_KEY_PASSWORD --body "your-password"
+```
+
+**3. Build:** the workflow decodes the keystore to
+`android/app/upload-keystore.jks`, writes `android/key.properties`, and builds a
+signed APK. The *Verify APK signature* step prints the signing certificate and
+raises a warning if the artifact is still debug-signed.
+
+> ⚠️ **Back up the keystore and password.** Losing them means you can never
+> update this app under the same `applicationId`. Never commit them —
+> `*.jks`, `*.keystore` and `key.properties` are all in `.gitignore`.
+
+### Cutting a release
+
+```bash
+# bump `version:` in pubspec.yaml first, then:
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+The workflow builds and attaches the APK to the Releases page. You can also run
+it manually from `Actions → Build & Release → Run workflow` (artifact only, no
+release).
+
+### Architecture
+
+```
+lib/
+├── main.dart                 entry point (ProviderScope)
+├── app.dart                  MaterialApp + themes
+├── core/                     constants, theme, shared utilities
+└── features/
+    ├── timer/                timer logic + UI
+    ├── tasks/                task management
+    ├── activity_log/         history + statistics
+    └── settings/             preferences
+```
+
+Each feature is split into `data` (storage), `domain` (models and logic) and
+`presentation` (screens and state). Business logic never imports Flutter widgets,
+so the UI can be replaced.
+
+**Stack:** Flutter + Material 3, Riverpod for state, `sqflite` for storage
+(relational SQL suits daily aggregation and needs no code generation), and
+`flutter_local_notifications` for phase-end alerts.
+
+### Roadmap
+
+See [`TASKS.md`](TASKS.md) — 15 ordered tasks, executed one at a time.
+
+---
 
 ## License
 
-MIT — see the repository for details.
+MIT — see [LICENSE](LICENSE).

@@ -46,7 +46,7 @@ readable.
   `analyze`/`test` run.
 - **Note:** the `android/` platform folder is intentionally not committed (no
   `flutter create` available here and the Gradle wrapper is a binary). Task 10
-  generates it in CI and patches it via `tool/configure_android.sh`.
+  generates it in CI and patches it via `tool/configure_android.mjs`.
 
 ## Task 2 — Settings and core models
 - [ ] `SessionType` enum (`focus`, `shortBreak`, `longBreak`) with label/duration.
@@ -101,12 +101,12 @@ readable.
 - **Verify:** widget test pumps the shell and switches tabs.
 
 ## Task 10 — Android configuration
-- [x] `tool/configure_android.sh`: generate `android/` from the Flutter template,
+- [x] `tool/configure_android.mjs`: generate `android/` from the Flutter template,
       then patch app label, `applicationId`, `minSdk`, and notification/vibrate
       permissions in the manifest.
 - [x] Launcher icon placeholder.
 - **Verify:** manifest reviewed; `flutter build apk --release` succeeds in CI.
-- **Done (pulled forward):** `tool/configure_android.sh` sets the label to
+- **Done (pulled forward):** `tool/configure_android.mjs` sets the label to
   `Pomodoro` and injects `POST_NOTIFICATIONS`, `VIBRATE` and
   `RECEIVE_BOOT_COMPLETED`; `applicationId` is `com.aljerk.pomodoro` from
   `flutter create --org com.aljerk`. The default Flutter launcher icon is used
@@ -132,9 +132,13 @@ readable.
   run, so the build step retries three times with backoff.
 
 ## Task 13 — Documentation
-- [ ] README: features, architecture, storage rationale, build/release steps,
+- [x] README: features, architecture, storage rationale, build/release steps,
       release-keystore instructions via GitHub Secrets.
 - **Verify:** every command in the README matches the actual workflow.
+- **Done:** README is bilingual (Arabic + English) with an honest status table,
+  download/install steps, signing and secrets documentation, and a LICENSE file.
+  Commands were checked against the workflow (`flutter create`, `node
+  tool/configure_android.mjs`, `base64 -w 0`, tag flow).
 
 ## Task 14 — First release
 - [x] Tag `v0.1.0`, push, confirm the release and APK appear on the Releases page.
@@ -155,3 +159,23 @@ readable.
 - **Why deferred:** the override was needed to get the first release building;
   changing imports without a local SDK to compile against would have been a
   blind edit.
+
+## Task 16 — Release signing and APK shrinking (requested)
+- [x] `tool/generate_keystore.sh`: generates a PKCS12 keystore with `keytool`,
+      refuses to overwrite an existing key, and prints the exact secrets to add.
+- [x] `tool/configure_android.mjs`: decodes `ANDROID_KEYSTORE_BASE64` into
+      `android/app/upload-keystore.jks`, writes `android/key.properties`, and
+      patches `android/app/build.gradle.kts` with a `release` signing config,
+      `isMinifyEnabled`, `isShrinkResources` and ProGuard rules.
+- [x] Workflow passes the four secrets to that step and verifies the resulting
+      APK certificate, warning when it is still debug-signed.
+- [x] `.gitignore` covers `*.jks`, `*.keystore`, `*.p12`, `*.pem`,
+      `key.properties`, `upload-keystore.*`.
+- **Verify:** the script was exercised against a mock of the Flutter 3.50
+  template (patch, idempotency, keystore decode, manifest indentation) and fails
+  loudly if the template anchors move. CI run must stay green with no secrets
+  (debug fallback) and produce a release-signed APK once secrets exist.
+- **Open:** the secrets themselves. They cannot be created from here — the
+  keystore needs `keytool` (no JDK in Termux) and the password must be chosen and
+  backed up by the repository owner. Until they are added, releases stay
+  debug-signed by design, with a warning in the workflow log.

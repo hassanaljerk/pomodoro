@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+/**
+ * Prepares the Flutter-generated android/ folder for a professional release.
+ *
+ * Why this exists: `android/` is not committed (it contains a binary Gradle
+ * wrapper and is regenerated from the Flutter template on every CI run), so the
+ * app label, permissions, signing config and shrinking rules are applied here
+ * instead of living in a checked-in build.gradle.
+ *
+ * Usage:
+ *   node tool/configure_android.mjs [projectRoot]
+ *
+ * Signing is driven by environment variables (CI secrets):
+ *   ANDROID_KEYSTORE_BASE64     base64 of the .jks file
+ *   ANDROID_KEYSTORE_PASSWORD   store password
+ *   ANDROID_KEY_ALIAS           key alias
+ *   ANDROID_KEY_PASSWORD        key password (defaults to the store password)
+ *
+ * When the keystore is absent the release build falls back to the debug key so
+ * forks and pull requests still produce an installable APK.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+
+const root = path.resolve(process.argv[2] ?? process.cwd());
+const androidDir = path.join(root, 'android');
+const appDir = path.join(androidDir, 'app');
+const manifestPath = path.join(appDir, 'src', 'main', 'AndroidManifest.xml');
+
+const LABEL = 'Pomodoro';
+const PERMISSIONS = ['POST_NOTIFICATIONS', 'VIBRATE', 'RECEIVE_BOOT_COMPLETED'];
+
+/** Fails the build with an actionable message instead of a silent misconfig. */
+function fail(message) {
+  console.error(`error: ${message}`);
+  process.exit(1);
+}
+
+function info(message) {
+  console.log(`  ${message}`);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Manifest: launcher label + permissions
+// ---------------------------------------------------------------------------
+function patchManifest() {
+  if (!existsSync(manifestPath)) {
+    fail(`${path.relative(root, manifestPath)} not found — run "flutter create --platforms=android" first`);
+  }
+
+  let xml = readFileSync(manifestPath, 'utf8');
+  const before = xml;
+
+  xml = xml.replace(/android:label="[^"]*"/, `android:label="${LABEL}"`);
+
+  const missing = PERMISSIONS.filter((name) => !xml.includes(`android.permission.${name}`));
+  if (missing.length > 0) {
+    // Insert before <application>, reusing its indentation. The tag is unique.
+    xml = xml.replace(/([ \t]*)<application/, (match, indent) => {
+      const block = missing
+        .map((name) => `${indent}<uses-permission android:name="android.permission.${name}"/>`)
+        .join('\n');
+      return `${block}\n\n${indent}<application`;
+    });
+  }
+
+  if (xml !== before) {
+    writeFileSync(manifestPath, xml);
+    info(`manifest: label="${LABEL}", permissions: ${PERMISSIONS.join(', ')}`);
+  } else {
+    info('manifest: already configured');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 2. Signing material from secrets
+// ---------------------------------------------------------------------------
+function writeSigningMaterial() {
+  const base64 = (process.env.ANDROID_KEYSTORE_BASE64 ?? '').trim();
+
+  if (base64 === '') {
+    console.log('::warning::ANDROID_KEYSTORE_BASE64 is not set — the release APK will be debug-signed');
+    info('signing: skipped (no keystore secret)');
+    return;
+  }
+
+  const storePassword = process.env.ANDROID_KEYSTORE_PASSWORD ?? '';
+  const keyAlias = process.env.ANDROID_KEY_ALIAS ?? '';
+  const keyPassword = process.env.ANDROID_KEY_PASSWORD || storePassword;
+
+  if (storePassword === '' || keyAlias === '') {
+    fail('ANDROID_KEYSTORE_BASE64 is set but ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS are missing');
+  }
+
+  const keystorePath = path.join(appDir, 'upload-keystore.jks');
+  const bytes = Buffer.from(base64, 'base64');
+  if (bytes.length < 100) {
+    fail('ANDROID_KEYSTORE_BASE64 does not decode to a keystore — check the secret');
+  }
+
+  writeFileSync(keystorePath, bytes, { mode: 0o600 });
+  writeFileSync(
+    path.join(androidDir, 'key.properties'),
+    [
+      '# Generated at build time from CI secrets. Never commit this file.',
+      'storeFile=upload-keystore.jks',
+      `storePassword=${storePassword}`,
+      `keyAlias=${keyAlias}`,
+      `keyPassword=${keyPassword}`,
+      '',
+    ].join('\n'),
+  );
+
+  info(`signing: keystore decoded (${bytes.length} bytes) and key.properties written`);
+}
+
+// ---------------------------------------------------------------------------
+// 3. Gradle: release signing config + shrinking
+// ---------------------------------------------------------------------------
+const PRELUDE = [
+  '// --- release signing: written by tool/configure_android.mjs ---',
+  'val keystoreProperties = java.util.Properties()',
+  'val keystorePropertiesFile = rootProject.file("key.properties")',
+  'if (keystorePropertiesFile.exists()) {',
+  '    keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))',
+  '}',
+  '',
+];
+
+const SIGNING_CONFIGS = [
+  '    signingConfigs {',
+  '        create("release") {',
+  '            if (keystorePropertiesFile.exists()) {',
+  '                storeFile = file(keystoreProperties.getProperty("storeFile"))',
+  '                storePassword = keystoreProperties.getProperty("storePassword")',
+  '                keyAlias = keystoreProperties.getProperty("keyAlias")',
+  '                keyPassword = keystoreProperties.getProperty("keyPassword")',
+  '            }',
+  '        }',
+  '    }',
+  '',
+];
+
+function patchGradle() {
+  const ktsPath = path.join(appDir, 'build.gradle.kts');
+  const groovyPath = path.join(appDir, 'build.gradle');
+
+  if (!existsSync(ktsPath)) {
+    fail(
+      existsSync(groovyPath)
+        ? 'found android/app/build.gradle (Groovy) but this script patches build.gradle.kts. ' +
+          'Update tool/configure_android.mjs for the Groovy template.'
+        : 'android/app/build.gradle.kts not found — run "flutter create --platforms=android" first',
+    );
+  }
+
+  const source = readFileSync(ktsPath, 'utf8');
+  if (source.includes('keystorePropertiesFile')) {
+    info('gradle: already configured');
+    return;
+  }
+
+  const lines = source.split('\n');
+
+  // 3a. Keystore properties loader, before the `android {` block.
+  const androidIdx = lines.findIndex((line) => /^android\s*\{\s*$/.test(line));
+  if (androidIdx === -1) fail('could not find the top-level `android {` block in build.gradle.kts');
+  lines.splice(androidIdx, 0, ...PRELUDE);
+
+  // 3b. signingConfigs block, immediately before `buildTypes {`.
+  const buildTypesIdx = lines.findIndex((line) => /^\s*buildTypes\s*\{\s*$/.test(line));
+  if (buildTypesIdx === -1) fail('could not find `buildTypes {` in build.gradle.kts');
+  lines.splice(buildTypesIdx, 0, ...SIGNING_CONFIGS);
+
+  // 3c. Shrinking inside the release build type.
+  const releaseIdx = lines.findIndex(
+    (line, i) => i > buildTypesIdx && /^\s*release\s*\{\s*$/.test(line),
+  );
+  if (releaseIdx === -1) fail('could not find the `release {` block inside buildTypes');
+  const inner = `${(lines[releaseIdx].match(/^\s*/) ?? [''])[0]}    `;
+  lines.splice(
+    releaseIdx + 1,
+    0,
+    `${inner}isMinifyEnabled = true`,
+    `${inner}isShrinkResources = true`,
+    `${inner}proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")`,
+  );
+
+  // 3d. Use the release key when available, otherwise keep debug signing.
+  const signingIdx = lines.findIndex(
+    (line, i) => i > releaseIdx && /signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)/.test(line),
+  );
+  if (signingIdx === -1) {
+    fail(
+      'could not find `signingConfig = signingConfigs.getByName("debug")` in the release block — ' +
+        'the Flutter template changed, update tool/configure_android.mjs',
+    );
+  }
+  const indent = (lines[signingIdx].match(/^\s*/) ?? [''])[0];
+  lines.splice(
+    signingIdx,
+    1,
+    `${indent}signingConfig = if (keystorePropertiesFile.exists()) {`,
+    `${indent}    signingConfigs.getByName("release")`,
+    `${indent}} else {`,
+    `${indent}    // No keystore secret: keep the build usable for forks and PRs.`,
+    `${indent}    signingConfigs.getByName("debug")`,
+    `${indent}}`,
+  );
+
+  writeFileSync(ktsPath, lines.join('\n'));
+  info('gradle: release signing config, minify and resource shrinking enabled');
+}
+
+// ---------------------------------------------------------------------------
+// 4. ProGuard rules
+// ---------------------------------------------------------------------------
+const PROGUARD_RULES = `# R8 keep rules for Flutter.
+# The engine ships its own consumer rules for most classes; these cover the
+# reflection-based plugin registration path, which R8 cannot see.
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.embedding.engine.** { *; }
+-dontwarn io.flutter.embedding.**
+`;
+
+function writeProguardRules() {
+  const target = path.join(appDir, 'proguard-rules.pro');
+  if (existsSync(target)) {
+    info('proguard: rules already present');
+    return;
+  }
+  writeFileSync(target, PROGUARD_RULES);
+  info('proguard: rules written');
+}
+
+// ---------------------------------------------------------------------------
+console.log('Configuring Android release build:');
+patchManifest();
+writeSigningMaterial();
+patchGradle();
+writeProguardRules();
+console.log('Android configuration complete.');
