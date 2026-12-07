@@ -4,7 +4,7 @@ Read this first when resuming. It records what exists, what is decided, what is
 forbidden, and what to do next. `TASKS.md` is the ordered plan; this file is the
 context that the plan does not carry.
 
-Last updated: 2026-12-06 (Tasks 2–9 implemented; v0.2.0 not tagged yet)
+Last updated: 2026-12-07 (Task 19: Material kept for behaviour only; v0.2.0 tagged)
 
 ---
 
@@ -12,19 +12,21 @@ Last updated: 2026-12-06 (Tasks 2–9 implemented; v0.2.0 not tagged yet)
 
 | Item | State |
 | --- | --- |
-| Stack | Flutter 3.50 (stable), Dart 3.4+, **no Material / no Cupertino**, Riverpod, sqflite, shared_preferences, flutter_local_notifications |
+| Stack | Flutter 3.50 (stable), Dart 3.4+, **Material for behaviour only** (`MaterialApp`, `showModalBottomSheet`, `AlertDialog`, `TextField`), no Cupertino, Riverpod, sqflite, shared_preferences, flutter_local_notifications |
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker, persisted focus sessions), tasks with SQLite CRUD and rename, activity log with per-day stats, task selector on the timer, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.1.1` — `pomodoro-v0.1.1-arm64.apk` (15.1 MB), `-arm32.apk` (12.6 MB). It predates the data layer |
 | Signing | Release-signed, certificate `CN=Pomodoro`, valid until 2054 |
 | CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release |
-| Next step | tag `v0.2.0` (Task 14 remainder), then the on-device checks |
+| Next step | the on-device checks (Tasks 8 and 14) |
+| Design | `MaterialApp` + a `ThemeData` built from the tokens; Material supplies behaviour (bottom sheets, dialogs, text fields, localisations), never looks |
 
 Done: Task 1 (Flutter migration), Tasks 2–9 (settings + sheet, storage, engine,
 controller, tasks, activity, notifications, UI polish), Task 10 (Android
 config), Task 11 (analyze clean, 66 tests), Task 12 (workflow), Task 13 (docs),
 Task 14 (first release), Task 15 (analyzer override removed), Task 16 (signing +
-shrinking), Task 17 (signed splits), Task 18 (custom design system).
+shrinking), Task 17 (signed splits), Task 18 (custom design system), Task 19
+(Material components behind the custom skin).
 Open: the on-device notification check (Task 8) and the end-to-end install check
 (Task 14).
 
@@ -43,11 +45,20 @@ Open: the on-device notification check (Task 8) and the end-to-end install check
 6. **Never claim something is verified when it was not.** There is no Flutter SDK
    in this Termux environment — `flutter analyze`/`flutter test` only run in CI.
    Say "CI is the compile check", not "it works".
-7. **No Material, no Cupertino, no pre-built components.** No `Scaffold`,
-   `AppBar`, `Card`, `ElevatedButton`, `TextButton`, `FloatingActionButton`,
-   `SnackBar`, `ThemeData`, `Colors` or `Icons`. Build from `Container`, `Row`,
-   `Column`, `Stack`, `CustomPaint`, `GestureDetector`, `AnimatedContainer`,
-   `SafeArea`. `grep -rn "flutter/material.dart" lib` must stay empty.
+7. **Material is allowed for behaviour, not for looks.** `MaterialApp`,
+   `showModalBottomSheet`, `AlertDialog` and `TextField` are in use because they
+   bring localisations, focus traps, the keyboard inset and IME behaviour that
+   are not worth re-implementing. Still forbidden: `Scaffold`, `AppBar`, `Card`,
+   `ElevatedButton`, `TextButton`, `FloatingActionButton`, `SnackBar`,
+   `Switch`, `NavigationBar`, `Dismissible`, `Icons` and any Material colour or
+   elevation. Screens stay built from `Container`, `Row`, `Column`, `Stack`,
+   `CustomPaint`, `GestureDetector`, `AnimatedContainer`, `SafeArea`, and every
+   Material surface is restyled from `core/design` (`backgroundColor:
+   AppColors.surfaceRaised`, `elevation: 0`, hairline `RoundedRectangleBorder`).
+   `grep -rn "flutter/material.dart" lib` must only match the five files that
+   legitimately need it — `app.dart`, `glass_text_field.dart`, `settings_sheet.dart`,
+   `timer_screen.dart`, `tasks_screen.dart` — and each carries an
+   `// ignore_for_file: deprecated_member_use` for the 3.50 import rename.
 
 ## 3. Environment facts (Termux on Android)
 
@@ -81,7 +92,7 @@ Open: the on-device notification check (Task 8) and the end-to-end install check
 | `Unresolved reference 'util'` in `build.gradle.kts` | Gradle Kotlin DSL binds `java` to the Java plugin extension | top-level `import java.util.Properties` |
 | `HTTP 429` from `repo.maven.apache.org` | shared runner IPs are rate-limited | Google's Maven Central mirror prepended in `settings.gradle.kts` |
 | `Not a signed jar file` | `keytool -printcert -jarfile` cannot read v2/v3 APKs | use `apksigner verify --print-certs` |
-| `flutter analyze` fails on `deprecated_member_use` | Flutter 3.50 deprecates `package:flutter/material.dart` | analyzer override; real fix is Task 15 |
+| `flutter analyze` fails on `deprecated_member_use` | Flutter 3.50 deprecates `package:flutter/material.dart` | per-file `// ignore_for_file: deprecated_member_use` in the five files that import it (Task 19); the durable fix is the `material_ui` rename, Task 15 |
 | APK 42 MB | one universal APK | `--split-per-abi`, two assets |
 
 ## 6. Releasing
@@ -117,6 +128,16 @@ Rules that keep it consistent: one accent, one filled control per screen, no
 shadows except the accent glow, no cards, hierarchy by opacity, motion only on
 action or state change. If a new screen needs a container, it uses `GlassPanel`
 rather than inventing a second surface style.
+
+Material components are allowed only where the framework is doing real work, and
+they must be re-skinned from the tokens:
+
+| Component | Where | What stays ours |
+| --- | --- | --- |
+| `MaterialApp` + `ThemeData` | `app.dart` | every colour, radius and text style; splash/highlight off; `Material` is transparent |
+| `showModalBottomSheet` | settings, task picker | transparent sheet background, `elevation: 0`, our `Container` inside |
+| `AlertDialog` | rename task | `surfaceRaised`, hairline border, `elevation: 0`, `Pressable` actions |
+| `TextField` | `GlassTextField`, rename dialog | fill, hairline border, accent focus, our type scale |
 
 ## 8. Data and state
 

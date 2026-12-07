@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+// ignore_for_file: deprecated_member_use
+// See `app.dart`: the Material import path is deprecated in Flutter 3.50.
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
@@ -20,8 +22,8 @@ import 'package:pomodoro/features/timer/domain/timer_engine.dart';
 /// The timer tab.
 ///
 /// All state comes from [timerProvider]; this widget only draws it and forwards
-/// taps. The linked task is chosen from a sheet built on plain widgets, because
-/// `showModalBottomSheet` is Material.
+/// taps. The linked task is chosen from a `showModalBottomSheet` with the app's
+/// own surface inside it.
 class TimerScreen extends ConsumerWidget {
   const TimerScreen({super.key});
 
@@ -143,27 +145,17 @@ Future<void> _pickTask(
 ) async {
   final int? current = ref.read(timerProvider).taskId;
 
-  final _TaskChoice? choice = await showGeneralDialog<_TaskChoice>(
+  final _TaskChoice? choice = await showModalBottomSheet<_TaskChoice>(
     context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Choose a task',
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: const Color(0x00000000),
     barrierColor: const Color(0xCC000000),
-    transitionDuration: const Duration(milliseconds: 200),
-    pageBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-    ) {
-      return _TaskPickerSheet(tasks: tasks, selectedId: current);
-    },
-    transitionBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      Widget child,
-    ) {
-      return FadeTransition(opacity: animation, child: child);
-    },
+    elevation: 0,
+    // Dragging would fight the task list's own scroll gesture.
+    enableDrag: false,
+    builder: (BuildContext context) =>
+        _TaskPickerSheet(tasks: tasks, selectedId: current),
   );
 
   if (choice == null) return;
@@ -245,73 +237,70 @@ class _TaskPickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.x2),
-          child: GestureDetector(
-            // Swallows taps so only the barrier dismisses the sheet.
-            onTap: () {},
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.x3,
-                AppSpacing.x2,
-                AppSpacing.x3,
-                AppSpacing.x2,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                border: Border.all(
-                  color: AppColors.border,
-                  width: AppSpacing.hairline,
+    return Padding(
+      // `useSafeArea` covers the status bar only, so the gesture bar is added
+      // here rather than by a nested SafeArea.
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.x2,
+        AppSpacing.x2,
+        AppSpacing.x2,
+        AppSpacing.x2 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.x3,
+          AppSpacing.x2,
+          AppSpacing.x3,
+          AppSpacing.x2,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(
+            color: AppColors.border,
+            width: AppSpacing.hairline,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const Text('Focus on', style: AppTextStyles.overline),
+            const SizedBox(height: AppSpacing.x2),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 320),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _ChoiceRow(
+                      label: 'No task',
+                      selected: selectedId == null,
+                      onTap: () =>
+                          Navigator.of(context).pop(const _TaskChoice(null)),
+                    ),
+                    for (final TaskItem task in tasks)
+                      _ChoiceRow(
+                        label: task.title,
+                        selected: task.id == selectedId,
+                        onTap: () =>
+                            Navigator.of(context).pop(_TaskChoice(task.id)),
+                      ),
+                    if (tasks.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: AppSpacing.x2,
+                        ),
+                        child: Text(
+                          'No tasks yet — add one on the Tasks tab.',
+                          style: AppTextStyles.caption,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Text('Focus on', style: AppTextStyles.overline),
-                  const SizedBox(height: AppSpacing.x2),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 320),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          _ChoiceRow(
-                            label: 'No task',
-                            selected: selectedId == null,
-                            onTap: () => Navigator.of(context)
-                                .pop(const _TaskChoice(null)),
-                          ),
-                          for (final TaskItem task in tasks)
-                            _ChoiceRow(
-                              label: task.title,
-                              selected: task.id == selectedId,
-                              onTap: () => Navigator.of(context)
-                                  .pop(_TaskChoice(task.id)),
-                            ),
-                          if (tasks.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(
-                                vertical: AppSpacing.x2,
-                              ),
-                              child: Text(
-                                'No tasks yet — add one on the Tasks tab.',
-                                style: AppTextStyles.caption,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
-          ),
+          ],
         ),
       ),
     );

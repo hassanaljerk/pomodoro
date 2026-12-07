@@ -32,7 +32,7 @@
 | سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | ✅ جاهز |
 | إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | ✅ جاهز |
 | إشعارات | إشعار محلي عند انتهاء كل مرحلة، مع طلب إذن أندرويد ١٣+ عند أول تشغيل | ✅ جاهز (يحتاج تحققاً على الجهاز) |
-| واجهة مخصصة | واجهة داكنة مبنية من الصفر بلا Material أو Cupertino: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً | ✅ جاهز |
+| واجهة مخصصة | واجهة داكنة مبنية من الصفر: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً. Material يُستعمل للسلوك فقط (الأوراق والحوارات وحقول الإدخال) ويُعاد تنسيقه بالكامل من نظام التصميم | ✅ جاهز |
 
 > **ملاحظة صريحة:** الإصدار `v0.2.0` يشمل كل ما في الجدول. الجلسات والمهام
 > تُحفظ في قاعدة بيانات SQLite محلية. الشيء الوحيد الذي لم يُختبر على جهاز حقيقي
@@ -147,7 +147,7 @@ lib/
 كل ميزة مقسّمة إلى `data` (التخزين)، `domain` (النماذج والمنطق)،
 `presentation` (الشاشات والحالة). منطق العمل لا يعتمد على واجهة Flutter.
 
-**التقنيات:** Flutter بواجهة مخصصة بالكامل (بلا Material/Cupertino)، إدارة الحالة عبر Riverpod، التخزين
+**التقنيات:** Flutter بواجهة مبنية من نظام تصميم خاص (Material للسلوك فقط، بلا Cupertino)، إدارة الحالة عبر Riverpod، التخزين
 `sqflite` (SQL علائقي مناسب لتجميع الجلسات يومياً، بلا خطوة توليد كود)،
 والإشعارات عبر `flutter_local_notifications`.
 
@@ -176,7 +176,7 @@ entirely on the device, stores your sessions locally, and works offline.
 | Activity log | Every completed session recorded (type, duration, start/end, task) | ✅ Ready |
 | Daily stats | Focus sessions and total focus minutes per day | ✅ Ready |
 | Notifications | Local notification when a phase ends, with the Android 13+ permission requested on first start | ✅ Ready (needs an on-device check) |
-| Custom UI | Dark interface built from layout primitives — no Material or Cupertino widgets, hand-drawn icons and controls | ✅ Ready |
+| Custom UI | Dark interface built from the project's own design tokens — Material supplies only behaviour (sheets, dialogs, text fields) and is re-skinned to match; hand-drawn icons and controls | ✅ Ready |
 
 > **Honest note:** `v0.2.0` covers everything in the table; sessions and tasks are
 > stored in a local SQLite database. The one thing not verified on real hardware
@@ -293,7 +293,7 @@ Each feature is split into `data` (storage), `domain` (models and logic) and
 `presentation` (screens and state). Business logic never imports Flutter widgets,
 so the UI can be replaced.
 
-**Stack:** Flutter with a fully custom UI (no Material/Cupertino), Riverpod for state, `sqflite` for storage
+**Stack:** Flutter with a UI built from the project's own design system (Material used for behaviour only, no Cupertino), Riverpod for state, `sqflite` for storage
 (relational SQL suits daily aggregation and needs no code generation), and
 `flutter_local_notifications` for phase-end alerts.
 

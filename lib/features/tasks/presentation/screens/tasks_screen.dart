@@ -1,19 +1,20 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+// ignore_for_file: deprecated_member_use
+// See `app.dart`: the Material import path is deprecated in Flutter 3.50.
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_text_styles.dart';
-import 'package:pomodoro/core/widgets/app_button.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/glass_text_field.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 
-/// The tasks tab: a hairline-separated list, no cards, no swipe affordances
-/// that would need a Material widget.
+/// The tasks tab: a hairline-separated list, no cards, and no swipe affordance —
+/// deletion stays an explicit tap on the row's close glyph.
 class TasksScreen extends ConsumerStatefulWidget {
   const TasksScreen({super.key});
 
@@ -109,27 +110,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   Future<void> _rename(BuildContext context, TaskItem task) async {
-    final String? title = await showGeneralDialog<String>(
+    final String? title = await showDialog<String>(
       context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Rename task',
-      barrierColor: const Color(0xCC000000),
-      transitionDuration: const Duration(milliseconds: 200),
-      pageBuilder: (
-        BuildContext context,
-        Animation<double> animation,
-        Animation<double> secondaryAnimation,
-      ) {
-        return _RenameSheet(initial: task.title);
-      },
-      transitionBuilder: (
-        BuildContext context,
-        Animation<double> animation,
-        Animation<double> secondaryAnimation,
-        Widget child,
-      ) {
-        return FadeTransition(opacity: animation, child: child);
-      },
+      builder: (BuildContext context) => _RenameDialog(initial: task.title),
     );
 
     if (title == null) return;
@@ -342,16 +325,19 @@ class _EmptyTasks extends StatelessWidget {
   }
 }
 
-class _RenameSheet extends StatefulWidget {
-  const _RenameSheet({required this.initial});
+/// Material's [AlertDialog] — barrier, focus trap, escape handling and the
+/// keyboard inset come from the framework — dressed in the app's surface, radius
+/// and type.
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.initial});
 
   final String initial;
 
   @override
-  State<_RenameSheet> createState() => _RenameSheetState();
+  State<_RenameDialog> createState() => _RenameDialogState();
 }
 
-class _RenameSheetState extends State<_RenameSheet> {
+class _RenameDialogState extends State<_RenameDialog> {
   late final TextEditingController _controller =
       TextEditingController(text: widget.initial);
 
@@ -369,46 +355,87 @@ class _RenameSheetState extends State<_RenameSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.x2),
-          child: GestureDetector(
-            onTap: () {},
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.x3,
-                AppSpacing.x2,
-                AppSpacing.x3,
-                AppSpacing.x3,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                border: Border.all(
-                  color: AppColors.border,
-                  width: AppSpacing.hairline,
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Text('Rename task', style: AppTextStyles.overline),
-                  const SizedBox(height: AppSpacing.x2),
-                  GlassTextField(
-                    controller: _controller,
-                    hintText: 'Task title',
-                    leadingIcon: AppIconType.check,
-                    onSubmitted: (String _) => _save(),
-                  ),
-                  const SizedBox(height: AppSpacing.x2),
-                  AppButton(label: 'Save', onTap: _save),
-                ],
-              ),
-            ),
+    return AlertDialog(
+      backgroundColor: AppColors.surfaceRaised,
+      surfaceTintColor: const Color(0x00000000),
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        side: const BorderSide(
+          color: AppColors.border,
+          width: AppSpacing.hairline,
+        ),
+      ),
+      titlePadding: const EdgeInsets.fromLTRB(
+        AppSpacing.x3,
+        AppSpacing.x2,
+        AppSpacing.x3,
+        0,
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.x3,
+        AppSpacing.x2,
+        AppSpacing.x3,
+        0,
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.x3,
+        AppSpacing.x2,
+        AppSpacing.x3,
+        AppSpacing.x2,
+      ),
+      title: const Text('Rename task', style: AppTextStyles.overline),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+        cursorColor: AppColors.accent,
+        cursorWidth: 1.6,
+        maxLines: 1,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (String _) => _save(),
+        decoration: glassInputDecoration(hintText: 'Task title'),
+      ),
+      actions: <Widget>[
+        _DialogAction(
+          label: 'Cancel',
+          onTap: () => Navigator.of(context).pop(),
+        ),
+        _DialogAction(label: 'Save', onTap: _save, emphasized: true),
+      ],
+    );
+  }
+}
+
+/// A dialog action in the app's type, so the dialog does not end up with
+/// Material's all-caps text buttons.
+class _DialogAction extends StatelessWidget {
+  const _DialogAction({
+    required this.label,
+    required this.onTap,
+    this.emphasized = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      scale: 0.94,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x1,
+          vertical: AppSpacing.x1,
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            color: emphasized ? AppColors.accent : AppColors.textTertiary,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

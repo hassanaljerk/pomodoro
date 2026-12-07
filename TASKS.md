@@ -20,6 +20,17 @@ the shape of this task list. The removal is a single explicit commit
 (`refactor!: replace Node CLI scaffold with Flutter app`) so history stays
 readable.
 
+**2026-12-07 — Material returns for behaviour, not for looks (Task 19).**
+The owner asked for Material's interactive components back. The custom
+bottom sheets and the `EditableText` field had been re-implementing focus traps,
+keyboard insets, selection handles and IME behaviour, and the gaps showed up in
+edge cases (dragging a sheet over a scrollable list, the caret in a long title).
+Material now supplies `MaterialApp`, `showModalBottomSheet`, `AlertDialog` and
+`TextField`; everything visible is still the token system, with transparent
+sheet backgrounds, `elevation: 0`, `surfaceRaised` fills and hairline borders.
+The design system itself does not move: same colours, same 8pt scale, same type,
+same primitives.
+
 ---
 
 ## Task 1 — Cleanup and Flutter scaffolding foundation
@@ -265,3 +276,27 @@ readable.
 - [x] Rebuild the three tabs and the shell on those primitives.
 - **Verify:** `grep -rn "flutter/material.dart" lib test` is empty; CI runs
   analyze, tests and the split build.
+
+## Task 19 — Material back for behaviour only (owner request, 2026-12-07)
+- [x] `lib/app.dart`: `WidgetsApp` → `MaterialApp`, with a `ThemeData` built
+      from the tokens (no Material colour, no elevation, splash and highlight
+      off) and a transparent `Material` that only forwards the body text style.
+- [x] `showGeneralDialog` → `showModalBottomSheet` for the settings sheet and the
+      timer's task picker, both with a transparent sheet background and our
+      `Container` inside.
+- [x] Rename task: custom bottom sheet → `AlertDialog` + `TextField`.
+- [x] `GlassTextField` rebuilt on `TextField` with `glassInputDecoration`
+      (`surface` fill, hairline border, accent focus) instead of raw
+      `EditableText`.
+- [x] `uses-material-design: true`; the five Material imports carry
+      `// ignore_for_file: deprecated_member_use` for the 3.50 import rename.
+- **Why:** the owner asked for Material's ready-made interactive components
+  (sheets, dialogs, text fields) while keeping the current visual identity. The
+  hand-built versions re-implemented focus traps, keyboard insets, selection
+  handles and IME behaviour, and got them wrong in edge cases.
+- **Verify:** `grep -rn "flutter/material.dart" lib` matches exactly the five
+  files that need it; `showGeneralDialog` and `EditableText` are gone; CI runs
+  analyze, the 66 tests and the split build.
+- **Not changed:** the shell, the timer, the task list and the activity log keep
+  their primitives — no `Scaffold`, `AppBar`, `Card`, `Switch`, `Icons` or
+  Material colour is used anywhere.

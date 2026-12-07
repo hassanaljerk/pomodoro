@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+// ignore_for_file: deprecated_member_use
+// See `app.dart`: the Material import path is deprecated in Flutter 3.50.
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
@@ -12,33 +14,25 @@ import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 
 /// Opens the settings sheet.
 ///
+/// The sheet itself is Material's `showModalBottomSheet` — drag-to-dismiss, the
+/// barrier, the keyboard inset and the route are handled by the framework. The
+/// surface inside it is still ours: a transparent sheet background over a
+/// `Container` with the app's hairline and radius.
+///
 /// [enabled] is false while a phase is running: changing a duration rebuilds
 /// the timer, so it is offered only when nothing is being counted down.
 Future<void> showSettingsSheet(
   BuildContext context, {
   required bool enabled,
-}) {
-  return showGeneralDialog<void>(
+}) async {
+  await showModalBottomSheet<void>(
     context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Timer settings',
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: const Color(0x00000000),
     barrierColor: const Color(0xCC000000),
-    transitionDuration: const Duration(milliseconds: 200),
-    pageBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-    ) {
-      return SettingsSheet(enabled: enabled);
-    },
-    transitionBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      Widget child,
-    ) {
-      return FadeTransition(opacity: animation, child: child);
-    },
+    elevation: 0,
+    builder: (BuildContext context) => SettingsSheet(enabled: enabled),
   );
 }
 
@@ -52,107 +46,103 @@ class SettingsSheet extends ConsumerWidget {
     final PomodoroSettings settings = ref.watch(settingsProvider);
     final SettingsController controller = ref.read(settingsProvider.notifier);
 
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.x2),
-          child: GestureDetector(
-            onTap: () {},
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.x3,
-                AppSpacing.x2,
-                AppSpacing.x3,
-                AppSpacing.x3,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                border: Border.all(
-                  color: AppColors.border,
-                  width: AppSpacing.hairline,
+    return Padding(
+      // `useSafeArea` covers the status bar only, so the gesture bar is added
+      // here rather than by a nested SafeArea.
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.x2,
+        AppSpacing.x2,
+        AppSpacing.x2,
+        AppSpacing.x2 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.x3,
+          AppSpacing.x2,
+          AppSpacing.x3,
+          AppSpacing.x3,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(
+            color: AppColors.border,
+            width: AppSpacing.hairline,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const Text('Timer settings', style: AppTextStyles.overline),
+            const SizedBox(height: AppSpacing.x2),
+            _StepperRow(
+              label: 'Focus',
+              value: settings.focusMinutes,
+              suffix: 'min',
+              min: 5,
+              max: 120,
+              step: 5,
+              onChanged: enabled
+                  ? (int v) => unawaited(controller.setFocusMinutes(v))
+                  : null,
+            ),
+            _StepperRow(
+              label: 'Short break',
+              value: settings.shortBreakMinutes,
+              suffix: 'min',
+              min: 1,
+              max: 30,
+              step: 1,
+              onChanged: enabled
+                  ? (int v) => unawaited(controller.setShortBreakMinutes(v))
+                  : null,
+            ),
+            _StepperRow(
+              label: 'Long break',
+              value: settings.longBreakMinutes,
+              suffix: 'min',
+              min: 5,
+              max: 60,
+              step: 5,
+              onChanged: enabled
+                  ? (int v) => unawaited(controller.setLongBreakMinutes(v))
+                  : null,
+            ),
+            _StepperRow(
+              label: 'Long break every',
+              value: settings.longBreakEvery,
+              suffix: 'sessions',
+              min: 1,
+              max: 8,
+              step: 1,
+              onChanged: enabled
+                  ? (int v) => unawaited(controller.setLongBreakEvery(v))
+                  : null,
+            ),
+            const SizedBox(height: AppSpacing.x1),
+            _ToggleRow(
+              label: 'Auto-start next phase',
+              value: settings.autoStartNext,
+              onChanged: enabled
+                  ? (bool v) => unawaited(controller.setAutoStartNext(v))
+                  : null,
+            ),
+            _ToggleRow(
+              label: 'Notifications',
+              value: settings.notificationsEnabled,
+              onChanged: (bool v) =>
+                  unawaited(controller.setNotificationsEnabled(v)),
+            ),
+            if (!enabled)
+              const Padding(
+                padding: EdgeInsets.only(top: AppSpacing.x2),
+                child: Text(
+                  'Pause the timer to change the durations.',
+                  style: AppTextStyles.caption,
                 ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Text('Timer settings', style: AppTextStyles.overline),
-                  const SizedBox(height: AppSpacing.x2),
-                  _StepperRow(
-                    label: 'Focus',
-                    value: settings.focusMinutes,
-                    suffix: 'min',
-                    min: 5,
-                    max: 120,
-                    step: 5,
-                    onChanged: enabled
-                        ? (int v) => unawaited(controller.setFocusMinutes(v))
-                        : null,
-                  ),
-                  _StepperRow(
-                    label: 'Short break',
-                    value: settings.shortBreakMinutes,
-                    suffix: 'min',
-                    min: 1,
-                    max: 30,
-                    step: 1,
-                    onChanged: enabled
-                        ? (int v) =>
-                            unawaited(controller.setShortBreakMinutes(v))
-                        : null,
-                  ),
-                  _StepperRow(
-                    label: 'Long break',
-                    value: settings.longBreakMinutes,
-                    suffix: 'min',
-                    min: 5,
-                    max: 60,
-                    step: 5,
-                    onChanged: enabled
-                        ? (int v) =>
-                            unawaited(controller.setLongBreakMinutes(v))
-                        : null,
-                  ),
-                  _StepperRow(
-                    label: 'Long break every',
-                    value: settings.longBreakEvery,
-                    suffix: 'sessions',
-                    min: 1,
-                    max: 8,
-                    step: 1,
-                    onChanged: enabled
-                        ? (int v) => unawaited(controller.setLongBreakEvery(v))
-                        : null,
-                  ),
-                  const SizedBox(height: AppSpacing.x1),
-                  _ToggleRow(
-                    label: 'Auto-start next phase',
-                    value: settings.autoStartNext,
-                    onChanged: enabled
-                        ? (bool v) => unawaited(controller.setAutoStartNext(v))
-                        : null,
-                  ),
-                  _ToggleRow(
-                    label: 'Notifications',
-                    value: settings.notificationsEnabled,
-                    onChanged: (bool v) =>
-                        unawaited(controller.setNotificationsEnabled(v)),
-                  ),
-                  if (!enabled)
-                    const Padding(
-                      padding: EdgeInsets.only(top: AppSpacing.x2),
-                      child: Text(
-                        'Pause the timer to change the durations.',
-                        style: AppTextStyles.caption,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          ],
         ),
       ),
     );
@@ -269,8 +259,8 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-/// A switch built from a rounded box and a travelling dot — no Material
-/// `Switch`, no thumb ripple.
+/// A switch built from a rounded box and a travelling dot — the app's own
+/// affordance, not Material's `Switch` with its thumb ripple.
 class _Toggle extends StatelessWidget {
   const _Toggle({required this.value, required this.onChanged});
 

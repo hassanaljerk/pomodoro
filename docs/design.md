@@ -4,15 +4,21 @@ Binding visual brief. Read before touching a screen.
 
 ## The hard rule
 
-**No Material, no Cupertino, no pre-built components.** That means no
-`Scaffold`, `AppBar`, `Card`, `ElevatedButton`, `TextButton`, `FloatingActionButton`,
-`SnackBar`, `ThemeData`, `Colors`, or `Icons`. Screens are built from
+**Material is used for behaviour, never for looks.** `MaterialApp`,
+`showModalBottomSheet`, `AlertDialog` and `TextField` are in because they carry
+localisations, focus traps, the keyboard inset and IME behaviour that are not
+worth rebuilding. They are always re-skinned from the tokens: transparent sheet
+backgrounds, `elevation: 0`, `surfaceRaised` fills, hairline borders, our type
+scale, and `Pressable` instead of Material's buttons.
+
+Still forbidden: `Scaffold`, `AppBar`, `Card`, `ElevatedButton`, `TextButton`,
+`FloatingActionButton`, `SnackBar`, `Switch`, `NavigationBar`, `Dismissible`,
+`Icons`, and any Material colour or elevation. Screens are built from
 `Container`, `Row`, `Column`, `Stack`, `CustomPaint`, `GestureDetector`,
-`AnimatedContainer` and `SafeArea`, with `WidgetsApp` supplying only what Flutter
-cannot function without (MediaQuery, Directionality, Navigator).
+`AnimatedContainer` and `SafeArea`.
 
 Icons are painted from paths (`core/widgets/app_icon.dart`); nothing depends on
-the Material icon font.
+the Material icon font, even though `uses-material-design` is now on.
 
 ## Brief
 
@@ -97,14 +103,14 @@ boxes.
 | `AppButton` | Filled accent pill, the only filled control on screen. |
 | `GhostIconButton` | 56px hairline circle for secondary actions. |
 | `PillNav` | Floating pill with one animated selection capsule. |
-| `GlassTextField` | `EditableText` + border/glow transition on focus. |
+| `GlassTextField` | A real `TextField` with `glassInputDecoration`: `surface` fill, hairline border, accent focus, our type scale. |
 | `RingProgress` | `CustomPaint` arc with a blurred glow stroke. |
 | `AppIcon` | Path glyphs in a 24×24 space. |
 
 ## Motion
 
 - Press feedback: 120 ms, scale 0.96, opacity 0.82.
-- Focus border: 180 ms.
+- Focus border: the `InputDecorator` transition (200 ms), border colour only.
 - Nav selection: 220 ms `easeOutCubic`.
 - Cycle dots: 260 ms.
 

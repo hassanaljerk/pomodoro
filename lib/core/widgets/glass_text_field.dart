@@ -1,16 +1,58 @@
-import 'package:flutter/widgets.dart';
+// ignore_for_file: deprecated_member_use
+// See the note in `app.dart` — the Material import path is deprecated in
+// Flutter 3.50, the widgets are not.
+import 'package:flutter/material.dart';
 import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_text_styles.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
-/// A text input built on [EditableText] — no Material [TextField], no
-/// InputDecoration, no underline.
+/// The decoration every input in the app uses.
 ///
-/// The focus state is a border colour + glow transition, which is the only
-/// affordance the field needs.
-class GlassTextField extends StatefulWidget {
+/// Material's [InputDecoration] does the measuring and the hint placement;
+/// the fill, the hairline and the accent focus border come from the tokens, so
+/// the field still reads as part of the instrument rather than as a Material
+/// form control.
+InputDecoration glassInputDecoration({
+  String hintText = '',
+  Widget? prefixIcon,
+}) {
+  return InputDecoration(
+    hintText: hintText.isEmpty ? null : hintText,
+    hintStyle: AppTextStyles.body.copyWith(color: AppColors.textDisabled),
+    filled: true,
+    fillColor: AppColors.surface,
+    isDense: true,
+    prefixIcon: prefixIcon,
+    prefixIconConstraints: const BoxConstraints(
+      minWidth: AppSpacing.x5,
+      minHeight: AppSpacing.x5,
+    ),
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.x2,
+      vertical: 15,
+    ),
+    border: _hairline(AppColors.border),
+    enabledBorder: _hairline(AppColors.border),
+    focusedBorder: _hairline(AppColors.accent),
+    disabledBorder: _hairline(AppColors.border),
+  );
+}
+
+OutlineInputBorder _hairline(Color color) {
+  return OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+    borderSide: BorderSide(color: color, width: AppSpacing.hairline),
+  );
+}
+
+/// A single-line input in the app's own skin.
+///
+/// A real [TextField] — so the IME, selection handles and autofill behave the
+/// way Android users expect — with the leading glyph doubling as the submit
+/// affordance.
+class GlassTextField extends StatelessWidget {
   const GlassTextField({
     super.key,
     required this.controller,
@@ -18,6 +60,7 @@ class GlassTextField extends StatefulWidget {
     this.onSubmitted,
     this.focusNode,
     this.leadingIcon = AppIconType.plus,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;
@@ -25,108 +68,34 @@ class GlassTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final FocusNode? focusNode;
   final AppIconType leadingIcon;
-
-  @override
-  State<GlassTextField> createState() => _GlassTextFieldState();
-}
-
-class _GlassTextFieldState extends State<GlassTextField> {
-  late final FocusNode _focusNode;
-  FocusNode? _ownedFocusNode;
-
-  @override
-  void initState() {
-    super.initState();
-    _ownedFocusNode = widget.focusNode == null ? FocusNode() : null;
-    _focusNode = widget.focusNode ?? _ownedFocusNode!;
-    _focusNode.addListener(_handleFocusChange);
-    widget.controller.addListener(_handleTextChange);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_handleTextChange);
-    _focusNode.removeListener(_handleFocusChange);
-    _ownedFocusNode?.dispose();
-    super.dispose();
-  }
-
-  void _handleFocusChange() => setState(() {});
-
-  void _handleTextChange() => setState(() {});
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
-    final bool focused = _focusNode.hasFocus;
-    final bool empty = widget.controller.text.isEmpty;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _focusNode.requestFocus,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x2,
-          vertical: 15,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(
-            color: focused ? AppColors.accent : AppColors.border,
-            width: AppSpacing.hairline,
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+      cursorColor: AppColors.accent,
+      cursorWidth: 1.6,
+      maxLines: 1,
+      textInputAction: TextInputAction.done,
+      onSubmitted: onSubmitted,
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+      decoration: glassInputDecoration(
+        hintText: hintText,
+        prefixIcon: Pressable(
+          onTap: () => onSubmitted?.call(controller.text),
+          scale: 0.85,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.x1),
+            child: AppIcon(
+              leadingIcon,
+              size: 18,
+              color: AppColors.textTertiary,
+            ),
           ),
-          boxShadow: focused
-              ? const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x336366F1),
-                    blurRadius: 22,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          children: <Widget>[
-            Pressable(
-              onTap: () => widget.onSubmitted?.call(widget.controller.text),
-              scale: 0.85,
-              child: AppIcon(
-                widget.leadingIcon,
-                size: 18,
-                color: focused ? AppColors.accent : AppColors.textTertiary,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.x1),
-            Expanded(
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                children: <Widget>[
-                  if (empty)
-                    Text(
-                      widget.hintText,
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.textDisabled,
-                      ),
-                    ),
-                  EditableText(
-                    controller: widget.controller,
-                    focusNode: _focusNode,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                    cursorColor: AppColors.accent,
-                    backgroundCursorColor: AppColors.accent,
-                    cursorWidth: 1.6,
-                    maxLines: 1,
-                    selectionColor: AppColors.accentMuted,
-                    onSubmitted: widget.onSubmitted,
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
