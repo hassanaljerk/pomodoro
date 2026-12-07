@@ -45,18 +45,26 @@
 2. نزّل الملف المناسب لمعمارية جهازك من قسم **Assets**:
    - `pomodoro-vX.Y.Z-arm64.apk` — للأجهزة الحديثة (64 بت). **اختر هذا** إن لم تكن متأكداً.
    - `pomodoro-vX.Y.Z-arm32.apk` — للأجهزة القديمة (32 بت).
+   - `SHA256SUMS.txt` — بصمة الملفين، اختيارية للتحقق قبل التثبيت.
 3. عند فتح الملف، سيطلب أندرويد السماح بالتثبيت من هذا المصدر — اسمح به
    (الإعدادات ← تطبيقات ← التطبيق ← التثبيت من مصادر غير معروفة).
 4. ثبّت وافتح التطبيق.
 
-**المتطلبات:** أندرويد ٥.٠ (API 21) أو أحدث.
+**المتطلبات:** أندرويد MIN_ANDROID_PLACEHOLDER، معمارية `arm64-v8a` أو
+`armeabi-v7a`. لا يوجد بناء x86 — للمحاكيات ابنِ من المصدر.
+
+> **قبل التحديث:** إن كان لديك `v0.1.0` مثبّتاً فأزله أولاً. ذاك الإصدار كان
+> موقّعاً بمفتاح debug، وأندرويد يرفض التحديث فوق توقيع مختلف
+> (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). التحديثات من `v0.1.1` فما بعد تُثبّت
+> فوق بعضها بلا مشاكل.
 
 **لماذا ملفان؟** كل ملف يحتوي مكتبات المعمارية الخاصة به فقط، بدل حزمة واحدة
 تحمل الاثنتين. النتيجة: حجم كل ملف أقل بنحو النصف. إن ثبّت الملف الخطأ،
 سيرفض أندرويد التثبيت — نزّل الملف الآخر.
 
 > الإصدارات موقّعة بمفتاح الإصدار الخاص بالتطبيق (شهادة `CN=Pomodoro`)، لا
-> بمفتاح debug. للتحقق من التوقيع: `apksigner verify --print-certs <file>.apk`.
+> بمفتاح debug. للتحقق:
+> `apksigner verify --print-certs <file>.apk` و`sha256sum -c SHA256SUMS.txt`.
 
 ### البناء من المصدر
 
@@ -153,7 +161,7 @@ lib/
 
 ### خريطة الطريق
 
-انظر [`TASKS.md`](TASKS.md) — ١٨ مهمة مرتبة، اكتملت كلها. المتبقي هو التحقق
+انظر [`TASKS.md`](TASKS.md) — ١٩ مهمة مرتبة، اكتملت كلها. المتبقي هو التحقق
 اليدوي على جهاز حقيقي (الإشعارات) ثم أي ميزات تالية.
 
 ---
@@ -189,18 +197,26 @@ entirely on the device, stores your sessions locally, and works offline.
 2. Download the file matching your device's architecture from **Assets**:
    - `pomodoro-vX.Y.Z-arm64.apk` — modern 64-bit devices. **Pick this one** if unsure.
    - `pomodoro-vX.Y.Z-arm32.apk` — older 32-bit devices.
+   - `SHA256SUMS.txt` — optional checksums, to verify before installing.
 3. Android will ask permission to install from this source — allow it
    (Settings → Apps → the app → Install unknown apps).
 4. Install and open.
 
-**Requires:** Android 5.0 (API 21) or newer.
+**Requires:** Android MIN_ANDROID_PLACEHOLDER, `arm64-v8a` or `armeabi-v7a`.
+There is no x86 build — build from source for emulators.
+
+> **Before updating:** if `v0.1.0` is installed, uninstall it first. That build
+> was debug-signed, and Android refuses an update signed with a different key
+> (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Updates from `v0.1.1` onward install
+> over each other.
 
 **Why two files?** Each APK contains only its own architecture's native
 libraries instead of one bundle carrying both, which roughly halves the download.
 Android refuses to install the wrong one — grab the other file if that happens.
 
 > Builds are signed with the app's release key (certificate `CN=Pomodoro`), not
-> the debug key. Verify with `apksigner verify --print-certs <file>.apk`.
+> the debug key. Verify with `apksigner verify --print-certs <file>.apk` and
+> `sha256sum -c SHA256SUMS.txt`.
 
 ### Build from source
 

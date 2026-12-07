@@ -98,11 +98,50 @@ jobs:
           cp "$OUT/app-armeabi-v7a-release.apk" "dist/pomodoro-v${V}-arm32.apk"
           ls -lh dist
 
+      # The release page is the download page: it has to say which APK to take
+      # and how to check it. The text lives in .github/release-notes.md so it is
+      # reviewable in the repository, with {{VERSION}} and {{MIN_ANDROID}}
+      # substituted here. The Android floor is read from the built APK rather
+      # than typed by hand, so a Flutter upgrade cannot leave the page claiming
+      # support for a device the build no longer covers.
+      - name: Write checksums and render release notes
+        run: |
+          V="${{ steps.version.outputs.value }}"
+          cd dist
+          sha256sum ./*.apk | sed 's|\./||' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+
+          AAPT2="$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" \
+            -name aapt2 -type f 2>/dev/null | sort -V | tail -1)"
+          MIN_SDK=""
+          if [[ -n "$AAPT2" ]]; then
+            MIN_SDK="$("$AAPT2" dump badging "dist/pomodoro-v${V}-arm64.apk" \
+              | sed -n "s/^sdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)"
+          fi
+
+          case "$MIN_SDK" in
+            21) MIN_ANDROID="5.0 (API 21)" ;;
+            23) MIN_ANDROID="6.0 (API 23)" ;;
+            24) MIN_ANDROID="7.0 (API 24)" ;;
+            26) MIN_ANDROID="8.0 (API 26)" ;;
+            "") MIN_ANDROID="(read from the APK manifest)" ;;
+            *)  MIN_ANDROID="API ${MIN_SDK}" ;;
+          esac
+          echo "minSdk: ${MIN_SDK:-unknown} -> Android ${MIN_ANDROID}"
+
+          sed -e "s/{{VERSION}}/${V}/g" \
+              -e "s/{{MIN_ANDROID}}/${MIN_ANDROID}/g" \
+              .github/release-notes.md > dist/release-notes.md
+          echo "--- release notes ---"
+          sed -n '1,30p' dist/release-notes.md
+
       - name: Verify APK signatures
         run: |
           # Modern APKs use Signature Scheme v2/v3, which `keytool -printcert
           # -jarfile` cannot read ("Not a signed jar file"); apksigner is the
-          # correct tool.
+          # correct tool. `-v` also prints which schemes verified, which is how
+          # an install failure on an older device gets diagnosed.
           APKSIGNER="$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" \
             -name apksigner -type f 2>/dev/null | sort -V | tail -1)"
 
@@ -113,7 +152,7 @@ jobs:
 
           for apk in dist/*.apk; do
             echo "--- ${apk}"
-            "$APKSIGNER" verify --print-certs "$apk" | tee -a certs.txt
+            "$APKSIGNER" verify -v --print-certs "$apk" | tee -a certs.txt
           done
 
           if grep -q 'CN=Android Debug' certs.txt; then
@@ -126,15 +165,21 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: pomodoro-v${{ steps.version.outputs.value }}
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
           if-no-files-found: error
 
       # Only tag pushes publish a release; workflow_dispatch leaves the artifact.
+      # The body is the rendered release-notes.md: the download page has to tell
+      # the visitor which split APK to take and how to verify it.
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: Pomodoro v${{ steps.version.outputs.value }}
-          files: dist/*.apk
-          generate_release_notes: true
+          body_path: dist/release-notes.md
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
           fail_on_unmatched_files: true

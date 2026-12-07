@@ -100,12 +100,18 @@ Open: the on-device notification check (Task 8) and the end-to-end install check
 
 ```bash
 # bump version: pubspec.yaml `version:` and AppConstants.appVersion
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.2.1 && git push origin v0.2.1
 ```
 
 Tag pushes publish; `workflow_dispatch` only produces an artifact. The APK names
 come from `pubspec.yaml`, so bump both places or the release name and the file
 name disagree.
+
+The release body is `.github/release-notes.md` rendered with `{{VERSION}}` and
+`{{MIN_ANDROID}}`; the Android floor is read from the built APK with
+`aapt2 dump badging`, so it cannot drift from the build. `SHA256SUMS.txt` is
+published next to the APKs. Edit the markdown, not the workflow, when the
+download page needs different words.
 
 ## 7. Design system (frontend-design skill)
 

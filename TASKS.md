@@ -306,3 +306,21 @@ same primitives.
 - **Not changed:** the shell, the timer, the task list and the activity log keep
   their primitives — no `Scaffold`, `AppBar`, `Card`, `Switch`, `Icons` or
   Material colour is used anywhere.
+
+## Task 20 — Make the release page a real download page
+- [x] `.github/release-notes.md`: which split APK to take, install steps, the
+      uninstall-first warning for the debug-signed `v0.1.0`, the signature and
+      checksum commands, in Arabic and English.
+- [x] The workflow renders it with `{{VERSION}}` and `{{MIN_ANDROID}}`, and reads
+      the Android floor from the APK with `aapt2 dump badging` instead of
+      trusting a hand-typed number.
+- [x] Publish `SHA256SUMS.txt` next to the APKs and in the workflow artifact.
+- [x] `apksigner verify -v` so the log records which signature schemes were
+      used — the thing to check when an install fails on an older device.
+- **Why:** `v0.2.0` was published with an empty body (`generate_release_notes`
+  only emits a compare link when there are pull requests), so the download page
+  said nothing about which of the two APKs to install, and the README claimed
+  Android 5.0 without anything having verified it.
+- **Verify:** a `workflow_dispatch` run prints the detected `minSdk` and the
+  checksums; the rendered body is then used for the next tag and edited into the
+  existing `v0.2.0` release.
