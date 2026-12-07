@@ -15,7 +15,7 @@ Last updated: 2026-12-07 (Task 19: Material kept for behaviour only; v0.2.0 tagg
 | Stack | Flutter 3.50 (stable), Dart 3.4+, **Material for behaviour only** (`MaterialApp`, `showModalBottomSheet`, `AlertDialog`, `TextField`), no Cupertino, Riverpod, sqflite, shared_preferences, flutter_local_notifications |
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker, persisted focus sessions), tasks with SQLite CRUD and rename, activity log with per-day stats, task selector on the timer, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
-| Latest release | `v0.1.1` — `pomodoro-v0.1.1-arm64.apk` (15.1 MB), `-arm32.apk` (12.6 MB). It predates the data layer |
+| Latest release | `v0.2.0` — `pomodoro-v0.2.0-arm64.apk` (17.6 MB), `-arm32.apk` (15.2 MB), release-signed. Supersedes `v0.1.1`, which predates the data layer |
 | Signing | Release-signed, certificate `CN=Pomodoro`, valid until 2054 |
 | CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release |
 | Next step | the on-device checks (Tasks 8 and 14) |
@@ -93,6 +93,7 @@ Open: the on-device notification check (Task 8) and the end-to-end install check
 | `HTTP 429` from `repo.maven.apache.org` | shared runner IPs are rate-limited | Google's Maven Central mirror prepended in `settings.gradle.kts` |
 | `Not a signed jar file` | `keytool -printcert -jarfile` cannot read v2/v3 APKs | use `apksigner verify --print-certs` |
 | `flutter analyze` fails on `deprecated_member_use` | Flutter 3.50 deprecates `package:flutter/material.dart` | per-file `// ignore_for_file: deprecated_member_use` in the five files that import it (Task 19); the durable fix is the `material_ui` rename, Task 15 |
+| `The named parameter 'pageRouteBuilder' isn't defined` | it exists on `WidgetsApp`, not on `MaterialApp` | drop it and take the default `MaterialPageRoute`; the app has one route, so the transition does not matter |
 | APK 42 MB | one universal APK | `--split-per-abi`, two assets |
 
 ## 6. Releasing

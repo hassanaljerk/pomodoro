@@ -297,6 +297,12 @@ same primitives.
 - **Verify:** `grep -rn "flutter/material.dart" lib` matches exactly the five
   files that need it; `showGeneralDialog` and `EditableText` are gone; CI runs
   analyze, the 66 tests and the split build.
+- **Done:** run `47870068255` is green (analyze, 66 tests, split build,
+  `apksigner` check). `v0.2.0` was tagged from the next commit and published by
+  run `47871442341` with `pomodoro-v0.2.0-arm64.apk` (17.6 MB) and
+  `-arm32.apk` (15.2 MB), certificate `CN=Pomodoro`. One CI-only error on the
+  way: `MaterialApp` has no `pageRouteBuilder` (that parameter belongs to
+  `WidgetsApp`), so the custom route was dropped for the default one.
 - **Not changed:** the shell, the timer, the task list and the activity log keep
   their primitives — no `Scaffold`, `AppBar`, `Card`, `Switch`, `Icons` or
   Material colour is used anywhere.

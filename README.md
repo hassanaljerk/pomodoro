@@ -123,8 +123,8 @@ gh secret set ANDROID_KEY_PASSWORD --body "كلمة-المرور"
 
 ```bash
 # ارفع رقم النسخة في pubspec.yaml ثم:
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 يبني الـ workflow الملف ويرفعه تلقائياً إلى صفحة Releases. يمكن أيضاً تشغيل
@@ -265,8 +265,8 @@ raises a warning if the artifact is still debug-signed.
 
 ```bash
 # bump `version:` in pubspec.yaml first, then:
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 The workflow builds and attaches the APK to the Releases page. You can also run
