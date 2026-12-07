@@ -112,12 +112,24 @@ jobs:
           cat SHA256SUMS.txt
           cd ..
 
-          AAPT2="$(find "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools" \
-            -name aapt2 -type f 2>/dev/null | sort -V | tail -1)"
+          # aapt2 and aapt both live in build-tools; either can report the
+          # manifest's sdkVersion. Take the newest, and print the raw output if
+          # the parse fails so the next run explains itself instead of shipping
+          # "(read from the APK manifest)" to the download page.
+          BUILD_TOOLS="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/build-tools"
+          AAPT="$(find "$BUILD_TOOLS" \( -name aapt2 -o -name aapt \) -type f 2>/dev/null \
+            | sort -V | tail -1)"
           MIN_SDK=""
-          if [[ -n "$AAPT2" ]]; then
-            MIN_SDK="$("$AAPT2" dump badging "dist/pomodoro-v${V}-arm64.apk" \
-              | sed -n "s/^sdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)"
+          if [[ -n "$AAPT" ]]; then
+            echo "using $AAPT"
+            MIN_SDK="$("$AAPT" dump badging "dist/pomodoro-v${V}-arm64.apk" 2>/dev/null \
+              | tr -d '\r' | sed -n "s/.*sdkVersion:'\([0-9]\{1,\}\)'.*/\1/p" | head -1)"
+            if [[ -z "$MIN_SDK" ]]; then
+              echo "::warning::could not parse sdkVersion; badging output follows"
+              "$AAPT" dump badging "dist/pomodoro-v${V}-arm64.apk" 2>&1 | head -15 || true
+            fi
+          else
+            echo "::warning::no aapt/aapt2 under $BUILD_TOOLS"
           fi
 
           case "$MIN_SDK" in
