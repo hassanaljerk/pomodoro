@@ -9,20 +9,6 @@ import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_text_styles.dart';
 import 'package:pomodoro/features/shell/presentation/app_shell.dart';
 
-/// A plain page transition — no platform-specific chrome.
-PageRoute<T> _pageRoute<T>(RouteSettings settings, WidgetBuilder builder) {
-  return PageRouteBuilder<T>(
-    settings: settings,
-    transitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-    ) =>
-        builder(context),
-  );
-}
-
 /// The Material theme, built entirely from the tokens in `core/design`.
 ///
 /// Material is present for its *behaviour* — bottom sheets, dialogs, text
@@ -82,7 +68,6 @@ class PomodoroApp extends StatelessWidget {
       color: AppColors.background,
       debugShowCheckedModeBanner: false,
       theme: _theme,
-      pageRouteBuilder: _pageRoute,
       home: const Material(
         type: MaterialType.transparency,
         textStyle: AppTextStyles.body,
