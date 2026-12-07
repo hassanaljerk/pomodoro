@@ -71,6 +71,10 @@ Open: the on-device notification check (Task 8) and the end-to-end install check
   ProGuard rules, and the Maven mirror.
 - Because `android/` is generated, Gradle changes go in the script, never in a
   checked-in `build.gradle`.
+- The built APK reports `minSdkVersion 24`, `targetSdkVersion 36`, `compileSdk 36`
+  and v2-only signing (v1 is dropped at minSdk ≥ 24). Read these from the APK
+  with `aapt2 dump badging`, never from a doc: the README claimed API 21 until
+  Task 20 checked.
 - GitHub CLI is authenticated as `hassanaljerk` with `repo` + `workflow` scopes.
 
 ## 4. Signing
