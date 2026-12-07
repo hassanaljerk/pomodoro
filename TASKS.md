@@ -324,3 +324,9 @@ same primitives.
 - **Verify:** a `workflow_dispatch` run prints the detected `minSdk` and the
   checksums; the rendered body is then used for the next tag and edited into the
   existing `v0.2.0` release.
+- **Done:** the APK reports `minSdkVersion:'24'`, `targetSdkVersion:'36'` and only
+  the v2 signature scheme (expected at minSdk 24). The README had claimed Android
+  5.0 — it now says 7.0 (API 24). The `v0.2.0` release page was rewritten from the
+  template and `SHA256SUMS.txt` was attached to it.
+- **Note:** `aapt2` prints `minSdkVersion:'24'`, not `sdkVersion:'24'`; the first
+  parse attempt was case-sensitive and silently produced "unknown".

@@ -123,7 +123,7 @@ jobs:
           if [[ -n "$AAPT" ]]; then
             echo "using $AAPT"
             MIN_SDK="$("$AAPT" dump badging "dist/pomodoro-v${V}-arm64.apk" 2>/dev/null \
-              | tr -d '\r' | sed -n "s/.*sdkVersion:'\([0-9]\{1,\}\)'.*/\1/p" | head -1)"
+              | tr -d '\r' | sed -n "s/.*[Ss]dkVersion:'\([0-9]\{1,\}\)'.*/\1/p" | head -1)"
             if [[ -z "$MIN_SDK" ]]; then
               echo "::warning::could not parse sdkVersion; badging output follows"
               "$AAPT" dump badging "dist/pomodoro-v${V}-arm64.apk" 2>&1 | head -15 || true

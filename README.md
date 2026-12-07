@@ -50,7 +50,7 @@
    (الإعدادات ← تطبيقات ← التطبيق ← التثبيت من مصادر غير معروفة).
 4. ثبّت وافتح التطبيق.
 
-**المتطلبات:** أندرويد MIN_ANDROID_PLACEHOLDER، معمارية `arm64-v8a` أو
+**المتطلبات:** أندرويد 7.0 (API 24)، معمارية `arm64-v8a` أو
 `armeabi-v7a`. لا يوجد بناء x86 — للمحاكيات ابنِ من المصدر.
 
 > **قبل التحديث:** إن كان لديك `v0.1.0` مثبّتاً فأزله أولاً. ذاك الإصدار كان
@@ -202,7 +202,7 @@ entirely on the device, stores your sessions locally, and works offline.
    (Settings → Apps → the app → Install unknown apps).
 4. Install and open.
 
-**Requires:** Android MIN_ANDROID_PLACEHOLDER, `arm64-v8a` or `armeabi-v7a`.
+**Requires:** Android 7.0 (API 24), `arm64-v8a` or `armeabi-v7a`.
 There is no x86 build — build from source for emulators.
 
 > **Before updating:** if `v0.1.0` is installed, uninstall it first. That build
