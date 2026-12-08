@@ -101,7 +101,7 @@ class FirefliesJarScene extends Scene {
     final double gather = p > 0.94 ? (p - 0.94) / 0.06 : 0.0;
     // Two paints reused by every fly: the swarm redraws each frame.
     final Paint halo = Paint();
-    final Paint body = Paint();
+    final Paint dot = Paint();
 
     for (int i = 0; i < count; i++) {
       final double bx = jar.left + jarW * (0.20 + 0.60 * random.nextDouble());
@@ -127,9 +127,9 @@ class FirefliesJarScene extends Scene {
 
       // Halo, then body: two circles read as light without a shader.
       halo.color = glow.withValues(alpha: alpha * 0.18);
-      body.color = glow;
+      dot.color = glow;
       canvas.drawCircle(Offset(x, y), jarW * 0.045, halo);
-      canvas.drawCircle(Offset(x, y), jarW * 0.014, body);
+      canvas.drawCircle(Offset(x, y), jarW * 0.014, dot);
     }
 
     // 5. The finale: the brightest one holds at the centre.

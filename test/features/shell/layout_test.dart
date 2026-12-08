@@ -31,10 +31,10 @@ Future<void> pumpApp(
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.textScalerTestValue = TextScaler.linear(textScale);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
   addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearTextScalerTestValue);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
   await tester.pumpWidget(
