@@ -79,6 +79,53 @@ class LocalNotificationService implements NotificationService {
   }
 
   @override
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required DateTime endsAt,
+  }) async {
+    await initialize();
+
+    final AndroidNotificationDetails details = AndroidNotificationDetails(
+      AppConstants.ongoingChannelId,
+      AppConstants.ongoingChannelName,
+      channelDescription: 'Counts down while a phase is running',
+      importance: Importance.low,
+      priority: Priority.low,
+      category: AndroidNotificationCategory.stopwatch,
+      ongoing: true,
+      autoCancel: false,
+      onlyAlertOnce: true,
+      showWhen: true,
+      when: endsAt.millisecondsSinceEpoch,
+      usesChronometer: true,
+      chronometerCountDown: true,
+      playSound: false,
+      enableVibration: false,
+    );
+
+    try {
+      await _plugin.show(
+        1,
+        title,
+        body,
+        NotificationDetails(android: details),
+      );
+    } catch (_) {
+      return;
+    }
+  }
+
+  @override
+  Future<void> cancelOngoing() async {
+    try {
+      await _plugin.cancel(1);
+    } catch (_) {
+      return;
+    }
+  }
+
+  @override
   Future<void> cancelAll() async {
     try {
       await _plugin.cancelAll();

@@ -307,6 +307,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get ongoingBody => 'Time left';
+
+  @override
+  String get data => 'Data';
+
+  @override
   String get yesterday => 'Yesterday';
 
   @override

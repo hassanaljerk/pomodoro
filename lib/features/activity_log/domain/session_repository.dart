@@ -9,4 +9,7 @@ abstract interface class SessionRepository {
 
   /// Newest first, inclusive of [from] and exclusive of [to].
   Future<List<PomodoroSession>> between(DateTime from, DateTime to);
+
+  /// Removes every logged session. Used by "reset all data".
+  Future<void> deleteAll();
 }

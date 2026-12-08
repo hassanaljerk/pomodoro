@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 23 verified; Task 24 in progress)
+Last updated: 2026-12-08 (Task 24 committed, CI running)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 23 verified; Task 24 in progress)
 | CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 24, Settings and persistence) |
+| Next step | `TASKS.md` first unchecked item (Task 25, App style presets) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -108,6 +108,20 @@ Eighteen scenes are registered: melting ice, sun journey, burning candle,
 growing plant, rising tide, moon night, rain clearing, hourglass, snowy village,
 cooling coffee, rocket launch, mountain hike, fireflies in a jar, calligraphy,
 solar eclipse, train journey, aurora, filling glass.
+
+Task 24 made the timer survive the process. `TimerSnapshot` is pure data with a
+tolerant JSON reader; `PrefsTimerSnapshotStore` keeps it under
+`pomodoro.timer.v1`; `TimerEngine.snapshot()/restore()` move the engine in and
+out. `TimerController` writes a snapshot on every transition (never per tick,
+because the remaining time is derived from the stored instant) and restores it
+in `build()`: if the end timestamp passed while the app was dead, the phase is
+finished and logged exactly once at launch. The ongoing notification is a silent
+`usesChronometer` countdown with the end instant baked in, so Android keeps
+counting with the process asleep; it appears on start and is cancelled on pause,
+reset, skip and phase change. Settings gained a Data section — "Reset all data"
+asks first, then deletes tasks and sessions, forgets the snapshot, clears the
+shade, resets the timer and returns the settings to defaults, keeping the chosen
+language. `deleteAll()` was added to both repositories.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

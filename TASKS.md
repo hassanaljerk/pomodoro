@@ -121,10 +121,10 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Final drop and ripple at the mark, break = empty with a hanging drop
   - [x] CI green, commit (run 48035616566)
 - [ ] Task 24: Settings and persistence
-  - [ ] Language, appearance, scene, timer defaults, sound/haptics, reduce motion, keep awake
-  - [ ] Reset all data with confirmation
-  - [ ] Persist everything; migrate old settings
-  - [ ] Phase-end + ongoing notification; end timestamp survives background/kill
+  - [x] Language, appearance, scene, timer defaults, sound/haptics, reduce motion, keep awake
+  - [x] Reset all data with confirmation
+  - [x] Persist everything; migrate old settings
+  - [x] Phase-end + ongoing notification; end timestamp survives background/kill
   - [ ] CI green, commit
 - [ ] Task 25: App style presets
   - [ ] Industrial, Paper, Glass, Neon, Block token sets

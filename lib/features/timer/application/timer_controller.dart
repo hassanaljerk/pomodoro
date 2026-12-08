@@ -16,14 +16,20 @@ import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_repository.dart';
 import 'package:pomodoro/features/timer/application/timer_state.dart';
+import 'package:pomodoro/features/timer/data/timer_snapshot_store.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
 import 'package:pomodoro/features/timer/domain/timer_engine.dart';
+import 'package:pomodoro/features/timer/domain/timer_snapshot.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
 /// How often the running timer re-reads the clock. Overridable so tests do not
 /// have to wait a real second.
 final Provider<Duration> tickIntervalProvider =
     Provider<Duration>((ref) => const Duration(seconds: 1));
+
+/// Where the running phase is remembered between launches.
+final Provider<TimerSnapshotStore> timerSnapshotStoreProvider =
+    Provider<TimerSnapshotStore>((ref) => PrefsTimerSnapshotStore());
 
 final NotifierProvider<TimerController, TimerState> timerProvider =
     NotifierProvider<TimerController, TimerState>(TimerController.new);
@@ -64,7 +70,85 @@ class TimerController extends Notifier<TimerState> {
       _stopTicker();
     });
 
+    // The snapshot is read after the first frame is scheduled: a restored timer
+    // must not delay start-up, and a missing snapshot is not an error.
+    unawaited(_restore());
+
     return _snapshot();
+  }
+
+  /// Brings back the phase that was running when the process last stopped.
+  ///
+  /// If the end timestamp has already passed, the phase is finished here and
+  /// logged once, which is the whole point of storing an instant rather than a
+  /// countdown: time keeps moving while the app does not.
+  Future<void> _restore() async {
+    final TimerSnapshot? snapshot;
+    try {
+      snapshot = await ref.read(timerSnapshotStoreProvider).load();
+    } catch (_) {
+      return;
+    }
+    if (snapshot == null || _disposed) return;
+
+    _engine.restore(snapshot);
+
+    CompletedPhase? finished;
+    if (_engine.status == TimerStatus.running) {
+      finished = _engine.tick(_now());
+    }
+    if (_disposed) return;
+
+    state = _snapshot();
+    _schedule();
+    if (finished != null) {
+      await _handleFinished(finished);
+    }
+    if (_engine.status == TimerStatus.running) {
+      _showOngoing();
+    } else {
+      unawaited(ref.read(notificationServiceProvider).cancelOngoing());
+    }
+    _save();
+  }
+
+  /// Writes the current phase to storage. Best effort, never awaited by the UI.
+  void _save() {
+    final TimerSnapshot snapshot = _engine.snapshot();
+    unawaited(() async {
+      try {
+        await ref.read(timerSnapshotStoreProvider).save(snapshot);
+      } catch (_) {
+        // Forgetting the timer is never worse than interrupting it.
+      }
+    }());
+  }
+
+  /// Keeps a silent countdown in the shade, with the end instant baked in.
+  void _showOngoing() {
+    if (!ref.read(settingsProvider).notificationsEnabled) return;
+    if (_engine.status != TimerStatus.running) return;
+
+    final AppLocalizations l10n =
+        localizationsFor(ref.read(settingsProvider).language);
+    final DateTime endsAt = _now().add(_engine.remaining(_now()));
+    final String title = switch (_engine.phase) {
+      SessionType.focus => l10n.focus,
+      SessionType.shortBreak => l10n.shortBreak,
+      SessionType.longBreak => l10n.longBreak,
+    };
+
+    unawaited(
+      ref.read(notificationServiceProvider).showOngoing(
+            title: title,
+            body: l10n.ongoingBody,
+            endsAt: endsAt,
+          ),
+    );
+  }
+
+  void _hideOngoing() {
+    unawaited(ref.read(notificationServiceProvider).cancelOngoing());
   }
 
   void _stopTicker() {
@@ -115,12 +199,16 @@ class TimerController extends Notifier<TimerState> {
     _engine.start(_now());
     state = _snapshot();
     _schedule();
+    _save();
+    _showOngoing();
   }
 
   void pause() {
     _engine.pause(_now());
     state = _snapshot();
     _stopTicker();
+    _save();
+    _hideOngoing();
   }
 
   void toggle() {
@@ -135,6 +223,8 @@ class TimerController extends Notifier<TimerState> {
     _engine.reset(_now());
     state = _snapshot();
     _stopTicker();
+    _save();
+    _hideOngoing();
   }
 
   Future<void> skip() async {
@@ -142,6 +232,8 @@ class TimerController extends Notifier<TimerState> {
 
     state = _snapshot();
     _schedule();
+    _save();
+    _hideOngoing();
 
     if (finished != null) {
       await _handleFinished(finished);
@@ -153,6 +245,8 @@ class TimerController extends Notifier<TimerState> {
     _engine.setPhase(type, _now());
     state = _snapshot();
     _stopTicker();
+    _save();
+    _hideOngoing();
   }
 
   /// Prepares the timer for a task: focus phase, the task's length, linked.
@@ -170,6 +264,7 @@ class TimerController extends Notifier<TimerState> {
   void selectTask(int? taskId) {
     _engine.taskId = taskId;
     state = _snapshot();
+    _save();
   }
 
   /// A short vibration and the system alert tone, each behind its setting.
@@ -197,6 +292,10 @@ class TimerController extends Notifier<TimerState> {
   Future<void> _handleFinished(CompletedPhase finished) async {
     if (!finished.completed) return;
 
+    // The countdown in the shade belonged to the phase that just ended.
+    _hideOngoing();
+    _save();
+
     // The dial beats once and the phone answers in the hand.
     _pulse += 1;
     if (!_disposed) state = _snapshot();
@@ -223,7 +322,10 @@ class TimerController extends Notifier<TimerState> {
       notifications.showPhaseComplete(title: title, body: body),
     );
 
-    if (!isFocus) return;
+    if (!isFocus) {
+      _afterFinish();
+      return;
+    }
 
     try {
       await sessions.add(
@@ -243,11 +345,21 @@ class TimerController extends Notifier<TimerState> {
       }
     } catch (_) {
       // A failed write must never take the timer down with it.
+      _afterFinish();
       return;
     }
 
-    if (_disposed) return;
+    _afterFinish();
+  }
 
+  /// Shared tail of [_handleFinished]: remember the new phase, keep the ongoing
+  /// countdown alive when the next phase starts by itself, refresh the lists.
+  void _afterFinish() {
+    if (_disposed) return;
+    _save();
+    if (_engine.status == TimerStatus.running) {
+      _showOngoing();
+    }
     ref.invalidate(activityProvider);
     ref.invalidate(tasksProvider);
   }

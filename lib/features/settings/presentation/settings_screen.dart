@@ -17,6 +17,7 @@ import 'package:pomodoro/features/scenes/application/scene_providers.dart';
 import 'package:pomodoro/features/scenes/domain/scene_quality.dart';
 import 'package:pomodoro/features/scenes/domain/scene_registry.dart';
 import 'package:pomodoro/features/scenes/presentation/scene_picker_sheet.dart';
+import 'package:pomodoro/features/settings/application/reset_all_data.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
@@ -80,6 +81,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (_developer) return;
     _versionTaps += 1;
     if (_versionTaps >= 5) setState(() => _developer = true);
+  }
+
+  /// Asks first, then wipes. The dialog is the only Material surface here: it
+  /// already handles dismissal, scrim and the back button correctly.
+  Future<void> _confirmReset(BuildContext context) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        final AppTokens tokens = dialogContext.tokens;
+        return AlertDialog(
+          backgroundColor: tokens.background,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(tokens.radius),
+            side: BorderSide(color: tokens.hairline, width: tokens.borderWidth),
+          ),
+          title: Text(l10n.resetAllData, style: dialogContext.type.title),
+          content: Text(l10n.resetAllDataBody, style: dialogContext.type.body),
+          actions: <Widget>[
+            _DialogButton(
+              label: l10n.cancel,
+              onTap: () => Navigator.of(dialogContext).pop(false),
+            ),
+            _DialogButton(
+              label: l10n.reset,
+              danger: true,
+              onTap: () => Navigator.of(dialogContext).pop(true),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true) return;
+    await ref.read(resetAllDataProvider)();
+    if (context.mounted) Navigator.of(context).maybePop();
   }
 
   @override
@@ -232,6 +269,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onChanged: (bool value) =>
                         unawaited(controller.setKeepAwake(value)),
                   ),
+                  const SizedBox(height: AppSpacing.s6),
+                  _SectionLabel(l10n.data),
+                  const SizedBox(height: AppSpacing.s2),
+                  _ValueRow(
+                    label: l10n.resetAllData,
+                    value: '',
+                    danger: true,
+                    onTap: () => unawaited(_confirmReset(context)),
+                  ),
                   const SizedBox(height: AppSpacing.s8),
                   const Hairline(),
                   const SizedBox(height: AppSpacing.s3),
@@ -276,11 +322,15 @@ class _ValueRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.danger = false,
   });
 
   final String label;
   final String value;
   final VoidCallback? onTap;
+
+  /// Paints the label in the warning colour: this row destroys something.
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +351,12 @@ class _ValueRow extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              Expanded(child: Text(label, style: type.body)),
+              Expanded(
+                child: Text(
+                  label,
+                  style: danger ? type.body.copyWith(color: t.warning) : type.body,
+                ),
+              ),
               Text(value, style: type.caption.copyWith(color: t.muted)),
               if (onTap != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.s2),
@@ -314,6 +369,39 @@ class _ValueRow extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A flat dialog action: no Material button, no elevation, 48dp tall.
+class _DialogButton extends StatelessWidget {
+  const _DialogButton({
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+
+    return Pressable(
+      onTap: onTap,
+      scale: 0.96,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: AppSpacing.touch),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
+        child: Text(
+          label,
+          style: type.body.copyWith(color: danger ? t.warning : t.ink),
         ),
       ),
     );

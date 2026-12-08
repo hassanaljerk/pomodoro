@@ -34,4 +34,8 @@ abstract final class AppConstants {
   // ---------------------------------------------------------------------------
   static const String notificationChannelId = 'pomodoro_timer';
   static const String notificationChannelName = 'Timer';
+
+  /// The silent channel used by the ongoing countdown.
+  static const String ongoingChannelId = 'pomodoro_ongoing';
+  static const String ongoingChannelName = 'Timer in progress';
 }

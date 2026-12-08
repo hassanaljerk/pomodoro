@@ -111,6 +111,8 @@
   "resetAllData": "Reset all data",
   "resetAllDataBody": "This deletes every task and every logged session. It cannot be undone.",
   "delete": "Delete",
+  "ongoingBody": "Time left",
+  "data": "Data",
   "yesterday": "Yesterday",
   "week": "Week",
   "minutesShort": "min",

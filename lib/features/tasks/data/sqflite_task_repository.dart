@@ -69,4 +69,10 @@ class SqfliteTaskRepository implements TaskRepository {
       <Object?>[id],
     );
   }
+
+  @override
+  Future<void> deleteAll() async {
+    final Database db = await _database.database;
+    await db.delete('tasks');
+  }
 }

@@ -21,4 +21,7 @@ abstract interface class TaskRepository {
 
   /// Adds one to the task's finished-session counter.
   Future<void> incrementPomodoro(int id);
+
+  /// Removes every task. Used by "reset all data".
+  Future<void> deleteAll();
 }

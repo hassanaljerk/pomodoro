@@ -117,6 +117,8 @@ abstract class AppLocalizations {
   String get resetAllData;
   String get resetAllDataBody;
   String get delete;
+  String get ongoingBody;
+  String get data;
   String get yesterday;
   String get week;
   String get minutesShort;

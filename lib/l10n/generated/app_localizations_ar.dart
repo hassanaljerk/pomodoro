@@ -319,6 +319,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get delete => 'حذف';
 
   @override
+  String get ongoingBody => 'الوقت المتبقي';
+
+  @override
+  String get data => 'البيانات';
+
+  @override
   String get yesterday => 'أمس';
 
   @override

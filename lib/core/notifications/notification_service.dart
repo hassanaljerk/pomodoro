@@ -14,6 +14,19 @@ abstract interface class NotificationService {
     required String body,
   });
 
+  /// A silent, ongoing notification that counts down to [endsAt].
+  ///
+  /// Android renders the chronometer itself, so the notification keeps counting
+  /// while the process is asleep or dead — which is exactly why the timestamp is
+  /// passed in rather than a duration.
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required DateTime endsAt,
+  });
+
+  Future<void> cancelOngoing();
+
   Future<void> cancelAll();
 }
 
@@ -32,6 +45,16 @@ class NoopNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {}
+
+  @override
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required DateTime endsAt,
+  }) async {}
+
+  @override
+  Future<void> cancelOngoing() async {}
 
   @override
   Future<void> cancelAll() async {}

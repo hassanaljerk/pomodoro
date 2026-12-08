@@ -1,5 +1,6 @@
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
+import 'package:pomodoro/features/timer/domain/timer_snapshot.dart';
 
 /// Where the countdown is.
 enum TimerStatus { idle, running, paused }
@@ -69,6 +70,52 @@ class TimerEngine {
   bool get isRunning => _status == TimerStatus.running;
 
   Duration get phaseLength => _phaseLength;
+
+  /// How many focus phases have been completed in the current cycle.
+  int get focusCompleted => _focusCompleted;
+
+  /// A frozen copy of everything needed to rebuild this engine later.
+  ///
+  /// Taken on every transition rather than on every tick: the remaining time is
+  /// derived from [TimerSnapshot.runStartedAt], so a second-by-second write
+  /// would be pure waste.
+  TimerSnapshot snapshot() {
+    return TimerSnapshot(
+      phase: _phase,
+      status: _status,
+      phaseLength: _phaseLength,
+      accumulated: _accumulated,
+      phaseStartedAt: _phaseStartedAt,
+      runStartedAt: _runStartedAt,
+      focusCompleted: _focusCompleted,
+      taskId: taskId,
+    );
+  }
+
+  /// Puts the engine back where [snapshot] left it.
+  ///
+  /// A snapshot claiming to be running without a start instant is treated as
+  /// paused, so a half-written record can never produce a timer that cannot
+  /// reach zero.
+  void restore(TimerSnapshot snapshot) {
+    _phase = snapshot.phase;
+    _phaseLength = snapshot.phaseLength;
+    _phaseStartedAt = snapshot.phaseStartedAt;
+    _accumulated = snapshot.accumulated;
+    _focusCompleted = snapshot.focusCompleted;
+    taskId = snapshot.taskId;
+
+    final DateTime? started = snapshot.runStartedAt;
+    if (snapshot.isRunning && started != null) {
+      _runStartedAt = started;
+      _status = TimerStatus.running;
+    } else {
+      _runStartedAt = null;
+      _status = snapshot.status == TimerStatus.idle
+          ? TimerStatus.idle
+          : TimerStatus.paused;
+    }
+  }
 
   /// How many of the four dots are filled.
   int get cyclePosition {

@@ -177,6 +177,15 @@ void main() {
       expect(await repository.all(), isEmpty);
     });
 
+    test('deleteAll removes every row', () async {
+      await repository.create('One');
+      await repository.create('Two');
+
+      await repository.deleteAll();
+
+      expect(await repository.all(), isEmpty);
+    });
+
     test('updating an unsaved task is a programming error', () async {
       final TaskItem draft =
           TaskItem(title: 'Draft', createdAt: DateTime.now());
@@ -261,6 +270,16 @@ void main() {
       final List<PomodoroSession> rows = await sessions.recent();
       expect(rows, hasLength(1));
       expect(rows.single.taskId, isNull);
+    });
+
+    test('deleteAll removes every session', () async {
+      final DateTime base = DateTime(2026, 12, 1, 9);
+      await sessions.add(build(startedAt: base));
+      await sessions.add(build(startedAt: base.add(const Duration(hours: 1))));
+
+      await sessions.deleteAll();
+
+      expect(await sessions.recent(), isEmpty);
     });
 
     test('session type survives the round trip', () async {

@@ -157,6 +157,25 @@ are reserved ids, not scenes, and are not in the picker.
 scrubber and a finale button; they write through the normal settings and a
 debug-only provider, so nothing in the app has a second code path.
 
+## 2026-12-08 — Task 24: persistence and reset
+
+**A snapshot holds an instant, not a countdown.** `TimerSnapshot` stores
+`runStartedAt` and `accumulated`; the remaining time is always recomputed. That
+is why a phase that ended while the process was dead is finished and logged once
+at launch instead of being lost, and why no write is needed per tick — the
+snapshot is written on transitions only.
+
+**The ongoing notification is a chronometer, not a repeating update.** Android
+renders `usesChronometer` itself from a `when` timestamp, so the countdown keeps
+running with the process asleep and there is no background service and no polling
+to keep it honest. It is silent (low importance, no sound, no vibration) and uses
+its own channel, so it never fights the phase-end alert.
+
+**Reset keeps the language.** "Reset all data" deletes tasks, sessions and the
+timer snapshot, clears both notifications, resets the timer and returns settings
+to defaults — but the language survives, because someone reading Arabic should
+not be dropped back into English by clearing their data.
+
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

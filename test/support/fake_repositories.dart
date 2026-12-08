@@ -56,6 +56,9 @@ class FakeTaskRepository implements TaskRepository {
     final TaskItem task = rows[index];
     rows[index] = task.copyWith(pomodoroCount: task.pomodoroCount + 1);
   }
+
+  @override
+  Future<void> deleteAll() async => rows.clear();
 }
 
 class FakeSessionRepository implements SessionRepository {
@@ -92,12 +95,18 @@ class FakeSessionRepository implements SessionRepository {
             !s.startedAt.isBefore(from) && s.startedAt.isBefore(to))
         .toList(growable: false);
   }
+
+  @override
+  Future<void> deleteAll() async => rows.clear();
 }
 
 /// Records what the timer asked it to show.
 class RecordingNotificationService implements NotificationService {
   int initialized = 0;
   int permissionRequests = 0;
+  int ongoingShown = 0;
+  int ongoingCancelled = 0;
+  DateTime? ongoingEndsAt;
   final List<String> shown = <String>[];
 
   @override
@@ -119,5 +128,23 @@ class RecordingNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> cancelAll() async {}
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required DateTime endsAt,
+  }) async {
+    ongoingShown += 1;
+    ongoingEndsAt = endsAt;
+  }
+
+  @override
+  Future<void> cancelOngoing() async {
+    ongoingCancelled += 1;
+    ongoingEndsAt = null;
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    ongoingEndsAt = null;
+  }
 }

@@ -49,4 +49,10 @@ class SqfliteSessionRepository implements SessionRepository {
     );
     return rows.map(PomodoroSession.fromRow).toList(growable: false);
   }
+
+  @override
+  Future<void> deleteAll() async {
+    final Database db = await _database.database;
+    await db.delete('sessions');
+  }
 }
