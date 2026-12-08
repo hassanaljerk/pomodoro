@@ -132,7 +132,7 @@ class TrainJourneyScene extends Scene {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(left, bodyTop + bodyH * 0.20, winW, winH),
-          Radius.circular(1.5),
+          const Radius.circular(1.5),
         ),
         Paint()
           ..color = i == 3
