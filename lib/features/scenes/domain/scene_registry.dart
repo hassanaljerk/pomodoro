@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:pomodoro/features/scenes/domain/scene.dart';
 import 'package:pomodoro/features/scenes/scenes/placeholder_scene.dart';
 import 'package:pomodoro/l10n/l10n.dart';

@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pomodoro/core/design/app_skin.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/features/scenes/domain/scene.dart';
 import 'package:pomodoro/features/scenes/domain/scene_quality.dart';

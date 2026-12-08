@@ -58,6 +58,7 @@ class _SceneViewState extends State<SceneView>
 
   double _from = 0;
   double _to = 0;
+  Duration _elapsed = Duration.zero;
   Duration _changedAt = Duration.zero;
   Duration _lastTick = Duration.zero;
   bool _foreground = true;
@@ -82,7 +83,7 @@ class _SceneViewState extends State<SceneView>
       final double jump = (widget.progress - _to).abs();
       _from = jump > 0.4 ? widget.progress : _progress.value;
       _to = widget.progress;
-      _changedAt = _ticker.isActive ? _ticker.elapsed : Duration.zero;
+      _changedAt = _ticker.isActive ? _elapsed : Duration.zero;
       if (!_ticker.isActive) _progress.value = _to;
     }
 
@@ -116,6 +117,7 @@ class _SceneViewState extends State<SceneView>
         widget.running && !widget.reduceMotion && _foreground;
 
     if (shouldRun && !_ticker.isActive) {
+      _elapsed = Duration.zero;
       _changedAt = Duration.zero;
       _lastTick = Duration.zero;
       _ticker.start();
@@ -128,6 +130,7 @@ class _SceneViewState extends State<SceneView>
   }
 
   void _tick(Duration elapsed) {
+    _elapsed = elapsed;
     final double seconds =
         (elapsed - _changedAt).inMicroseconds / Duration.microsecondsPerSecond;
     final double t = seconds.clamp(0.0, 1.0);
@@ -196,7 +199,7 @@ class _ScenePainter extends CustomPainter {
   final bool reduceMotion;
   final int seed;
   final double scrim;
-  final ValueListenable<double> progress;
+  final ValueNotifier<double> progress;
   final SceneCache cache;
 
   @override
