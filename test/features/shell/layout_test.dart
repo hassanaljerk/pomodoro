@@ -59,6 +59,28 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
+/// Runs [body] while collecting layout errors, then fails with the full
+/// diagnostic — including the widget and line that overflowed — instead of a
+/// bare "A RenderFlex overflowed".
+Future<void> step(
+  WidgetTester tester,
+  String where,
+  Future<void> Function() body,
+) async {
+  final FlutterExceptionHandler? previous = FlutterError.onError;
+  final List<FlutterErrorDetails> caught = <FlutterErrorDetails>[];
+  FlutterError.onError = (FlutterErrorDetails details) {
+    caught.add(details);
+    FlutterError.dumpErrorToConsole(details, forceReport: true);
+  };
+  try {
+    await body();
+  } finally {
+    FlutterError.onError = previous;
+  }
+  expect(caught, isEmpty, reason: where);
+}
+
 void main() {
   const List<Size> sizes = <Size>[Size(360, 640), Size(430, 932)];
   const List<double> scales = <double>[1, 1.3];
@@ -80,39 +102,44 @@ void main() {
 
           testWidgets('every screen lays out at $name',
               (WidgetTester tester) async {
-            await pumpApp(
-              tester,
-              size: size,
-              textScale: scale,
-              language: language,
-              appearance: appearance,
-            );
-            expect(tester.takeException(), isNull, reason: 'timer: $name');
+            await step(tester, 'timer: $name', () async {
+              await pumpApp(
+                tester,
+                size: size,
+                textScale: scale,
+                language: language,
+                appearance: appearance,
+              );
+            });
 
-            await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull, reason: 'tasks: $name');
+            await step(tester, 'tasks: $name', () async {
+              await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
+              await tester.pumpAndSettle();
+            });
 
-            await tester
-                .tap(find.byKey(const ValueKey<String>('nav-activity')));
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull, reason: 'activity: $name');
+            await step(tester, 'activity: $name', () async {
+              await tester
+                  .tap(find.byKey(const ValueKey<String>('nav-activity')));
+              await tester.pumpAndSettle();
+            });
 
-            await tester.tap(find.byKey(const ValueKey<String>('nav-timer')));
-            await tester.pumpAndSettle();
+            await step(tester, 'settings: $name', () async {
+              await tester.tap(find.byKey(const ValueKey<String>('nav-timer')));
+              await tester.pumpAndSettle();
+              await tester
+                  .tap(find.byKey(const ValueKey<String>('open-settings')));
+              await tester.pumpAndSettle();
+            });
 
-            await tester.tap(find.byKey(const ValueKey<String>('open-settings')));
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull, reason: 'settings: $name');
-
-            // Scroll the whole settings list: the bottom rows are the ones
-            // that overflow first when the text is large.
-            await tester.drag(
-              find.byType(Scrollable).first,
-              const Offset(0, -1200),
-            );
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull, reason: 'settings end: $name');
+            await step(tester, 'settings end: $name', () async {
+              // Scroll the whole settings list: the bottom rows are the ones
+              // that overflow first when the text is large.
+              await tester.drag(
+                find.byType(Scrollable).first,
+                const Offset(0, -1200),
+              );
+              await tester.pumpAndSettle();
+            });
           });
         }
       }

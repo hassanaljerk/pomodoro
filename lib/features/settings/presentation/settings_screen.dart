@@ -148,7 +148,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(width: AppSpacing.s3),
-                  Text(l10n.settings, style: type.title),
+                  Expanded(
+                    child: Text(
+                      l10n.settings,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.title,
+                    ),
+                  ),
                 ],
               ),
             ),

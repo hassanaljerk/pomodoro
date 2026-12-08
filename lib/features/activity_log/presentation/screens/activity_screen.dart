@@ -26,88 +26,117 @@ class ActivityScreen extends ConsumerWidget {
     final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
-    return Padding(
-      key: const ValueKey<String>('activity-screen'),
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.screen,
-        AppSpacing.s2,
-        AppSpacing.screen,
-        0,
+    // A sliver list, not a Column with an Expanded child: at 1.3 text on a
+    // 360x640 screen the header block alone is taller than the page, and a
+    // Column would overflow instead of scrolling.
+    final List<Widget> header = <Widget>[
+      Text(l10n.activity, style: type.overline),
+      const SizedBox(height: AppSpacing.s5),
+      Text(
+        stats.todaySessions == 0 ? l10n.noSessionsToday : l10n.todayFocus,
+        style: type.caption.copyWith(color: t.muted),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      const SizedBox(height: AppSpacing.s1),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: <Widget>[
-          Text(l10n.activity, style: type.overline),
-          const SizedBox(height: AppSpacing.s5),
-          Text(
-            stats.todaySessions == 0 ? l10n.noSessionsToday : l10n.todayFocus,
-            style: type.caption.copyWith(color: t.muted),
-          ),
-          const SizedBox(height: AppSpacing.s1),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: <Widget>[
-              _CountUp(
-                value: stats.todayFocus.inMinutes,
-                style: type.display.copyWith(
-                  fontSize: 84,
-                  height: 0.95,
-                  color: t.ink,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
+          Flexible(
+            child: _CountUp(
+              value: stats.todayFocus.inMinutes,
+              style: type.display.copyWith(
+                fontSize: 84,
+                height: 0.95,
+                color: t.ink,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
-              const SizedBox(width: AppSpacing.s2),
-              Text(
-                l10n.minutesShort,
-                style: type.label.copyWith(color: t.muted),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s5),
-          Row(
-            children: <Widget>[
-              _Cell(
-                value: stats.totalSessions,
-                label: l10n.allTime,
-              ),
-              const _CellDivider(),
-              _Cell(
-                value: stats.bestDay == null
-                    ? '—'
-                    : formatDurationShort(l10n, stats.bestDay!.focus),
-                label: l10n.bestDay,
-              ),
-              const _CellDivider(),
-              _Cell(value: stats.streak, label: l10n.dayStreak),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s5),
-          _WeekChart(
-            week: stats.week,
-            record: stats.bestDay?.focus ?? Duration.zero,
-            today: today,
-          ),
-          const SizedBox(height: AppSpacing.s5),
-          Container(height: AppSpacing.hairline, color: t.hairline),
-          Expanded(
-            child: async.when(
-              data: (ActivityStats value) => value.isEmpty
-                  ? const _EmptyHistory()
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.s6),
-                      itemCount: value.days.length,
-                      itemBuilder: (BuildContext context, int index) =>
-                          _DayRow(summary: value.days[index], today: today),
-                    ),
-              loading: () => const _EmptyHistory(),
-              error: (Object error, StackTrace stack) => const _EmptyHistory(),
             ),
+          ),
+          const SizedBox(width: AppSpacing.s2),
+          Text(
+            l10n.minutesShort,
+            style: type.label.copyWith(color: t.muted),
           ),
         ],
       ),
+      const SizedBox(height: AppSpacing.s5),
+      Row(
+        children: <Widget>[
+          _Cell(value: stats.totalSessions, label: l10n.allTime),
+          const _CellDivider(),
+          _Cell(
+            value: stats.bestDay == null
+                ? '—'
+                : formatDurationShort(l10n, stats.bestDay!.focus),
+            label: l10n.bestDay,
+          ),
+          const _CellDivider(),
+          _Cell(value: stats.streak, label: l10n.dayStreak),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.s5),
+      _WeekChart(
+        week: stats.week,
+        record: stats.bestDay?.focus ?? Duration.zero,
+        today: today,
+      ),
+      const SizedBox(height: AppSpacing.s5),
+      Container(height: AppSpacing.hairline, color: t.hairline),
+      const SizedBox(height: AppSpacing.s3),
+    ];
+
+    final Widget days = async.when(
+      data: (ActivityStats value) => value.isEmpty
+          ? const SliverFillRemaining(
+              hasScrollBody: false,
+              child: _EmptyHistory(),
+            )
+          : SliverPadding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s6),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (BuildContext context, int index) =>
+                      _DayRow(summary: value.days[index], today: today),
+                  childCount: value.days.length,
+                ),
+              ),
+            ),
+      loading: () => const SliverFillRemaining(
+        hasScrollBody: false,
+        child: _EmptyHistory(),
+      ),
+      error: (Object error, StackTrace stack) => const SliverFillRemaining(
+        hasScrollBody: false,
+        child: _EmptyHistory(),
+      ),
+    );
+
+    return CustomScrollView(
+      key: const ValueKey<String>('activity-screen'),
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.screen,
+            AppSpacing.s2,
+            AppSpacing.screen,
+            0,
+          ),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate(header),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.screen,
+            0,
+            AppSpacing.screen,
+            0,
+          ),
+          sliver: days,
+        ),
+      ],
     );
   }
 }
