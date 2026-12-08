@@ -86,6 +86,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Finned body and nose cone, finale shock ring, break = cold on the pad
   - [x] CI green, commit (run 48019942453)
 - [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
+  - [x] Far ridge, near mountain with one summit, hairline outline
+  - [x] Switchback trail walked by distance, accent behind, hairline ahead
+  - [x] Walker dot with halo, summit flag, drifting clouds, finale ring
 - [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)
 - [ ] Task 19: Scene "Calligraphy" (الخط العربي)
 - [ ] Task 20: Scene "Solar eclipse" (الكسوف)
