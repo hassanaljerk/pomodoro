@@ -54,7 +54,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Placeholder scene + CI green, commit (run 48009422579)
 - [x] Task 6: Scene "Melting ice" (الجليد الذائب)
 - [x] Task 7: Scene "Sun journey" (رحلة الشمس)
-- [ ] Task 8: Scene "Burning candle" (الشمعة)
+- [x] Task 8: Scene "Burning candle" (الشمعة)
 - [ ] Task 9: Scene "Growing plant" (النبتة)
 - [ ] Task 10: Scene "Rising tide" (المد)
 - [ ] Task 11: Scene "Moon night" (ليل القمر)
