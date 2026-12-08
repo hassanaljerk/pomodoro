@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
 
 /// The icon set, drawn from paths instead of the Material icon font.
 enum AppIconType {
@@ -30,7 +29,7 @@ class AppIcon extends StatelessWidget {
     this.type, {
     super.key,
     this.size = 20,
-    this.color = AppColors.textPrimary,
+    required this.color,
     this.strokeWidth = 1.5,
     this.directional = false,
   });

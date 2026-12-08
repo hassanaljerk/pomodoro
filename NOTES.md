@@ -192,6 +192,26 @@ is a colour story and can drift; a skin change is a shape story and should land.
 and background from the live tokens, so it changes with the skin automatically
 and keeps its own composition — the test paints every scene in all five skins
 and both brightnesses.
+## 2026-12-08 — Task 26: QA and polish
+
+**The layout matrix is a test, not a checklist.** `test/features/shell/layout_test.dart`
+pumps the whole app at 360x640 and 430x932, text scale 1.0 and 1.3, English and
+Arabic, dark and light, then walks all three tabs plus Settings and drags the
+settings list to the bottom. Any overflow fails the test with the combination in
+the reason string. It is 16 tests and it is the only way this repo can catch a
+layout bug without a device.
+
+**Dead code went.** `app_colors.dart` and `app_text_styles.dart` predated the
+token system; only `AppColors.textPrimary` was still reachable, as `AppIcon`'s
+default colour. `AppIcon.color` is now required and both files are gone. The
+palette assertions moved to `AppTokens.base(industrial, …)` in
+`design_tokens_test.dart`.
+
+**Frame budget fixes are small and specific.** The firefly swarm was allocating
+two `Paint`s per fly per frame and the tide one per foam dash; both now reuse a
+paint declared outside the loop. Per-frame gradient shaders are kept to three or
+fewer per scene (aurora bands, rocket plume, eclipse corona). Real frame times
+still need a device; the auto quality controller is the safety net.
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

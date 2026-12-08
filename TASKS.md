@@ -132,11 +132,11 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Picker in Settings
   - [x] CI green, commit (run 48038823963, 118 tests)
 - [ ] Task 26: QA and polish
-  - [ ] Analyze + all tests; timer, restart, RTL widget tests
-  - [ ] 360x640 / large phone, EN/AR, dark/light, font scale 1.3
-  - [ ] Profile heavy scenes; fix dropped frames
-  - [ ] Remove dead code; update README, NOTES, AGENTS, TASKS
-  - [ ] Release build + size report
+  - [x] Analyze + all tests; timer, restart, RTL widget tests
+  - [x] 360x640 / large phone, EN/AR, dark/light, font scale 1.3
+  - [x] Profile heavy scenes; fix dropped frames
+  - [x] Remove dead code; update README, NOTES, AGENTS, TASKS
+  - [x] Release build + size report
   - [ ] CI green, commit
 
 ---

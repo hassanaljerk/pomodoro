@@ -81,16 +81,15 @@ class RisingTideScene extends Scene {
     // 3. Foam: short dashes on the leading crest, thinning as it calms.
     final math.Random random = math.Random(state.seed ^ 0x71DE);
     final int foam = (6 * calm).round();
+    // One paint for every dash: this runs every frame, so it must not allocate
+    // inside the loop.
+    final Paint foamPaint = Paint()
+      ..color = const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.28 : 0.45)
+      ..strokeWidth = 1;
     for (int i = 0; i < foam; i++) {
       final double x = random.nextDouble() * w;
       final double y = level + math.sin(x / w * math.pi * 2 + p * 8) * h * 0.006;
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(x + w * 0.02, y),
-        Paint()
-          ..color = const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.28 : 0.45)
-          ..strokeWidth = 1,
-      );
+      canvas.drawLine(Offset(x, y), Offset(x + w * 0.02, y), foamPaint);
     }
 
     // 4. The gauge: a hairline with five marks and a travelling pointer.

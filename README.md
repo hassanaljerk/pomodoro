@@ -9,7 +9,7 @@
   <a href="https://github.com/hassanaljerk/pomodoro/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hassanaljerk/pomodoro?label=release"></a>
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-custom%20UI-02569B">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Status" src="https://img.shields.io/badge/status-v0.2.0-brightgreen">
+  <img alt="Status" src="https://img.shields.io/badge/status-v0.3.0-brightgreen">
 </p>
 
 ---
@@ -22,7 +22,7 @@
 المشابهة تطلب حساباً، أو تعرض إعلانات، أو ترفع بياناتك إلى خادم. هذا التطبيق
 يعمل بالكامل على الجهاز، ويحفظ جلساتك ومهامك محلياً، ويعمل دون اتصال.
 
-### المميزات (المرحلة الأولى)
+### المميزات
 
 | الميزة | الوصف | الحالة |
 | --- | --- | --- |
@@ -32,12 +32,18 @@
 | سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | ✅ جاهز |
 | إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | ✅ جاهز |
 | إشعارات | إشعار محلي عند انتهاء كل مرحلة، مع طلب إذن أندرويد ١٣+ عند أول تشغيل | ✅ جاهز (يحتاج تحققاً على الجهاز) |
-| واجهة مخصصة | واجهة داكنة مبنية من الصفر: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً. Material يُستعمل للسلوك فقط (الأوراق والحوارات وحقول الإدخال) ويُعاد تنسيقه بالكامل من نظام التصميم | ✅ جاهز |
+| واجهة مخصصة | واجهة مبنية من الصفر: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً. Material يُستعمل للسلوك فقط (الأوراق والحوارات وحقول الإدخال) ويُعاد تنسيقه بالكامل من نظام التصميم | ✅ جاهز |
+| عربي وإنجليزي | كل نص ظاهر مترجم إلى العربية، مع اتجاه RTL كامل: الهوامش والأيقونات الاتجاهية والشريط السفلي. الأرقام تبقى LTR وبأرقام جدولية | ✅ جاهز |
+| فاتح وداكن | وضعان كاملان يتبعان النظام أو يُختاران يدوياً، مع انتقال ناعم للون المرحلة | ✅ جاهز |
+| ١٨ مشهداً حياً | خلفيات مرسومة بالكود (لا صور) تتحرك مع الوقت: الجليد الذائب، رحلة الشمس، الشمعة، النبتة، المد، ليل القمر، انحسار المطر، الساعة الرملية، القرية الثلجية، القهوة، الصاروخ، تسلق الجبل، اليراعات، الخط العربي، الكسوف، القطار، الشفق القطبي، الكأس | ✅ جاهز |
+| خمسة أنماط | Industrial وPaper وGlass وNeon وBlock: تتغيّر الحواف والخطوط وخلفية الصفحة، ويتحول بينها في ٤٠٠ مللي ثانية | ✅ جاهز |
+| استعادة المؤقت | إن أُغلق التطبيق أثناء جلسة، تُستعاد الجلسة عند الفتح من وقت انتهائها؛ وإن انتهت أثناء الإغلاق تُسجّل مرة واحدة | ✅ جاهز |
+| مسح البيانات | «مسح كل البيانات» بعد تأكيد: يحذف المهام والجلسات والإعدادات ويُبقي اللغة | ✅ جاهز |
 
-> **ملاحظة صريحة:** الإصدار `v0.2.0` يشمل كل ما في الجدول. الجلسات والمهام
-> تُحفظ في قاعدة بيانات SQLite محلية. الشيء الوحيد الذي لم يُختبر على جهاز حقيقي
-> هو ظهور الإشعار نفسه وطلب الإذن — البناء والاختبارات الآلية فقط هي ما تم التحقق
-> منه هنا.
+> **ملاحظة صريحة:** الإصدار `v0.3.0` يشمل كل ما في الجدول، ويجتاز ١١٨ اختباراً
+> آلياً في CI. الجلسات والمهام تُحفظ في قاعدة بيانات SQLite محلية، والإعدادات في
+> تخزين الجهاز. ما لم يُختبر على جهاز حقيقي: ظهور الإشعار نفسه وطلب الإذن، والإحساس
+> بالحركة على شاشة ٦٠ هرتز.
 
 ### التحميل والتثبيت
 
@@ -131,8 +137,8 @@ gh secret set ANDROID_KEY_PASSWORD --body "كلمة-المرور"
 
 ```bash
 # ارفع رقم النسخة في pubspec.yaml ثم:
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 يبني الـ workflow الملف ويرفعه تلقائياً إلى صفحة Releases. يمكن أيضاً تشغيل
@@ -149,7 +155,9 @@ lib/
     ├── timer/                 منطق المؤقت + الواجهة
     ├── tasks/                 إدارة المهام
     ├── activity_log/          السجل والإحصائيات
-    └── settings/              الإعدادات
+    ├── scenes/                ١٨ مشهداً حياً + محرّك الرسم
+    ├── settings/              الإعدادات والأنماط ومسح البيانات
+    └── shell/                 ثلاث تبويبات وشريط سفلي
 ```
 
 كل ميزة مقسّمة إلى `data` (التخزين)، `domain` (النماذج والمنطق)،
@@ -161,8 +169,8 @@ lib/
 
 ### خريطة الطريق
 
-انظر [`TASKS.md`](TASKS.md) — ١٩ مهمة مرتبة، اكتملت كلها. المتبقي هو التحقق
-اليدوي على جهاز حقيقي (الإشعارات) ثم أي ميزات تالية.
+انظر [`TASKS.md`](TASKS.md) — ٢٦ مهمة مرتبة، اكتملت كلها. المتبقي هو التحقق
+اليدوي على جهاز حقيقي (الإشعارات والحركة) ثم أي ميزات تالية.
 
 ---
 
@@ -174,7 +182,7 @@ A Pomodoro timer with one job: help you focus for 25 minutes, then rest. Most
 similar apps want an account, show ads, or upload your data. This one runs
 entirely on the device, stores your sessions locally, and works offline.
 
-### Features (Phase 1)
+### Features
 
 | Feature | Description | Status |
 | --- | --- | --- |
@@ -184,12 +192,18 @@ entirely on the device, stores your sessions locally, and works offline.
 | Activity log | Every completed session recorded (type, duration, start/end, task) | ✅ Ready |
 | Daily stats | Focus sessions and total focus minutes per day | ✅ Ready |
 | Notifications | Local notification when a phase ends, with the Android 13+ permission requested on first start | ✅ Ready (needs an on-device check) |
-| Custom UI | Dark interface built from the project's own design tokens — Material supplies only behaviour (sheets, dialogs, text fields) and is re-skinned to match; hand-drawn icons and controls | ✅ Ready |
+| Custom UI | Interface built from the project's own design tokens — Material supplies only behaviour (sheets, dialogs, text fields) and is re-skinned to match; hand-drawn icons and controls | ✅ Ready |
+| Arabic + English | Every visible string is localised, with full RTL: directional padding, mirrored icons, the bottom bar. Clock digits stay LTR and tabular | ✅ Ready |
+| Light + dark | Two complete modes, following the system or chosen by hand, with a soft tween between phase colours | ✅ Ready |
+| 18 living scenes | Backgrounds drawn in code (no images) that move with the clock: melting ice, sun journey, burning candle, growing plant, rising tide, moon night, rain clearing, hourglass, snowy village, cooling coffee, rocket launch, mountain hike, fireflies in a jar, calligraphy, solar eclipse, train journey, aurora, filling glass | ✅ Ready |
+| Five skins | Industrial, Paper, Glass, Neon, Block: different radii, typefaces and page treatment, cross-fading in 400 ms | ✅ Ready |
+| Timer that survives | Close the app mid-phase and it comes back on the same phase, counted from its end instant; a phase that ended while closed is logged once | ✅ Ready |
+| Reset all data | Confirmed wipe of tasks, sessions and settings, keeping the chosen language | ✅ Ready |
 
-> **Honest note:** `v0.2.0` covers everything in the table; sessions and tasks are
-> stored in a local SQLite database. The one thing not verified on real hardware
-> is the notification itself and its permission prompt — only the build and the
-> automated tests have been run here.
+> **Honest note:** `v0.3.0` covers everything in the table and passes 118
+> automated tests in CI. Sessions and tasks live in a local SQLite database,
+> settings in device storage. Not verified on real hardware: the notification and
+> its permission prompt, and how the motion feels at 60 Hz.
 
 ### Download & install
 
@@ -295,14 +309,17 @@ release).
 lib/
 ├── main.dart                 entry point (ProviderScope)
 ├── app.dart                  WidgetsApp root
-├── core/design/              colour, 8pt spacing and type tokens
-├── core/widgets/             pressable, panel, button, pill nav, text field,
-│                             progress ring, path-drawn icons
+├── core/design/              tokens, skins, type scale, motion, theme scope
+├── core/widgets/             pressable, button, controls, pill nav, tick dial,
+│                             path-drawn icons
+├── core/notifications/       phase-end alert + ongoing countdown
 └── features/
-    ├── timer/                timer logic + UI
+    ├── timer/                timestamp-driven engine + dial
     ├── tasks/                task management
     ├── activity_log/         history + statistics
-    └── settings/             preferences
+    ├── scenes/               18 painted backgrounds + engine
+    ├── settings/             preferences, skins, reset
+    └── shell/                three tabs, one hairline nav
 ```
 
 Each feature is split into `data` (storage), `domain` (models and logic) and
@@ -315,8 +332,8 @@ so the UI can be replaced.
 
 ### Roadmap
 
-See [`TASKS.md`](TASKS.md) — 18 ordered tasks, all complete. What remains is a
-manual on-device check (notifications) and whatever comes next.
+See [`TASKS.md`](TASKS.md) — 26 ordered tasks, all complete. What remains is a
+manual on-device check (notifications, motion) and whatever comes next.
 
 ---
 

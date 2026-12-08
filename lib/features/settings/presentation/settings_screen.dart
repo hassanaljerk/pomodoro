@@ -363,7 +363,15 @@ class _ValueRow extends StatelessWidget {
                   style: danger ? type.body.copyWith(color: t.warning) : type.body,
                 ),
               ),
-              Text(value, style: type.caption.copyWith(color: t.muted)),
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: type.caption.copyWith(color: t.muted),
+                ),
+              ),
               if (onTap != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.s2),
                 AppIcon(

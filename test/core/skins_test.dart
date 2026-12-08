@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
 
 /// WCAG relative contrast between two opaque colours.
@@ -127,11 +126,6 @@ void main() {
       }
       expect(AppSkin.fromStorage('vaporwave'), AppSkin.industrial);
       expect(AppSkin.fromStorage(null), AppSkin.industrial);
-    });
-
-    test('the palette still matches the agreed values', () {
-      expect(AppColors.background, const Color(0xFF0F1115));
-      expect(AppColors.accent, const Color(0xFF6366F1));
     });
   });
 }

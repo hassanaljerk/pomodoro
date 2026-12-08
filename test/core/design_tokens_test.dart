@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
+import 'package:pomodoro/core/design/app_skin.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
+import 'package:pomodoro/core/design/app_theme.dart';
+import 'package:pomodoro/core/design/app_tokens.dart';
 
 void main() {
   group('design tokens', () {
@@ -21,19 +23,34 @@ void main() {
       }
     });
 
-    test('palette matches the agreed values', () {
-      expect(AppColors.background, const Color(0xFF0F1115));
-      expect(AppColors.surface, const Color(0xFF181B22));
-      expect(AppColors.accent, const Color(0xFF6366F1));
+    test('the base skin matches the agreed palette', () {
+      final AppTokens dark =
+          AppTokens.base(AppSkin.industrial, Brightness.dark);
+      expect(dark.background, const Color(0xFF0F0E12));
+      expect(dark.surface, const Color(0xFF17161B));
+      // The focus accent in the dark mode is the coral from the brief.
+      expect(dark.accent, const Color(0xFFFF6B52));
+      expect(dark.hairline, const Color(0xFF2A2830));
 
-      // 1px hairline at rgba(255, 255, 255, 0.08) -> alpha 0x14.
-      expect(AppColors.border, const Color(0x14FFFFFF));
+      final AppTokens light =
+          AppTokens.base(AppSkin.industrial, Brightness.light);
+      expect(light.background, const Color(0xFFF6F8F7));
+      expect(light.accent, const Color(0xFFE5513B));
     });
 
-    test('text hierarchy is carried by opacity, not colour', () {
-      expect(AppColors.textPrimary, const Color(0xEBFFFFFF));
-      expect(AppColors.textSecondary, const Color(0x9EFFFFFF));
-      expect(AppColors.textTertiary, const Color(0x70FFFFFF));
+    test('the type scale is size and weight, never colour', () {
+      final AppTokens tokens =
+          AppTokens.base(AppSkin.industrial, Brightness.dark);
+      final AppType type = AppType(tokens, arabic: false);
+
+      expect(type.display.fontSize, 84);
+      expect(type.display.fontWeight, FontWeight.w200);
+      expect(type.title.fontSize, greaterThan(type.subtitle.fontSize!));
+      expect(type.subtitle.fontSize, greaterThan(type.body.fontSize!));
+      // Arabic must not get negative tracking: it would pull letters apart.
+      final AppType arabic = AppType(tokens, arabic: true);
+      expect(arabic.title.letterSpacing, 0);
+      expect(type.title.letterSpacing, lessThan(0));
     });
   });
 }

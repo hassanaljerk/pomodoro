@@ -3,7 +3,7 @@ description: A quiet, bilingual Pomodoro timer with living scenes (focus, tasks,
 publish_to: 'none'
 
 # version: <semver>+<build number> — the release workflow derives the APK name from this.
-version: 0.2.0+3
+version: 0.3.0+4
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
