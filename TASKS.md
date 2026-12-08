@@ -79,6 +79,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Cup from above: saucer ring, wall, coffee disc and a light arc
   - [x] Three steam curls that thin out as the heat leaves, ripple arc
   - [x] Finale wisp, break = cold and still
+  - [x] CI green, commit (run 48019108647)
 - [ ] Task 16: Scene "Rocket launch" (الصاروخ)
 - [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
 - [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)

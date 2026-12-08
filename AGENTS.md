@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 15 committed, CI running)
+Last updated: 2026-12-08 (Task 15 verified)
 
 ---
 
@@ -83,7 +83,8 @@ at `48015912585`; Task 13 added `HourglassScene` (`hourglass`, clipped drain,
 cone pile, thread, hairline frame) and is green at `48017028182`; Task 14 added `SnowyVillageScene`
 (`snowy_village`, hill with five seeded houses, lit windows, smoke, drifting
 snow) and is green at `48018190106`; Task 15 added `CoolingCoffeeScene`
-(`cooling_coffee`, top-down cup, steam thinning with progress).
+(`cooling_coffee`, top-down cup, steam thinning with progress) and is green
+at `48019108647`.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
