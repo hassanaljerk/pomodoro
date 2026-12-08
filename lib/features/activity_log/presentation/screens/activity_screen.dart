@@ -2,7 +2,7 @@ import 'dart:ui' show TextDirection;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:pomodoro/core/clock.dart';
 import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
