@@ -5,11 +5,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pomodoro/core/design/app_skin.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
+import 'package:pomodoro/core/widgets/controls.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
