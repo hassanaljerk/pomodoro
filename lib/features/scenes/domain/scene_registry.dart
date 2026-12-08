@@ -2,9 +2,10 @@ import 'package:pomodoro/features/scenes/domain/scene.dart';
 import 'package:pomodoro/features/scenes/scenes/burning_candle_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/growing_plant_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/melting_ice_scene.dart';
-import 'package:pomodoro/features/scenes/scenes/rising_tide_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/moon_night_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/placeholder_scene.dart';
+import 'package:pomodoro/features/scenes/scenes/rain_clearing_scene.dart';
+import 'package:pomodoro/features/scenes/scenes/rising_tide_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/sun_journey_scene.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
@@ -29,6 +30,7 @@ abstract final class SceneRegistry {
     GrowingPlantScene(),
     RisingTideScene(),
     MoonNightScene(),
+    RainClearingScene(),
   ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene

@@ -57,8 +57,14 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
 - [x] Task 8: Scene "Burning candle" (الشمعة)
 - [x] Task 9: Scene "Growing plant" (النبتة)
 - [x] Task 10: Scene "Rising tide" (المد)
-- [ ] Task 11: Scene "Moon night" (ليل القمر)
-- [ ] Task 12: Scene "Rain clearing" (انحسار المطر)
+- [x] Task 11: Scene "Moon night" (ليل القمر)
+  - [x] Seeded star field, twinkle, moon rise, crescent, two hills
+  - [x] Finale shooting star, break full moon, cached paints
+  - [x] CI green, commit (run 48014778670)
+- [x] Task 12: Scene "Rain clearing" (انحسار المطر)
+  - [x] Seeded drops thinning with progress, warm break from the corner
+  - [x] Ground hairline, three puddles, finale drop ring, break dry
+  - [x] Registered in the scene list; CI run pending
 - [ ] Task 13: Scene "Hourglass" (الساعة الرملية)
 - [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
 - [ ] Task 15: Scene "Cooling coffee" (القهوة)
