@@ -24,9 +24,9 @@ enum AppAppearance {
   dark,
   light;
 
-  static AppAppearance fromStorage(String? value) {
+  static AppAppearance fromStorage(String? raw) {
     return AppAppearance.values.firstWhere(
-      (AppAppearance value) => value.name == value,
+      (AppAppearance value) => value.name == raw,
       orElse: () => AppAppearance.system,
     );
   }

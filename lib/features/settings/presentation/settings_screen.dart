@@ -100,7 +100,7 @@ class SettingsScreen extends ConsumerWidget {
                   AppSpacing.s10,
                 ),
                 children: <Widget>[
-                  _SectionLabel('Language'),
+                  const _SectionLabel('Language'),
                   const SizedBox(height: AppSpacing.s2),
                   SegmentedControl<AppLanguage>(
                     values: AppLanguage.values,
@@ -110,7 +110,7 @@ class SettingsScreen extends ConsumerWidget {
                         unawaited(controller.setLanguage(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  _SectionLabel('Appearance'),
+                  const _SectionLabel('Appearance'),
                   const SizedBox(height: AppSpacing.s2),
                   SegmentedControl<AppAppearance>(
                     values: AppAppearance.values,
@@ -120,15 +120,15 @@ class SettingsScreen extends ConsumerWidget {
                         unawaited(controller.setAppearance(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  _SectionLabel('Scene'),
+                  const _SectionLabel('Scene'),
                   const SizedBox(height: AppSpacing.s2),
-                  _ValueRow(
+                  const _ValueRow(
                     label: 'Background',
                     value: 'Melting ice',
                     onTap: null,
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  _SectionLabel('Timer'),
+                  const _SectionLabel('Timer'),
                   const SizedBox(height: AppSpacing.s2),
                   _StepperRow(
                     label: 'Focus',
@@ -179,7 +179,7 @@ class SettingsScreen extends ConsumerWidget {
                         unawaited(controller.setNotificationsEnabled(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  _SectionLabel('Sound and haptics'),
+                  const _SectionLabel('Sound and haptics'),
                   const SizedBox(height: AppSpacing.s2),
                   _ToggleRow(
                     label: 'Completion chime',
@@ -194,7 +194,7 @@ class SettingsScreen extends ConsumerWidget {
                         unawaited(controller.setHapticsEnabled(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  _SectionLabel('Accessibility'),
+                  const _SectionLabel('Accessibility'),
                   const SizedBox(height: AppSpacing.s2),
                   _ToggleRow(
                     label: 'Reduce motion',

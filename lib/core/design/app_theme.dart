@@ -1,5 +1,4 @@
-import 'dart:ui' show FontFeature;
-
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
