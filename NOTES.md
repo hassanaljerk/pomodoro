@@ -212,6 +212,10 @@ two `Paint`s per fly per frame and the tide one per foam dash; both now reuse a
 paint declared outside the loop. Per-frame gradient shaders are kept to three or
 fewer per scene (aurora bands, rocket plume, eclipse corona). Real frame times
 still need a device; the auto quality controller is the safety net.
+
+**Release 0.3.0:** arm64 18.4 MB, arm32 16.3 MB, up ~1 MB per APK from 0.2.0 —
+the two display fonts (Amiri, Reem Kufi) and the scene code. Still no images and
+no network code, so the growth is all local.
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

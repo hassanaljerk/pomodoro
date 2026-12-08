@@ -131,13 +131,13 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] 400ms cross-fade on switch; scenes keep their colours
   - [x] Picker in Settings
   - [x] CI green, commit (run 48038823963, 118 tests)
-- [ ] Task 26: QA and polish
+- [x] Task 26: QA and polish
   - [x] Analyze + all tests; timer, restart, RTL widget tests
   - [x] 360x640 / large phone, EN/AR, dark/light, font scale 1.3
   - [x] Profile heavy scenes; fix dropped frames
   - [x] Remove dead code; update README, NOTES, AGENTS, TASKS
-  - [x] Release build + size report
-  - [ ] CI green, commit
+  - [x] Release build + size report (arm64 18.4 MB, arm32 16.3 MB)
+  - [x] CI green, commit (run 48042828780, 135 tests)
 
 ---
 

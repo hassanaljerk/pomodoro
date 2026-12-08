@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 26 committed, CI running)
+Last updated: 2026-12-08 (all 26 tasks done, CI 48042828780 green)
 
 ---
 
@@ -15,11 +15,11 @@ Last updated: 2026-12-08 (Task 26 committed, CI running)
 | Stack | Flutter 3.50 (stable), Dart 3.4+, Material **for behaviour only**, Riverpod 2, sqflite, shared_preferences, flutter_local_notifications |
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
-| Latest release | `v0.2.0` (Phase 1); `v0.3.0` is built and ready to tag |
-| CI | `analyze` → `test` (118 tests) → `build apk --release --split-per-abi` → release on tag |
+| Latest release | `v0.2.0` (Phase 1). `v0.3.0` is built and ready to tag: arm64 18.4 MB, arm32 16.3 MB |
+| CI | `analyze` → `test` (135 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | Tag `v0.3.0` (all 26 tasks done), then an on-device pass |
+| Next step | Tag `v0.3.0` (needs the owner: it publishes a release), then an on-device pass |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -136,6 +136,20 @@ the Neon glow show there too. `test/core/skins_test.dart` pins the radii, the
 border and shadow, the heading faces, and a 7:1 ink / 4.5:1 muted contrast floor
 for all ten skin-brightness pairs. Task 25 is green at `48038823963` (118
 tests).
+
+Task 26 was the QA pass, and it earned its keep: the new layout matrix
+(`test/features/shell/layout_test.dart`, 16 combinations of 2 sizes × 2 text
+scales × EN/AR × dark/light) found two real bugs. Activity overflowed by 29px at
+1.3 text on 360x640 — it was a Column with an Expanded list, so the header block
+alone could exceed the page; it is now a `CustomScrollView` with the header in a
+sliver list and the days in a sliver list. Settings overflowed by 8.7px in
+Arabic because the title in its header Row had no width bound; it ellipsizes now.
+The test installs its own `FlutterError.onError` and dumps the full diagnostic,
+so a future failure names the widget and line. Dead code went too:
+`app_colors.dart` and `app_text_styles.dart` are deleted and `AppIcon.color` is
+required. Per-frame `Paint` allocations were hoisted out of the firefly and tide
+loops. Version is 0.3.0+4; the release build is arm64 18.4 MB and arm32 16.3 MB.
+Task 26 is green at `48042828780` (135 tests).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
