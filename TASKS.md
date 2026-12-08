@@ -66,6 +66,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Ground hairline, three puddles, finale drop ring, break dry
   - [x] CI green, commit (run 48015912585)
 - [ ] Task 13: Scene "Hourglass" (الساعة الرملية)
+  - [x] Stroked glass, upper bulb draining under a clip, cone pile below
+  - [x] Thread while sand remains, flat caps and a hairline stand
+  - [x] Finale ring at the last grain, seeded grit, break = still glass
 - [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
 - [ ] Task 15: Scene "Cooling coffee" (القهوة)
 - [ ] Task 16: Scene "Rocket launch" (الصاروخ)
