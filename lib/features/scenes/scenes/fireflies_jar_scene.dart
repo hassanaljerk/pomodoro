@@ -123,8 +123,12 @@ class FirefliesJarScene extends Scene {
           : accent.withValues(alpha: alpha);
 
       // Halo, then body: two circles read as light without a shader.
-      canvas.drawCircle(Offset(x, y), jarW * 0.045, glow.withValues(alpha: alpha * 0.18));
-      canvas.drawCircle(Offset(x, y), jarW * 0.014, glow);
+      canvas.drawCircle(
+        Offset(x, y),
+        jarW * 0.045,
+        Paint()..color = glow.withValues(alpha: alpha * 0.18),
+      );
+      canvas.drawCircle(Offset(x, y), jarW * 0.014, Paint()..color = glow);
     }
 
     // 5. The finale: the brightest one holds at the centre.
