@@ -31,7 +31,8 @@ class AppIcon extends StatelessWidget {
     super.key,
     this.size = 20,
     this.color = AppColors.textPrimary,
-    this.strokeWidth = 1.8,
+    this.strokeWidth = 1.5,
+    this.directional = false,
   });
 
   final AppIconType type;
@@ -39,12 +40,20 @@ class AppIcon extends StatelessWidget {
   final Color color;
   final double strokeWidth;
 
+  /// Mirrors the glyph in RTL: back arrows and skip arrows point the way the
+  /// text runs.
+  final bool directional;
+
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
+    final Widget glyph = CustomPaint(
       size: Size.square(size),
       painter: _GlyphPainter(type: type, color: color, strokeWidth: strokeWidth),
     );
+    if (directional && Directionality.of(context) == TextDirection.rtl) {
+      return Transform.scale(scaleX: -1, child: glyph);
+    }
+    return glyph;
   }
 }
 
@@ -65,7 +74,7 @@ class _GlyphPainter extends CustomPainter {
       ..color = color
       ..style = ui.PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap = ui.StrokeCap.round
+      ..strokeCap = ui.StrokeCap.square
       ..strokeJoin = ui.StrokeJoin.round;
 
     final ui.Paint fill = ui.Paint()

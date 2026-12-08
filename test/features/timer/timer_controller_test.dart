@@ -123,6 +123,6 @@ void main() {
     expect(sessions.rows, hasLength(1));
     expect(sessions.rows.single.type, SessionType.focus);
     expect(sessions.rows.single.actualSeconds, 25 * 60);
-    expect(notifications.shown, <SessionType>[SessionType.focus]);
+    expect(notifications.shown, <String>['Focus complete']);
   });
 }

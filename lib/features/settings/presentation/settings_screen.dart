@@ -13,6 +13,7 @@ import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
+import 'package:pomodoro/l10n/l10n.dart';
 
 /// Opens the settings screen. Material's route machinery, our transition.
 Future<void> openSettings(BuildContext context) {
@@ -65,6 +66,7 @@ class SettingsScreen extends ConsumerWidget {
     final SettingsController controller = ref.read(settingsProvider.notifier);
     final AppTokens t = context.tokens;
     final AppType type = context.type;
+    final AppLocalizations l10n = context.l10n;
 
     return Container(
       color: t.background,
@@ -83,11 +85,11 @@ class SettingsScreen extends ConsumerWidget {
                 children: <Widget>[
                   SquareIconButton(
                     icon: AppIconType.chevronLeft,
-                    label: 'Back',
+                    label: l10n.back,
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(width: AppSpacing.s3),
-                  Text('Settings', style: type.title),
+                  Text(l10n.settings, style: type.title),
                 ],
               ),
             ),
@@ -100,65 +102,65 @@ class SettingsScreen extends ConsumerWidget {
                   AppSpacing.s10,
                 ),
                 children: <Widget>[
-                  const _SectionLabel('Language'),
+                  _SectionLabel(l10n.language),
                   const SizedBox(height: AppSpacing.s2),
                   SegmentedControl<AppLanguage>(
                     values: AppLanguage.values,
-                    labels: const <String>['System', 'English', 'العربية'],
+                    labels: <String>[l10n.system, 'English', 'العربية'],
                     selected: settings.language,
                     onChanged: (AppLanguage value) =>
                         unawaited(controller.setLanguage(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  const _SectionLabel('Appearance'),
+                  _SectionLabel(l10n.appearance),
                   const SizedBox(height: AppSpacing.s2),
                   SegmentedControl<AppAppearance>(
                     values: AppAppearance.values,
-                    labels: const <String>['System', 'Dark', 'Light'],
+                    labels: <String>[l10n.system, l10n.dark, l10n.light],
                     selected: settings.appearance,
                     onChanged: (AppAppearance value) =>
                         unawaited(controller.setAppearance(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  const _SectionLabel('Scene'),
+                  _SectionLabel(l10n.scene),
                   const SizedBox(height: AppSpacing.s2),
-                  const _ValueRow(
-                    label: 'Background',
-                    value: 'Melting ice',
+                  _ValueRow(
+                    label: l10n.background,
+                    value: l10n.sceneMeltingIce,
                     onTap: null,
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  const _SectionLabel('Timer'),
+                  _SectionLabel(l10n.timer),
                   const SizedBox(height: AppSpacing.s2),
                   _StepperRow(
-                    label: 'Focus',
+                    label: l10n.focus,
                     value: settings.focusMinutes,
-                    suffix: 'min',
+                    suffix: l10n.minutesShort,
                     min: 1,
                     max: 90,
                     onChanged: (int value) =>
                         unawaited(controller.setFocusMinutes(value)),
                   ),
                   _StepperRow(
-                    label: 'Short break',
+                    label: l10n.shortBreak,
                     value: settings.shortBreakMinutes,
-                    suffix: 'min',
+                    suffix: l10n.minutesShort,
                     min: 1,
                     max: 30,
                     onChanged: (int value) =>
                         unawaited(controller.setShortBreakMinutes(value)),
                   ),
                   _StepperRow(
-                    label: 'Long break',
+                    label: l10n.longBreak,
                     value: settings.longBreakMinutes,
-                    suffix: 'min',
+                    suffix: l10n.minutesShort,
                     min: 5,
                     max: 60,
                     onChanged: (int value) =>
                         unawaited(controller.setLongBreakMinutes(value)),
                   ),
                   _StepperRow(
-                    label: 'Sessions before long break',
+                    label: l10n.sessionsBeforeLongBreak,
                     value: settings.longBreakEvery,
                     suffix: '',
                     min: 1,
@@ -167,43 +169,43 @@ class SettingsScreen extends ConsumerWidget {
                         unawaited(controller.setLongBreakEvery(value)),
                   ),
                   _ToggleRow(
-                    label: 'Auto-start next session',
+                    label: l10n.autoStartNext,
                     value: settings.autoStartNext,
                     onChanged: (bool value) =>
                         unawaited(controller.setAutoStartNext(value)),
                   ),
                   _ToggleRow(
-                    label: 'Notifications',
+                    label: l10n.notifications,
                     value: settings.notificationsEnabled,
                     onChanged: (bool value) =>
                         unawaited(controller.setNotificationsEnabled(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  const _SectionLabel('Sound and haptics'),
+                  _SectionLabel(l10n.soundAndHaptics),
                   const SizedBox(height: AppSpacing.s2),
                   _ToggleRow(
-                    label: 'Completion chime',
+                    label: l10n.completionChime,
                     value: settings.soundEnabled,
                     onChanged: (bool value) =>
                         unawaited(controller.setSoundEnabled(value)),
                   ),
                   _ToggleRow(
-                    label: 'Haptics',
+                    label: l10n.haptics,
                     value: settings.hapticsEnabled,
                     onChanged: (bool value) =>
                         unawaited(controller.setHapticsEnabled(value)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  const _SectionLabel('Accessibility'),
+                  _SectionLabel(l10n.accessibility),
                   const SizedBox(height: AppSpacing.s2),
                   _ToggleRow(
-                    label: 'Reduce motion',
+                    label: l10n.reduceMotion,
                     value: settings.reduceMotion,
                     onChanged: (bool value) =>
                         unawaited(controller.setReduceMotion(value)),
                   ),
                   _ToggleRow(
-                    label: 'Keep screen awake while running',
+                    label: l10n.keepAwake,
                     value: settings.keepAwake,
                     onChanged: (bool value) =>
                         unawaited(controller.setKeepAwake(value)),
@@ -211,12 +213,14 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.s8),
                   const Hairline(),
                   const SizedBox(height: AppSpacing.s3),
+                  Text(l10n.about, style: type.overline),
+                  const SizedBox(height: AppSpacing.s1),
                   Text(
-                    'Pomodoro ${AppConstants.appVersion}',
+                    '${l10n.appName} ${AppConstants.appVersion}',
                     style: type.caption,
                   ),
                   const SizedBox(height: AppSpacing.s1),
-                  Text('A quiet timer for focused work.', style: type.caption),
+                  Text(l10n.appTagline, style: type.caption),
                 ],
               ),
             ),
@@ -234,7 +238,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text.toUpperCase(), style: context.type.overline);
+    return Text(text, style: context.type.overline);
   }
 }
 
@@ -272,7 +276,12 @@ class _ValueRow extends StatelessWidget {
               Text(value, style: type.caption.copyWith(color: t.muted)),
               if (onTap != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.s2),
-                AppIcon(AppIconType.chevronRight, size: 14, color: t.muted),
+                AppIcon(
+                  AppIconType.chevronRight,
+                  size: 14,
+                  color: t.muted,
+                  directional: true,
+                ),
               ],
             ],
           ),

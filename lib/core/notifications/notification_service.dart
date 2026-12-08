@@ -1,5 +1,3 @@
-import 'package:pomodoro/features/timer/domain/session_type.dart';
-
 /// What the notification layer needs to know. Kept free of Flutter types so it
 /// can be implemented by a no-op in tests.
 abstract interface class NotificationService {
@@ -9,10 +7,11 @@ abstract interface class NotificationService {
   /// it more than once is harmless.
   Future<void> requestPermission();
 
-  /// Tells the user the phase ended and what comes next.
+  /// Tells the user the phase ended. The text is localised by the caller,
+  /// because the notification layer has no BuildContext.
   Future<void> showPhaseComplete({
-    required SessionType finished,
-    required SessionType next,
+    required String title,
+    required String body,
   });
 
   Future<void> cancelAll();
@@ -30,8 +29,8 @@ class NoopNotificationService implements NotificationService {
 
   @override
   Future<void> showPhaseComplete({
-    required SessionType finished,
-    required SessionType next,
+    required String title,
+    required String body,
   }) async {}
 
   @override

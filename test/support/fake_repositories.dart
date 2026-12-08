@@ -3,7 +3,6 @@ import 'package:pomodoro/features/activity_log/domain/pomodoro_session.dart';
 import 'package:pomodoro/features/activity_log/domain/session_repository.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 import 'package:pomodoro/features/tasks/domain/task_repository.dart';
-import 'package:pomodoro/features/timer/domain/session_type.dart';
 
 /// In-memory doubles so widget tests never touch a platform channel.
 class FakeTaskRepository implements TaskRepository {
@@ -92,7 +91,7 @@ class FakeSessionRepository implements SessionRepository {
 class RecordingNotificationService implements NotificationService {
   int initialized = 0;
   int permissionRequests = 0;
-  final List<SessionType> shown = <SessionType>[];
+  final List<String> shown = <String>[];
 
   @override
   Future<void> initialize() async {
@@ -106,10 +105,10 @@ class RecordingNotificationService implements NotificationService {
 
   @override
   Future<void> showPhaseComplete({
-    required SessionType finished,
-    required SessionType next,
+    required String title,
+    required String body,
   }) async {
-    shown.add(finished);
+    shown.add(title);
   }
 
   @override

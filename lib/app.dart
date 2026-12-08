@@ -3,8 +3,8 @@
 // `package:material_ui/material_ui.dart`; see AGENTS.md §5. The widgets used
 // here are the same ones, so the import moves once the SDK ships the rename.
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pomodoro/core/constants/app_constants.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
@@ -14,6 +14,7 @@ import 'package:pomodoro/features/shell/presentation/app_shell.dart';
 import 'package:pomodoro/features/timer/application/timer_controller.dart';
 import 'package:pomodoro/features/timer/application/timer_state.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
+import 'package:pomodoro/l10n/l10n.dart';
 
 /// Root widget.
 ///
@@ -32,8 +33,16 @@ class PomodoroApp extends ConsumerWidget {
     final AppTokens dark = AppTokens.base(settings.skin, Brightness.dark);
 
     return MaterialApp(
-      title: AppConstants.appName,
+      onGenerateTitle: (BuildContext context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
+      locale: resolveLocale(settings.language),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       themeMode: switch (settings.appearance) {
         AppAppearance.system => ThemeMode.system,
         AppAppearance.dark => ThemeMode.dark,
@@ -83,11 +92,12 @@ class AppRoot extends ConsumerWidget {
     final AppTokens tokens = base.withAccent(
       ModeColors.forType(phase, brightness, skin: settings.skin),
     );
-    final AppType type = AppType(tokens, arabic: false);
+    final bool arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final AppType type = AppType(tokens, arabic: arabic);
 
     return AnimatedAppTheme(
       tokens: tokens,
-      arabic: false,
+      arabic: arabic,
       reduceMotion: settings.reduceMotion,
       child: Theme(
         data: buildMaterialTheme(tokens, type),

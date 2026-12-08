@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/app.dart';
 import 'package:pomodoro/core/notifications/local_notification_service.dart';
@@ -9,6 +10,11 @@ import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // The activity log formats dates with intl, which needs its symbols loaded
+  // before the first frame. Both supported languages, offline.
+  await initializeDateFormatting('en');
+  await initializeDateFormatting('ar');
 
   // Settings are read before the first frame so the timer starts on the user's
   // real durations instead of flashing the defaults.

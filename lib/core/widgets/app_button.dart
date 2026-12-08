@@ -1,13 +1,13 @@
 import 'package:flutter/widgets.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
-import 'package:pomodoro/core/design/app_spacing.dart';
-import 'package:pomodoro/core/design/app_text_styles.dart';
+import 'package:pomodoro/core/design/app_motion.dart';
+import 'package:pomodoro/core/design/app_theme.dart';
+import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
-/// The primary action: a filled accent pill with a soft glow underneath.
+/// The primary action: a filled rectangle in the mode colour.
 ///
-/// Deliberately the only filled control in the app — if two things look this
+/// Deliberately the only filled control on the timer — if two things look this
 /// loud, one of them is wrong.
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -23,38 +23,45 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+
     return Semantics(
       button: true,
       label: label,
       child: Pressable(
         onTap: onTap,
+        scale: 0.96,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.x5,
-            vertical: 17,
-          ),
+          constraints: const BoxConstraints(minHeight: 54, minWidth: 132),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
           decoration: BoxDecoration(
-            color: AppColors.accent,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: Color(0x4D6366F1),
-                blurRadius: 28,
-                offset: Offset(0, 10),
-              ),
-            ],
+            color: t.accent,
+            borderRadius: BorderRadius.circular(t.radius),
+            border: Border.all(color: t.accent, width: t.borderWidth),
+            boxShadow: t.hasShadow
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: t.ink,
+                      offset: t.shadowOffset,
+                      blurRadius: 0,
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                AppIcon(icon!, size: 16, color: const Color(0xFFFFFFFF), strokeWidth: 2.2),
-                const SizedBox(width: AppSpacing.x1),
+                AppIcon(icon!, size: 16, color: t.onAccent),
+                const SizedBox(width: 8),
               ],
               Text(
                 label,
-                style: AppTextStyles.label.copyWith(
-                  color: const Color(0xFFFFFFFF),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: type.button.copyWith(
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
                 ),
@@ -67,15 +74,16 @@ class AppButton extends StatelessWidget {
   }
 }
 
-/// A circular, hairline-bordered icon button for secondary actions.
+/// A square hairline button for secondary actions.
 class GhostIconButton extends StatelessWidget {
   const GhostIconButton({
     super.key,
     required this.icon,
     required this.onTap,
     this.label,
-    this.size = 56,
+    this.size = 54,
     this.iconSize = 20,
+    this.directional = false,
   });
 
   final AppIconType icon;
@@ -86,24 +94,33 @@ class GhostIconButton extends StatelessWidget {
 
   final double size;
   final double iconSize;
+  final bool directional;
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+
     return Semantics(
       button: true,
       label: label,
       child: Pressable(
         onTap: onTap,
+        scale: 0.94,
         child: Container(
           width: size,
           height: size,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.surface,
-            border: Border.all(color: AppColors.border, width: AppSpacing.hairline),
+            color: t.surface,
+            borderRadius: BorderRadius.circular(t.radius),
+            border: Border.all(color: t.hairline, width: t.borderWidth),
           ),
           child: Center(
-            child: AppIcon(icon, size: iconSize, color: AppColors.textSecondary),
+            child: AppIcon(
+              icon,
+              size: iconSize,
+              color: t.ink,
+              directional: directional,
+            ),
           ),
         ),
       ),

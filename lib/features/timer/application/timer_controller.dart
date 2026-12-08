@@ -15,6 +15,7 @@ import 'package:pomodoro/features/tasks/domain/task_repository.dart';
 import 'package:pomodoro/features/timer/application/timer_state.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
 import 'package:pomodoro/features/timer/domain/timer_engine.dart';
+import 'package:pomodoro/l10n/l10n.dart';
 
 /// How often the running timer re-reads the clock. Overridable so tests do not
 /// have to wait a real second.
@@ -148,11 +149,18 @@ class TimerController extends Notifier<TimerState> {
     final SessionRepository sessions = ref.read(sessionRepositoryProvider);
     final TaskRepository tasks = ref.read(taskRepositoryProvider);
 
+    final AppLocalizations l10n =
+        localizationsFor(ref.read(settingsProvider).language);
+    final String title = finished.type == SessionType.focus
+        ? l10n.notificationFocusTitle
+        : l10n.notificationBreakTitle;
+    final String body = switch (_engine.phase) {
+      SessionType.focus => l10n.notificationFocusNext,
+      SessionType.shortBreak => l10n.notificationShortBreakBody,
+      SessionType.longBreak => l10n.notificationLongBreakBody,
+    };
     unawaited(
-      notifications.showPhaseComplete(
-        finished: finished.type,
-        next: _engine.phase,
-      ),
+      notifications.showPhaseComplete(title: title, body: body),
     );
 
     if (!isFocus) return;

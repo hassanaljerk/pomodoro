@@ -5,6 +5,7 @@ import 'package:pomodoro/core/widgets/pill_nav.dart';
 import 'package:pomodoro/features/activity_log/presentation/screens/activity_screen.dart';
 import 'package:pomodoro/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:pomodoro/features/timer/presentation/screens/timer_screen.dart';
+import 'package:pomodoro/l10n/l10n.dart';
 
 /// The app frame: background, tab stack and the bottom bar.
 ///
@@ -22,6 +23,8 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+
     return AppBackground(
       child: SafeArea(
         child: Column(
@@ -45,6 +48,7 @@ class _AppShellState extends State<AppShell> {
               ),
               child: PillNav(
                 index: _index,
+                labels: <String>[l10n.timer, l10n.tasks, l10n.activity],
                 onChanged: (int value) => setState(() => _index = value),
               ),
             ),

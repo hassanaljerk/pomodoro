@@ -44,7 +44,7 @@ class SegmentedControl<T> extends StatelessWidget {
     final AppType type = context.type;
 
     return Container(
-      height: 38,
+      height: 48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(t.radius),
         border: Border.all(color: t.hairline, width: t.borderWidth),
@@ -162,7 +162,11 @@ class ToggleSwitch extends StatelessWidget {
       child: Pressable(
         onTap: enabled ? () => onChanged!(!value) : null,
         scale: 0.94,
-        child: AnimatedContainer(
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: AnimatedContainer(
           duration: AppMotion.base,
           curve: AppMotion.ease,
           width: 46,
@@ -188,6 +192,8 @@ class ToggleSwitch extends StatelessWidget {
                 color: value ? t.onAccent : t.muted,
                 borderRadius: BorderRadius.circular(t.radius / 2),
               ),
+            ),
+          ),
             ),
           ),
         ),
@@ -291,7 +297,7 @@ class _StepperControlState extends State<StepperControl> {
     }
 
     return Container(
-      height: 44,
+      height: 48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(t.radius),
         border: Border.all(color: t.hairline, width: t.borderWidth),
@@ -350,8 +356,8 @@ class _StepButton extends StatelessWidget {
         onTap: onTap,
         scale: 0.9,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Center(
             child: AppIcon(
               icon,

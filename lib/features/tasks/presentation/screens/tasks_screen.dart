@@ -12,6 +12,7 @@ import 'package:pomodoro/core/widgets/glass_text_field.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
+import 'package:pomodoro/l10n/l10n.dart';
 
 /// The tasks tab: a hairline-separated list, no cards, and no swipe affordance —
 /// deletion stays an explicit tap on the row's close glyph.
@@ -45,10 +46,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final AsyncValue<List<TaskItem>> async = ref.watch(tasksProvider);
     final List<TaskItem> tasks = async.value ?? const <TaskItem>[];
     final int open = tasks.where((TaskItem t) => !t.completed).length;
+    final AppLocalizations l10n = context.l10n;
 
     return Padding(
       key: const ValueKey<String>('tasks-screen'),
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.x3,
         AppSpacing.x2,
         AppSpacing.x3,
@@ -59,21 +61,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Text('Tasks', style: AppTextStyles.overline),
+              Text(l10n.tasks, style: AppTextStyles.overline),
               const Spacer(),
               if (open > 0)
                 Text(
-                  '$open open',
+                  l10n.openTasks(open),
                   style: AppTextStyles.caption,
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.x2),
-          const Text('What are you focusing on?', style: AppTextStyles.title),
+          Text(l10n.whatFocusing, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.x3),
           GlassTextField(
             controller: _controller,
-            hintText: 'Add a task',
+            hintText: l10n.addTask,
             onSubmitted: _add,
           ),
           const SizedBox(height: AppSpacing.x2),
@@ -256,9 +258,9 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Text(
-        'Loading…',
+        context.l10n.loading,
         style: AppTextStyles.caption,
       ),
     );
@@ -277,14 +279,14 @@ class _LoadError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            'Could not load tasks',
+            context.l10n.couldNotLoadTasks,
             style: AppTextStyles.body.copyWith(color: AppColors.textTertiary),
           ),
           const SizedBox(height: AppSpacing.x1),
           Pressable(
             onTap: onRetry,
             child: Text(
-              'Try again',
+              context.l10n.tryAgain,
               style: AppTextStyles.label.copyWith(color: AppColors.accent),
             ),
           ),
@@ -310,12 +312,12 @@ class _EmptyTasks extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.x2),
           Text(
-            'No tasks yet',
+            context.l10n.noTasksYet,
             style: AppTextStyles.body.copyWith(color: AppColors.textTertiary),
           ),
           const SizedBox(height: AppSpacing.half),
-          const Text(
-            'Add one above, then start a focus session.',
+          Text(
+            context.l10n.addOneAbove,
             textAlign: TextAlign.center,
             style: AppTextStyles.caption,
           ),
@@ -385,7 +387,7 @@ class _RenameDialogState extends State<_RenameDialog> {
         AppSpacing.x3,
         AppSpacing.x2,
       ),
-      title: const Text('Rename task', style: AppTextStyles.overline),
+      title: Text(context.l10n.renameTask, style: AppTextStyles.overline),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -395,14 +397,14 @@ class _RenameDialogState extends State<_RenameDialog> {
         maxLines: 1,
         textInputAction: TextInputAction.done,
         onSubmitted: (String _) => _save(),
-        decoration: glassInputDecoration(hintText: 'Task title'),
+        decoration: glassInputDecoration(hintText: context.l10n.taskTitle),
       ),
       actions: <Widget>[
         _DialogAction(
-          label: 'Cancel',
+          label: context.l10n.cancel,
           onTap: () => Navigator.of(context).pop(),
         ),
-        _DialogAction(label: 'Save', onTap: _save, emphasized: true),
+        _DialogAction(label: context.l10n.save, onTap: _save, emphasized: true),
       ],
     );
   }

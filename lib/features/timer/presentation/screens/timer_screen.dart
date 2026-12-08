@@ -4,9 +4,9 @@ import 'dart:async';
 // See `app.dart`: the Material import path is deprecated in Flutter 3.50.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
-import 'package:pomodoro/core/design/app_text_styles.dart';
+import 'package:pomodoro/core/design/app_theme.dart';
+import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
@@ -17,6 +17,7 @@ import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 import 'package:pomodoro/features/timer/application/timer_controller.dart';
 import 'package:pomodoro/features/timer/application/timer_state.dart';
+import 'package:pomodoro/l10n/l10n.dart';
 
 /// The timer tab.
 ///
@@ -32,13 +33,16 @@ class TimerScreen extends ConsumerWidget {
     final List<TaskItem> tasks =
         ref.watch(tasksProvider).value ?? const <TaskItem>[];
     final TaskItem? linked = _linkedTask(tasks, timer.taskId);
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+    final AppLocalizations l10n = context.l10n;
 
     return Padding(
       key: const ValueKey<String>('timer-screen'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.x3,
-        AppSpacing.x2,
-        AppSpacing.x3,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.screen,
+        AppSpacing.s2,
+        AppSpacing.screen,
         0,
       ),
       child: Column(
@@ -46,22 +50,27 @@ class TimerScreen extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Text('Pomodoro', style: AppTextStyles.overline),
+              Text(l10n.appName, style: type.overline),
               const Spacer(),
               _CycleTicks(
                 completed: timer.cyclePosition,
                 total: ref.watch(settingsProvider).longBreakEvery,
               ),
-              const SizedBox(width: AppSpacing.x2),
-              Pressable(
-                onTap: () => unawaited(openSettings(context)),
-                scale: 0.9,
-                child: const Padding(
-                  padding: EdgeInsets.all(AppSpacing.half),
-                  child: AppIcon(
-                    AppIconType.sliders,
-                    size: 18,
-                    color: AppColors.textTertiary,
+              const SizedBox(width: AppSpacing.s3),
+              Semantics(
+                button: true,
+                label: l10n.settings,
+                child: Pressable(
+                  key: const ValueKey<String>('open-settings'),
+                  onTap: () => unawaited(openSettings(context)),
+                  scale: 0.9,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s1),
+                    child: AppIcon(
+                      AppIconType.sliders,
+                      size: 18,
+                      color: t.muted,
+                    ),
                   ),
                 ),
               ),
@@ -72,22 +81,31 @@ class TimerScreen extends ConsumerWidget {
             child: RingProgress(
               progress: timer.progress,
               size: 252,
+              color: t.accent,
+              trackColor: t.tickOff,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(timer.timeLabel, style: AppTextStyles.display),
-                  const SizedBox(height: AppSpacing.x1),
                   Text(
-                    timer.phaseLabel,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.textTertiary,
+                    timer.timeLabel,
+                    textDirection: TextDirection.ltr,
+                    style: type.display.copyWith(
+                      fontSize: 68,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.s1),
+                  Text(
+                    sessionLabel(l10n, timer.phase),
+                    style: type.label.copyWith(color: t.accent),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpacing.s6),
           Center(
             child: _TaskChip(
               task: linked,
@@ -102,26 +120,33 @@ class TimerScreen extends ConsumerWidget {
               GhostIconButton(
                 icon: AppIconType.reset,
                 onTap: () => ref.read(timerProvider.notifier).reset(),
-                label: 'Reset session',
+                label: l10n.reset,
               ),
-              const SizedBox(width: AppSpacing.x3),
+              const SizedBox(width: AppSpacing.s3),
               AppButton(
-                label: timer.actionLabel,
+                label: _actionLabel(l10n, timer),
                 onTap: () => ref.read(timerProvider.notifier).toggle(),
               ),
-              const SizedBox(width: AppSpacing.x3),
+              const SizedBox(width: AppSpacing.s3),
               GhostIconButton(
                 icon: AppIconType.skip,
+                directional: true,
                 onTap: () => unawaited(ref.read(timerProvider.notifier).skip()),
-                label: 'Skip to next phase',
+                label: l10n.skip,
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpacing.s3),
         ],
       ),
     );
   }
+}
+
+String _actionLabel(AppLocalizations l10n, TimerState timer) {
+  if (timer.isRunning) return l10n.pause;
+  if (timer.isPaused) return l10n.resume;
+  return timer.isFresh ? l10n.start : l10n.resume;
 }
 
 TaskItem? _linkedTask(List<TaskItem> tasks, int? id) {
@@ -175,48 +200,55 @@ class _TaskChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+    final AppLocalizations l10n = context.l10n;
+
     final bool active = task != null;
     final String label = task?.title ??
-        (hasSelection ? 'Task no longer exists' : 'No task selected');
+        (hasSelection ? l10n.taskMissing : l10n.noTaskSelected);
 
-    return Pressable(
-      onTap: onTap,
-      scale: 0.97,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 280),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x2,
-          vertical: AppSpacing.x1 + AppSpacing.half,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          border: Border.all(
-            color: active ? AppColors.accentMuted : AppColors.border,
-            width: AppSpacing.hairline,
+    return Semantics(
+      button: true,
+      label: label,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.97,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 280),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s3,
+            vertical: AppSpacing.s2,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            AppIcon(
-              active ? AppIconType.tasks : AppIconType.plus,
-              size: 14,
-              color: active ? AppColors.accent : AppColors.textTertiary,
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(t.radius),
+            border: Border.all(
+              color: active ? t.accent : t.hairline,
+              width: t.borderWidth,
             ),
-            const SizedBox(width: AppSpacing.x1),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.caption.copyWith(
-                  color:
-                      active ? AppColors.textSecondary : AppColors.textTertiary,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              AppIcon(
+                active ? AppIconType.tasks : AppIconType.plus,
+                size: 14,
+                color: active ? t.accent : t.muted,
+              ),
+              const SizedBox(width: AppSpacing.s2),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.caption.copyWith(
+                    color: active ? t.ink : t.muted,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -231,36 +263,37 @@ class _TaskPickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+    final AppLocalizations l10n = context.l10n;
+
     return Padding(
       // `useSafeArea` covers the status bar only, so the gesture bar is added
       // here rather than by a nested SafeArea.
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.x2,
-        AppSpacing.x2,
-        AppSpacing.x2,
-        AppSpacing.x2 + MediaQuery.viewPaddingOf(context).bottom,
+      padding: EdgeInsetsDirectional.only(
+        start: AppSpacing.s2,
+        end: AppSpacing.s2,
+        top: AppSpacing.s2,
+        bottom: AppSpacing.s2 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.x3,
-          AppSpacing.x2,
-          AppSpacing.x3,
-          AppSpacing.x2,
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.s5,
+          AppSpacing.s4,
+          AppSpacing.s5,
+          AppSpacing.s4,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(
-            color: AppColors.border,
-            width: AppSpacing.hairline,
-          ),
+          color: t.surface,
+          borderRadius: BorderRadius.circular(t.radius),
+          border: Border.all(color: t.hairline, width: t.borderWidth),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Text('Focus on', style: AppTextStyles.overline),
-            const SizedBox(height: AppSpacing.x2),
+            Text(l10n.selectTask, style: type.overline),
+            const SizedBox(height: AppSpacing.s3),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 320),
               child: SingleChildScrollView(
@@ -268,7 +301,7 @@ class _TaskPickerSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     _ChoiceRow(
-                      label: 'No task',
+                      label: l10n.noTask,
                       selected: selectedId == null,
                       onTap: () =>
                           Navigator.of(context).pop(const _TaskChoice(null)),
@@ -281,14 +314,11 @@ class _TaskPickerSheet extends StatelessWidget {
                             Navigator.of(context).pop(_TaskChoice(task.id)),
                       ),
                     if (tasks.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: AppSpacing.x2,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.s3,
                         ),
-                        child: Text(
-                          'No tasks yet — add one on the Tasks tab.',
-                          style: AppTextStyles.caption,
-                        ),
+                        child: Text(l10n.noTasksPicker, style: type.caption),
                       ),
                   ],
                 ),
@@ -314,13 +344,14 @@ class _ChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+
     return Pressable(
       onTap: onTap,
       scale: 0.98,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.x1 + AppSpacing.half,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s3),
         child: Row(
           children: <Widget>[
             Expanded(
@@ -328,18 +359,13 @@ class _ChoiceRow extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.body.copyWith(
-                  color:
-                      selected ? AppColors.textPrimary : AppColors.textSecondary,
+                style: type.body.copyWith(
+                  color: selected ? t.ink : t.muted,
                 ),
               ),
             ),
             if (selected)
-              const AppIcon(
-                AppIconType.check,
-                size: 16,
-                color: AppColors.accent,
-              ),
+              AppIcon(AppIconType.check, size: 16, color: t.accent),
           ],
         ),
       ),
@@ -347,8 +373,7 @@ class _ChoiceRow extends StatelessWidget {
   }
 }
 
-/// Four dots: how far through the cycle you are. The content really is a
-/// sequence, so the marker is information rather than decoration.
+/// Four dots: how far through the cycle you are.
 class _CycleTicks extends StatelessWidget {
   const _CycleTicks({required this.completed, required this.total});
 
@@ -357,6 +382,8 @@ class _CycleTicks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -366,12 +393,14 @@ class _CycleTicks extends StatelessWidget {
             curve: Curves.easeOut,
             width: 6,
             height: 6,
-            margin: EdgeInsets.only(right: i == total - 1 ? 0 : AppSpacing.x1),
+            margin: EdgeInsetsDirectional.only(
+              end: i == total - 1 ? 0 : AppSpacing.s1,
+            ),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: i < completed ? AppColors.accent : const Color(0x00000000),
+              color: i < completed ? t.accent : const Color(0x00000000),
               border: Border.all(
-                color: i < completed ? AppColors.accent : AppColors.borderStrong,
+                color: i < completed ? t.accent : t.tickOff,
                 width: AppSpacing.hairline,
               ),
             ),

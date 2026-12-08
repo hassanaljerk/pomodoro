@@ -1,7 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:pomodoro/core/constants/app_constants.dart';
 import 'package:pomodoro/core/notifications/notification_service.dart';
-import 'package:pomodoro/features/timer/domain/session_type.dart';
 
 /// Android notifications for phase changes.
 ///
@@ -52,23 +51,10 @@ class LocalNotificationService implements NotificationService {
 
   @override
   Future<void> showPhaseComplete({
-    required SessionType finished,
-    required SessionType next,
+    required String title,
+    required String body,
   }) async {
     await initialize();
-
-    final String title = finished == SessionType.focus
-        ? 'Focus session complete'
-        : 'Break over';
-
-    final String body;
-    if (next == SessionType.focus) {
-      body = 'Ready for the next focus session?';
-    } else if (next == SessionType.longBreak) {
-      body = 'Take a long break — you earned it.';
-    } else {
-      body = 'Take a short break.';
-    }
 
     const AndroidNotificationDetails details = AndroidNotificationDetails(
       AppConstants.notificationChannelId,
