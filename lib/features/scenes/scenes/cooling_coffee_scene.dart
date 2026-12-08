@@ -83,7 +83,7 @@ class CoolingCoffeeScene extends Scene {
         final double top = centre.dy - cupR - rise * (0.55 + 0.45 * heat);
 
         final Path curl = Path()..moveTo(baseX, centre.dy - cupR * 0.86);
-        final int segments = 3;
+        const int segments = 3;
         for (int s = 1; s <= segments; s++) {
           final double t = s / segments;
           final double y = centre.dy - cupR * 0.86 + (top - (centre.dy - cupR * 0.86)) * t;
