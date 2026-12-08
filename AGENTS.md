@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 13 verified)
+Last updated: 2026-12-08 (Task 14 committed, CI running)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 13 verified)
 | CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 14, Snowy village) |
+| Next step | `TASKS.md` first unchecked item (Task 15, Cooling coffee) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -80,7 +80,9 @@ behind the dial. Task 7 is green at CI run `48011184666`. Task 8 added `BurningC
 green at `48014778670`; Task 12 added `RainClearingScene` (`rain_clearing`,
 drops thinning with progress, warm break, puddles, finale ring) and is green
 at `48015912585`; Task 13 added `HourglassScene` (`hourglass`, clipped drain,
-cone pile, thread, hairline frame) and is green at `48017028182`.
+cone pile, thread, hairline frame) and is green at `48017028182`; Task 14 added `SnowyVillageScene`
+(`snowy_village`, hill with five seeded houses, lit windows, smoke, drifting
+snow).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

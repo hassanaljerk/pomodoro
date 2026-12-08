@@ -71,6 +71,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Finale ring at the last grain, seeded grit, break = still glass
   - [x] CI green, commit (run 48017028182)
 - [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
+  - [x] Two-curve hill with a snow edge, five seeded houses on the ridge
+  - [x] Lit windows, snow-capped roofs, smoke from alternate chimneys
+  - [x] Seeded flakes with sideways drift, finale white veil
 - [ ] Task 15: Scene "Cooling coffee" (القهوة)
 - [ ] Task 16: Scene "Rocket launch" (الصاروخ)
 - [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
