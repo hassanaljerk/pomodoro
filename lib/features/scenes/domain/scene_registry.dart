@@ -1,4 +1,5 @@
 import 'package:pomodoro/features/scenes/domain/scene.dart';
+import 'package:pomodoro/features/scenes/scenes/burning_candle_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/melting_ice_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/placeholder_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/sun_journey_scene.dart';
@@ -21,6 +22,7 @@ abstract final class SceneRegistry {
   static const List<Scene> all = <Scene>[
     MeltingIceScene(),
     SunJourneyScene(),
+    BurningCandleScene(),
   ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene
