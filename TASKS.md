@@ -119,6 +119,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Tapered tumbler, clipped fill, surface line and shallow ellipse
   - [x] Seeded bubbles rising, left-wall highlight, five measure ticks
   - [x] Final drop and ripple at the mark, break = empty with a hanging drop
+  - [x] CI green, commit (run 48035616566)
 - [ ] Task 24: Settings and persistence
   - [ ] Language, appearance, scene, timer defaults, sound/haptics, reduce motion, keep awake
   - [ ] Reset all data with confirmation
