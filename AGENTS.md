@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 24 verified)
+Last updated: 2026-12-08 (Task 25 committed, CI running)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 24 verified)
 | CI | `analyze` → `test` (109 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 25, App style presets) |
+| Next step | `TASKS.md` first unchecked item (Task 26, QA and polish) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -123,6 +123,18 @@ asks first, then deletes tasks and sessions, forgets the snapshot, clears the
 shade, resets the timer and returns the settings to defaults, keeping the chosen
 language. `deleteAll()` was added to both repositories. Task 24 is green at
 `48037311804` (109 tests).
+
+Task 25 put the five skins in reach. They already existed as token sets
+(radius 4/2/18/6/4, Block alone with a 3dp border and a hard shadow, Paper in
+Amiri, Neon and Block in Reem Kufi, Glass and Neon with a gradient page); what
+was missing was a way to pick one. `skin_picker_sheet.dart` lists the five in
+their own tokens — each row is a live swatch plus the name set in that skin's
+heading face — and writes through `setSkin`. `AppMotion.skin` (400ms) is used
+by `AnimatedAppTheme` when only the skin changed, so a skin switch lands faster
+than a mode change. Settings now sits on `AppBackground`, so the Glass blobs and
+the Neon glow show there too. `test/core/skins_test.dart` pins the radii, the
+border and shadow, the heading faces, and a 7:1 ink / 4.5:1 muted contrast floor
+for all ten skin-brightness pairs.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

@@ -10,6 +10,10 @@ abstract final class AppMotion {
   static const Duration slow = Duration(milliseconds: 1000);
   static const Duration crossFade = Duration(milliseconds: 600);
 
+  /// A skin switch. Slightly quicker than a mode change: the whole frame
+  /// changes shape, so it should land rather than drift.
+  static const Duration skin = Duration(milliseconds: 400);
+
   static const Curve ease = Curves.easeOutCubic;
 
   /// A soft spring for the nav indicator and sheet entrances. `Curves.easeOutBack`

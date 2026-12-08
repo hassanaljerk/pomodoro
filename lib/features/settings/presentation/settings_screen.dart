@@ -10,6 +10,7 @@ import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/widgets/app_background.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
@@ -21,6 +22,7 @@ import 'package:pomodoro/features/settings/application/reset_all_data.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
+import 'package:pomodoro/features/settings/presentation/skin_picker_sheet.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
 /// Opens the settings screen. Material's route machinery, our transition.
@@ -123,12 +125,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final PomodoroSettings settings = ref.watch(settingsProvider);
     final SettingsController controller = ref.read(settingsProvider.notifier);
-    final AppTokens t = context.tokens;
     final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
-    return Container(
-      color: t.background,
+    return AppBackground(
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,6 +179,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     selected: settings.appearance,
                     onChanged: (AppAppearance value) =>
                         unawaited(controller.setAppearance(value)),
+                  ),
+                  const SizedBox(height: AppSpacing.s3),
+                  _ValueRow(
+                    label: l10n.appStyle,
+                    value: skinLabel(settings.skin, l10n),
+                    onTap: () => unawaited(openSkinPicker(context, ref)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
                   _SectionLabel(l10n.scene),

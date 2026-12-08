@@ -176,6 +176,22 @@ timer snapshot, clears both notifications, resets the timer and returns settings
 to defaults — but the language survives, because someone reading Arabic should
 not be dropped back into English by clearing their data.
 
+## 2026-12-08 — Task 25: the five skins
+
+**A skin is shape, not just colour.** Industrial (4dp, Plex), Paper (2dp,
+Amiri), Glass (18dp, gradient page), Neon (6dp, Reem Kufi, one glow) and Block
+(4dp, 3dp border, hard 4dp shadow, Reem Kufi). Because radius and border width
+are tokens, the picker can draw each row in its own skin with the same widgets
+the app uses — no screenshots, no drift.
+
+**Skins tween at 400ms, modes at 500ms.** `AnimatedAppTheme` looks at whether
+the skin changed and picks `AppMotion.skin` or `AppMotion.accent`. A mode change
+is a colour story and can drift; a skin change is a shape story and should land.
+
+**Scenes follow the tokens, they are not restyled.** A scene reads accent, ink
+and background from the live tokens, so it changes with the skin automatically
+and keeps its own composition — the test paints every scene in all five skins
+and both brightnesses.
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

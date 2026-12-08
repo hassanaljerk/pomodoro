@@ -203,10 +203,13 @@ class _AnimatedAppThemeState extends State<AnimatedAppTheme>
   void didUpdateWidget(AnimatedAppTheme oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.tokens != _to) {
+      final bool skinChanged = widget.tokens.skin != _to.skin;
       _from = _current();
       _to = widget.tokens;
-      _controller.duration =
-          AppMotion.respect(AppMotion.accent, widget.reduceMotion);
+      _controller.duration = AppMotion.respect(
+        skinChanged ? AppMotion.skin : AppMotion.accent,
+        widget.reduceMotion,
+      );
       _controller.forward(from: 0);
     }
   }
