@@ -65,68 +65,68 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Seeded drops thinning with progress, warm break from the corner
   - [x] Ground hairline, three puddles, finale drop ring, break dry
   - [x] CI green, commit (run 48015912585)
-- [ ] Task 13: Scene "Hourglass" (الساعة الرملية)
+- [x] Task 13: Scene "Hourglass" (الساعة الرملية)
   - [x] Stroked glass, upper bulb draining under a clip, cone pile below
   - [x] Thread while sand remains, flat caps and a hairline stand
   - [x] Finale ring at the last grain, seeded grit, break = still glass
   - [x] CI green, commit (run 48017028182)
-- [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
+- [x] Task 14: Scene "Snowy village" (القرية الثلجية)
   - [x] Two-curve hill with a snow edge, five seeded houses on the ridge
   - [x] Lit windows, snow-capped roofs, smoke from alternate chimneys
   - [x] Seeded flakes with sideways drift, finale white veil
   - [x] CI green, commit (run 48018190106)
-- [ ] Task 15: Scene "Cooling coffee" (القهوة)
+- [x] Task 15: Scene "Cooling coffee" (القهوة)
   - [x] Cup from above: saucer ring, wall, coffee disc and a light arc
   - [x] Three steam curls that thin out as the heat leaves, ripple arc
   - [x] Finale wisp, break = cold and still
   - [x] CI green, commit (run 48019108647)
-- [ ] Task 16: Scene "Rocket launch" (الصاروخ)
+- [x] Task 16: Scene "Rocket launch" (الصاروخ)
   - [x] Pad, hairline legs, fixed tower with rungs, altitude ticks
   - [x] Two-layer plume with a clock-driven flicker, trail back to the pad
   - [x] Finned body and nose cone, finale shock ring, break = cold on the pad
   - [x] CI green, commit (run 48019942453)
-- [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
+- [x] Task 17: Scene "Mountain hike" (تسلق الجبل)
   - [x] Far ridge, near mountain with one summit, hairline outline
   - [x] Switchback trail walked by distance, accent behind, hairline ahead
   - [x] Walker dot with halo, summit flag, drifting clouds, finale ring
   - [x] CI green, commit (run 48023956812)
-- [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)
+- [x] Task 18: Scene "Fireflies in a jar" (اليراعات)
   - [x] Glass jar with a lid, one wall highlight, shelf hairline
   - [x] Seeded swarm with per-fly orbit, speed and blink, energy follows the phase
   - [x] Finale gathers the swarm, break dims it; fewer flies on the low tier
   - [x] CI green, commit (run 48025512389)
-- [ ] Task 19: Scene "Calligraphy" (الخط العربي)
+- [x] Task 19: Scene "Calligraphy" (الخط العربي)
   - [x] Cubic spine sampled with PathMetrics into a tapered ribbon
   - [x] The stroke is written by progress; a nib sits at the tip
   - [x] Ruled baseline, the dot lands at the end, finale ring, break complete
   - [x] CI green, commit (run 48027164471)
-- [ ] Task 20: Scene "Solar eclipse" (الكسوف)
+- [x] Task 20: Scene "Solar eclipse" (الكسوف)
   - [x] Sun disc, moon disc in the sky tone, corona ring driven by coverage
   - [x] Stars fade in near totality, horizon hairline with a light band
   - [x] Totality lands at the end, finale ring, break = whole sun
   - [x] CI green, commit (run 48028152161)
-- [ ] Task 21: Scene "Train journey" (القطار)
+- [x] Task 21: Scene "Train journey" (القطار)
   - [x] Two ridges, poles and sleepers scroll at their own speeds
   - [x] Held train: body, waist stripe, four lit windows, wheels
   - [x] Smoke puffs, headlight wedge, finale at the end of the line
   - [x] CI green, commit (run 48029796672)
-- [ ] Task 22: Scene "Aurora" (الشفق القطبي)
+- [x] Task 22: Scene "Aurora" (الشفق القطبي)
   - [x] Three sine bands with gradient fills and a bright top edge
   - [x] Hues rotated from the mode accent, drifting with the clock
   - [x] Stars in the dark, solid ridge, finale arc, still sky on a break
   - [x] CI green, commit (run 48030709521, rerun after a Gradle plugin timeout)
-- [ ] Task 23: Scene "Filling glass" (الكأس)
+- [x] Task 23: Scene "Filling glass" (الكأس)
   - [x] Tapered tumbler, clipped fill, surface line and shallow ellipse
   - [x] Seeded bubbles rising, left-wall highlight, five measure ticks
   - [x] Final drop and ripple at the mark, break = empty with a hanging drop
   - [x] CI green, commit (run 48035616566)
-- [ ] Task 24: Settings and persistence
+- [x] Task 24: Settings and persistence
   - [x] Language, appearance, scene, timer defaults, sound/haptics, reduce motion, keep awake
   - [x] Reset all data with confirmation
   - [x] Persist everything; migrate old settings
   - [x] Phase-end + ongoing notification; end timestamp survives background/kill
   - [x] CI green, commit (run 48037311804, 109 tests)
-- [ ] Task 25: App style presets
+- [x] Task 25: App style presets
   - [x] Industrial, Paper, Glass, Neon, Block token sets
   - [x] 400ms cross-fade on switch; scenes keep their colours
   - [x] Picker in Settings
