@@ -158,5 +158,9 @@
   "sceneFillingGlass": "Filling glass",
   "wordFocus": "Focus",
   "wordRest": "Rest",
-  "wordBreathe": "Breathe"
+  "wordBreathe": "Breathe",
+  "tomorrow": "Tomorrow",
+  "someday": "Someday",
+  "noTasksHere": "Nothing here",
+  "noOverdueTasks": "Nothing is overdue"
 }

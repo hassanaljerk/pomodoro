@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 // ignore_for_file: deprecated_member_use
 // See `app.dart`: the Material import path is deprecated in Flutter 3.50.
@@ -9,27 +10,31 @@ import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
+import 'package:pomodoro/core/widgets/controls.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
-import 'package:pomodoro/core/widgets/ring_progress.dart';
+import 'package:pomodoro/core/widgets/tick_dial.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
+import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/settings/presentation/settings_screen.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 import 'package:pomodoro/features/timer/application/timer_controller.dart';
 import 'package:pomodoro/features/timer/application/timer_state.dart';
+import 'package:pomodoro/features/timer/domain/session_type.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
 /// The timer tab.
 ///
-/// All state comes from [timerProvider]; this widget only draws it and forwards
-/// taps. The linked task is chosen from a `showModalBottomSheet` with the app's
-/// own surface inside it.
+/// The dial is the only loud thing on screen: sixty hairlines, a needle and a
+/// very thin numeral. Everything else is a hairline or a quiet label. All state
+/// comes from [timerProvider]; this widget only draws it and forwards taps.
 class TimerScreen extends ConsumerWidget {
   const TimerScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final TimerState timer = ref.watch(timerProvider);
+    final PomodoroSettings settings = ref.watch(settingsProvider);
     final List<TaskItem> tasks =
         ref.watch(tasksProvider).value ?? const <TaskItem>[];
     final TaskItem? linked = _linkedTask(tasks, timer.taskId);
@@ -52,11 +57,6 @@ class TimerScreen extends ConsumerWidget {
             children: <Widget>[
               Text(l10n.appName, style: type.overline),
               const Spacer(),
-              _CycleTicks(
-                completed: timer.cyclePosition,
-                total: ref.watch(settingsProvider).longBreakEvery,
-              ),
-              const SizedBox(width: AppSpacing.s3),
               Semantics(
                 button: true,
                 label: l10n.settings,
@@ -64,48 +64,74 @@ class TimerScreen extends ConsumerWidget {
                   key: const ValueKey<String>('open-settings'),
                   onTap: () => unawaited(openSettings(context)),
                   scale: 0.9,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.s1),
-                    child: AppIcon(
-                      AppIconType.sliders,
-                      size: 18,
-                      color: t.muted,
+                  child: SizedBox(
+                    width: AppSpacing.touch,
+                    height: AppSpacing.touch,
+                    child: Center(
+                      child: AppIcon(
+                        AppIconType.sliders,
+                        size: 18,
+                        color: t.muted,
+                      ),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          const Spacer(flex: 2),
-          Center(
-            child: RingProgress(
-              progress: timer.progress,
-              size: 252,
-              color: t.accent,
-              trackColor: t.tickOff,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    timer.timeLabel,
-                    textDirection: TextDirection.ltr,
-                    style: type.display.copyWith(
-                      fontSize: 68,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.s1),
-                  Text(
-                    sessionLabel(l10n, timer.phase),
-                    style: type.label.copyWith(color: t.accent),
-                  ),
-                ],
-              ),
+          const SizedBox(height: AppSpacing.s3),
+          SegmentedControl<SessionType>(
+            values: const <SessionType>[
+              SessionType.focus,
+              SessionType.shortBreak,
+              SessionType.longBreak,
+            ],
+            labels: <String>[
+              l10n.focus,
+              l10n.shortBreak,
+              l10n.longBreak,
+            ],
+            selected: timer.phase,
+            onChanged: (SessionType phase) =>
+                ref.read(timerProvider.notifier).selectPhase(phase),
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          _SessionLine(
+            position: timer.cyclePosition,
+            total: settings.longBreakEvery,
+            label: l10n.sessionOf(
+              math.min(timer.cyclePosition + 1, settings.longBreakEvery),
+              settings.longBreakEvery,
             ),
           ),
-          const SizedBox(height: AppSpacing.s6),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final double side = math
+                    .min(constraints.maxWidth, constraints.maxHeight)
+                    .clamp(120.0, 300.0)
+                    .toDouble();
+                return Center(
+                  child: RepaintBoundary(
+                    child: TickDial(
+                      progress: timer.progress,
+                      color: t.accent,
+                      trackColor: t.tickOff,
+                      size: side,
+                      isRunning: timer.isRunning,
+                      reduceMotion: settings.reduceMotion,
+                      child: _DialFace(
+                        timer: timer,
+                        taskTitle: linked?.title,
+                        reduceMotion: settings.reduceMotion,
+                        side: side,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
           Center(
             child: _TaskChip(
               task: linked,
@@ -113,9 +139,8 @@ class TimerScreen extends ConsumerWidget {
               onTap: () => _pickTask(context, ref, tasks),
             ),
           ),
-          const Spacer(flex: 3),
+          const SizedBox(height: AppSpacing.s5),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               GhostIconButton(
                 icon: AppIconType.reset,
@@ -123,9 +148,12 @@ class TimerScreen extends ConsumerWidget {
                 label: l10n.reset,
               ),
               const SizedBox(width: AppSpacing.s3),
-              AppButton(
-                label: _actionLabel(l10n, timer),
-                onTap: () => ref.read(timerProvider.notifier).toggle(),
+              Expanded(
+                child: AppButton(
+                  key: const ValueKey<String>('timer-toggle'),
+                  label: _actionLabel(l10n, timer),
+                  onTap: () => ref.read(timerProvider.notifier).toggle(),
+                ),
               ),
               const SizedBox(width: AppSpacing.s3),
               GhostIconButton(
@@ -157,34 +185,216 @@ TaskItem? _linkedTask(List<TaskItem> tasks, int? id) {
   return null;
 }
 
-Future<void> _pickTask(
-  BuildContext context,
-  WidgetRef ref,
-  List<TaskItem> tasks,
-) async {
-  final int? current = ref.read(timerProvider).taskId;
+/// Four squares and a quiet "Session 2 of 4".
+class _SessionLine extends StatelessWidget {
+  const _SessionLine({
+    required this.position,
+    required this.total,
+    required this.label,
+  });
 
-  final _TaskChoice? choice = await showModalBottomSheet<_TaskChoice>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: const Color(0x00000000),
-    barrierColor: const Color(0xCC000000),
-    elevation: 0,
-    // Dragging would fight the task list's own scroll gesture.
-    enableDrag: false,
-    builder: (BuildContext context) =>
-        _TaskPickerSheet(tasks: tasks, selectedId: current),
-  );
+  final int position;
+  final int total;
+  final String label;
 
-  if (choice == null) return;
-  ref.read(timerProvider.notifier).selectTask(choice.id);
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        for (int i = 0; i < total; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            width: 10,
+            height: 10,
+            margin: EdgeInsetsDirectional.only(
+              end: i == total - 1 ? 0 : AppSpacing.s1,
+            ),
+            decoration: BoxDecoration(
+              color: i < position ? t.accent : const Color(0x00000000),
+              borderRadius: BorderRadius.circular(1),
+              border: Border.all(
+                color: i < position ? t.accent : t.tickOff,
+                width: t.borderWidth,
+              ),
+            ),
+          ),
+        const SizedBox(width: AppSpacing.s3),
+        Text(label, style: type.caption.copyWith(color: t.muted)),
+      ],
+    );
+  }
 }
 
-class _TaskChoice {
-  const _TaskChoice(this.id);
+/// Numerals, a blinking colon and the linked task, all inside the dial.
+class _DialFace extends StatelessWidget {
+  const _DialFace({
+    required this.timer,
+    required this.taskTitle,
+    required this.reduceMotion,
+    required this.side,
+  });
 
-  final int? id;
+  final TimerState timer;
+  final String? taskTitle;
+  final bool reduceMotion;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+    final AppLocalizations l10n = context.l10n;
+    final double fontSize = (side * 0.24).clamp(44.0, 74.0).toDouble();
+
+    return Semantics(
+      label: '${sessionLabel(l10n, timer.phase)} ${timer.timeLabel}',
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _TimerDigits(
+            label: timer.timeLabel,
+            fontSize: fontSize,
+            style: type.display,
+            color: t.ink,
+            running: timer.isRunning,
+            reduceMotion: reduceMotion,
+          ),
+          const SizedBox(height: AppSpacing.s1),
+          Text(
+            sessionLabel(l10n, timer.phase),
+            style: type.label.copyWith(color: t.accent, letterSpacing: 1.2),
+          ),
+          if (taskTitle != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.s2),
+            SizedBox(
+              width: side * 0.62,
+              child: Text(
+                taskTitle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: type.caption.copyWith(color: t.muted),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// `25` `:` `00` — forced LTR so the clock reads the same in Arabic, with a
+/// colon that breathes while the timer runs.
+class _TimerDigits extends StatefulWidget {
+  const _TimerDigits({
+    required this.label,
+    required this.fontSize,
+    required this.style,
+    required this.color,
+    required this.running,
+    required this.reduceMotion,
+  });
+
+  final String label;
+  final double fontSize;
+  final TextStyle style;
+  final Color color;
+  final bool running;
+  final bool reduceMotion;
+
+  @override
+  State<_TimerDigits> createState() => _TimerDigitsState();
+}
+
+class _TimerDigitsState extends State<_TimerDigits>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _blink = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_TimerDigits oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.running != widget.running ||
+        oldWidget.reduceMotion != widget.reduceMotion) {
+      _sync();
+    }
+  }
+
+  void _sync() {
+    if (widget.running && !widget.reduceMotion) {
+      if (!_blink.isAnimating) _blink.repeat();
+    } else {
+      _blink.stop();
+      _blink.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> parts = widget.label.split(':');
+    final String minutes = parts.isNotEmpty ? parts.first : widget.label;
+    final String seconds = parts.length > 1 ? parts[1] : '00';
+
+    final TextStyle numeral = widget.style.copyWith(
+      fontSize: widget.fontSize,
+      color: widget.color,
+      height: 1,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    );
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          Text(minutes, style: numeral),
+          AnimatedBuilder(
+            animation: _blink,
+            builder: (BuildContext context, Widget? child) {
+              final bool blinking = widget.running && !widget.reduceMotion;
+              final double wave = blinking
+                  ? math.sin(_blink.value * math.pi).abs()
+                  : 0;
+              return Opacity(
+                opacity: 1 - 0.82 * wave,
+                child: child,
+              );
+            },
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: widget.fontSize * 0.06,
+                end: widget.fontSize * 0.06,
+              ),
+              child: Text(':', style: numeral),
+            ),
+          ),
+          Text(seconds, style: numeral),
+        ],
+      ),
+    );
+  }
 }
 
 class _TaskChip extends StatelessWidget {
@@ -210,18 +420,17 @@ class _TaskChip extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: label,
+      label: active ? '${l10n.focusOn} $label' : label,
       child: Pressable(
         onTap: onTap,
         scale: 0.97,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 280),
+          constraints: const BoxConstraints(maxWidth: 280, minHeight: 36),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s3,
             vertical: AppSpacing.s2,
           ),
           decoration: BoxDecoration(
-            color: t.surface,
             borderRadius: BorderRadius.circular(t.radius),
             border: Border.all(
               color: active ? t.accent : t.hairline,
@@ -253,6 +462,36 @@ class _TaskChip extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _pickTask(
+  BuildContext context,
+  WidgetRef ref,
+  List<TaskItem> tasks,
+) async {
+  final int? current = ref.read(timerProvider).taskId;
+
+  final _TaskChoice? choice = await showModalBottomSheet<_TaskChoice>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: const Color(0x00000000),
+    barrierColor: const Color(0xCC000000),
+    elevation: 0,
+    // Dragging would fight the task list's own scroll gesture.
+    enableDrag: false,
+    builder: (BuildContext context) =>
+        _TaskPickerSheet(tasks: tasks, selectedId: current),
+  );
+
+  if (choice == null) return;
+  ref.read(timerProvider.notifier).selectTask(choice.id);
+}
+
+class _TaskChoice {
+  const _TaskChoice(this.id);
+
+  final int? id;
 }
 
 class _TaskPickerSheet extends StatelessWidget {
@@ -350,8 +589,17 @@ class _ChoiceRow extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       scale: 0.98,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s3),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: AppSpacing.touch),
+        alignment: AlignmentDirectional.centerStart,
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: t.hairline,
+              width: t.borderWidth,
+            ),
+          ),
+        ),
         child: Row(
           children: <Widget>[
             Expanded(
@@ -369,43 +617,6 @@ class _ChoiceRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Four dots: how far through the cycle you are.
-class _CycleTicks extends StatelessWidget {
-  const _CycleTicks({required this.completed, required this.total});
-
-  final int completed;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (int i = 0; i < total; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOut,
-            width: 6,
-            height: 6,
-            margin: EdgeInsetsDirectional.only(
-              end: i == total - 1 ? 0 : AppSpacing.s1,
-            ),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i < completed ? t.accent : const Color(0x00000000),
-              border: Border.all(
-                color: i < completed ? t.accent : t.tickOff,
-                width: AppSpacing.hairline,
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

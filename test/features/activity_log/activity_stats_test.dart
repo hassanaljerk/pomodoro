@@ -95,4 +95,60 @@ void main() {
     expect(formatFocusDuration(const Duration(minutes: 60)), '1h');
     expect(formatFocusDuration(const Duration(minutes: 125)), '2h 05m');
   });
+
+  test('the best day is the one with the most focus time', () {
+    final ActivityStats stats = ActivityStats.fromSessions(
+      <PomodoroSession>[
+        session(at: DateTime(2026, 12, 6, 9)),
+        session(at: DateTime(2026, 12, 5, 9)),
+        session(at: DateTime(2026, 12, 5, 10)),
+        session(at: DateTime(2026, 12, 5, 11)),
+      ],
+      now: today,
+    );
+
+    expect(stats.bestDay, isNotNull);
+    expect(stats.bestDay!.day, DateTime.utc(2026, 12, 5));
+    expect(stats.bestDay!.focus, const Duration(minutes: 75));
+  });
+
+  test('the streak counts back from today', () {
+    final ActivityStats stats = ActivityStats.fromSessions(
+      <PomodoroSession>[
+        session(at: DateTime(2026, 12, 6, 9)),
+        session(at: DateTime(2026, 12, 5, 9)),
+        session(at: DateTime(2026, 12, 4, 9)),
+        session(at: DateTime(2026, 12, 2, 9)),
+      ],
+      now: today,
+    );
+
+    expect(stats.streak, 3);
+  });
+
+  test('the streak survives until today has a session', () {
+    final ActivityStats stats = ActivityStats.fromSessions(
+      <PomodoroSession>[
+        session(at: DateTime(2026, 12, 5, 9)),
+        session(at: DateTime(2026, 12, 4, 9)),
+      ],
+      now: today,
+    );
+
+    expect(stats.streak, 2);
+    expect(stats.week, hasLength(7));
+  });
+
+  test('the week always has seven slots, oldest first', () {
+    final ActivityStats stats = ActivityStats.fromSessions(
+      <PomodoroSession>[session(at: DateTime(2026, 12, 6, 9))],
+      now: today,
+    );
+
+    expect(stats.week, hasLength(7));
+    expect(stats.week.last.day, DateTime.utc(2026, 12, 6));
+    expect(stats.week.last.focus, const Duration(minutes: 25));
+    expect(stats.week.first.day, DateTime.utc(2026, 11, 30));
+    expect(stats.week.first.focus, Duration.zero);
+  });
 }

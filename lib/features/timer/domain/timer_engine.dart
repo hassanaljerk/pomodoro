@@ -44,7 +44,7 @@ class TimerEngine {
         _phaseLength = settings.focusDuration,
         _phaseStartedAt = now;
 
-  final PomodoroSettings _settings;
+  PomodoroSettings _settings;
 
   SessionType _phase = SessionType.focus;
   Duration _phaseLength;
@@ -99,6 +99,23 @@ class TimerEngine {
     final int total = _phaseLength.inMilliseconds;
     if (total <= 0) return 0;
     return (elapsed(now).inMilliseconds / total).clamp(0.0, 1.0).toDouble();
+  }
+
+  /// Switches phase manually and restarts its countdown. The cycle count is
+  /// kept: choosing a break by hand does not complete a focus session.
+  /// Applies new durations without losing the current phase or elapsed time.
+  void updateSettings(PomodoroSettings settings) {
+    _settings = settings;
+    _phaseLength = _lengthOf(_phase);
+  }
+
+  void setPhase(SessionType type, DateTime now) {
+    _phase = type;
+    _phaseLength = _lengthOf(type);
+    _phaseStartedAt = now;
+    _accumulated = Duration.zero;
+    _runStartedAt = null;
+    _status = TimerStatus.idle;
   }
 
   void start(DateTime now) {

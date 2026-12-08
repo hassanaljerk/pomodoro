@@ -42,8 +42,18 @@ class TimerController extends Notifier<TimerState> {
     _disposed = false;
     _stopTicker();
 
-    final PomodoroSettings settings = ref.watch(settingsProvider);
+    // Read once and listen, instead of watching: a duration change must not
+    // rebuild the controller, or the current phase, task and elapsed time
+    // would be thrown away.
+    final PomodoroSettings settings = ref.read(settingsProvider);
     _engine = TimerEngine(settings: settings, now: _now());
+
+    ref.listen<PomodoroSettings>(settingsProvider,
+        (PomodoroSettings? previous, PomodoroSettings next) {
+      if (_disposed) return;
+      _engine.updateSettings(next);
+      state = _snapshot();
+    });
 
     ref.onDispose(() {
       _disposed = true;
@@ -131,6 +141,24 @@ class TimerController extends Notifier<TimerState> {
     if (finished != null) {
       await _handleFinished(finished);
     }
+  }
+
+  /// Switches the phase from the segmented control.
+  void selectPhase(SessionType type) {
+    _engine.setPhase(type, _now());
+    state = _snapshot();
+    _stopTicker();
+  }
+
+  /// Prepares the timer for a task: focus phase, the task's length, linked.
+  /// Used by the play button on a task row.
+  Future<void> startTask(int taskId, int minutes) async {
+    final int length = minutes.clamp(1, 90).toInt();
+    if (ref.read(settingsProvider).focusMinutes != length) {
+      await ref.read(settingsProvider.notifier).setFocusMinutes(length);
+    }
+    selectPhase(SessionType.focus);
+    selectTask(taskId);
   }
 
   /// Links the current (and following) focus phases to a task. Null clears it.

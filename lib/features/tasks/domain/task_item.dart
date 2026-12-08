@@ -8,6 +8,8 @@ class TaskItem {
     this.completed = false,
     this.pomodoroCount = 0,
     required this.createdAt,
+    this.scheduledAt,
+    this.durationMinutes = 25,
   });
 
   final int? id;
@@ -19,7 +21,16 @@ class TaskItem {
 
   final DateTime createdAt;
 
+  /// When the task is planned, or null for "someday" (shown under Today).
+  final DateTime? scheduledAt;
+
+  /// How long the task is expected to take; the play button uses it as the
+  /// focus length, capped at 90.
+  final int durationMinutes;
+
   bool get isPersisted => id != null;
+
+  bool get isScheduled => scheduledAt != null;
 
   TaskItem copyWith({
     int? id,
@@ -27,6 +38,9 @@ class TaskItem {
     bool? completed,
     int? pomodoroCount,
     DateTime? createdAt,
+    DateTime? scheduledAt,
+    bool clearSchedule = false,
+    int? durationMinutes,
   }) {
     return TaskItem(
       id: id ?? this.id,
@@ -34,6 +48,8 @@ class TaskItem {
       completed: completed ?? this.completed,
       pomodoroCount: pomodoroCount ?? this.pomodoroCount,
       createdAt: createdAt ?? this.createdAt,
+      scheduledAt: clearSchedule ? null : (scheduledAt ?? this.scheduledAt),
+      durationMinutes: durationMinutes ?? this.durationMinutes,
     );
   }
 
@@ -44,9 +60,12 @@ class TaskItem {
         'completed': completed ? 1 : 0,
         'pomodoro_count': pomodoroCount,
         'created_at': createdAt.millisecondsSinceEpoch,
+        'scheduled_at': scheduledAt?.millisecondsSinceEpoch,
+        'duration_minutes': durationMinutes,
       };
 
   factory TaskItem.fromRow(Map<String, Object?> row) {
+    final int? scheduled = row['scheduled_at'] as int?;
     return TaskItem(
       id: row['id'] as int?,
       title: row['title'] as String? ?? '',
@@ -55,6 +74,10 @@ class TaskItem {
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row['created_at'] as int? ?? 0,
       ),
+      scheduledAt: scheduled == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(scheduled),
+      durationMinutes: row['duration_minutes'] as int? ?? 25,
     );
   }
 
@@ -65,12 +88,21 @@ class TaskItem {
         other.title == title &&
         other.completed == completed &&
         other.pomodoroCount == pomodoroCount &&
-        other.createdAt == createdAt;
+        other.createdAt == createdAt &&
+        other.scheduledAt == scheduledAt &&
+        other.durationMinutes == durationMinutes;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, completed, pomodoroCount, createdAt);
+  int get hashCode => Object.hash(
+        id,
+        title,
+        completed,
+        pomodoroCount,
+        createdAt,
+        scheduledAt,
+        durationMinutes,
+      );
 
   @override
   String toString() => 'TaskItem(id: $id, title: $title, done: $completed)';

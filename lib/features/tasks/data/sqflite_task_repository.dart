@@ -21,11 +21,18 @@ class SqfliteTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<TaskItem> create(String title, {DateTime? createdAt}) async {
+  Future<TaskItem> create(
+    String title, {
+    DateTime? createdAt,
+    DateTime? scheduledAt,
+    int durationMinutes = 25,
+  }) async {
     final Database db = await _database.database;
     final TaskItem draft = TaskItem(
       title: title.trim(),
       createdAt: createdAt ?? DateTime.now(),
+      scheduledAt: scheduledAt,
+      durationMinutes: durationMinutes,
     );
 
     final int id = await db.insert('tasks', draft.toRow());

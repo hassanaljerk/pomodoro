@@ -33,13 +33,15 @@ void main() {
     await tester.pumpWidget(buildApp());
 
     expect(find.byKey(const ValueKey<String>('timer-screen')), findsOneWidget);
-    expect(find.text('25:00'), findsOneWidget);
-    expect(find.text('Focus'), findsOneWidget);
+    // The dial splits the clock around the colon so the colon can breathe.
+    expect(find.text('25'), findsOneWidget);
+    expect(find.text('00'), findsOneWidget);
+    expect(find.text('Focus'), findsWidgets);
     expect(find.text('Start'), findsOneWidget);
     expect(find.text('No task selected'), findsOneWidget);
   });
 
-  testWidgets('the floating pill switches tabs', (WidgetTester tester) async {
+  testWidgets('the bottom bar switches tabs', (WidgetTester tester) async {
     await tester.pumpWidget(buildApp());
     expect(_tabIndex(tester), 0);
 
@@ -63,7 +65,12 @@ void main() {
 
     expect(find.text('No tasks yet'), findsOneWidget);
 
+    // The add bar is one line until it is tapped.
+    await tester.tap(find.text('Add a task'));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(EditableText), 'Write the report');
+    await tester.pumpAndSettle();
 
     // The leading glyph is the submit affordance.
     await tester.tap(
@@ -103,7 +110,8 @@ void main() {
     await tester.tap(find.byType(GhostIconButton).at(1));
     await tester.pump();
 
-    expect(find.text('Short break'), findsOneWidget);
-    expect(find.text('05:00'), findsOneWidget);
+    expect(find.text('Short break'), findsWidgets);
+    expect(find.text('05'), findsOneWidget);
+    expect(find.text('00'), findsOneWidget);
   });
 }

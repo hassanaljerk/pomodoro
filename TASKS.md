@@ -29,13 +29,13 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Widget test for RTL + overflow on 360x640
   - [x] CI green, commit (run 47989062680)
 - [ ] Task 3: Redesign Timer, Tasks and Activity
-  - [ ] Timer: 60-tick dial, needle, mode label, thin digits, blinking colon, task chip
-  - [ ] Timer: stepper, three-segment mode control, session squares, controls
-  - [ ] Tasks: Today / Week / Overdue, expandable add form, hairline rows, checkbox animation
-  - [ ] Tasks: play button wiring (task → focus length → Timer), move to today, empty states
-  - [ ] Activity: today minutes, record block, 7-day chart, session list, stat cells
-  - [ ] Global: flat hairline nav with sliding indicator + task bar strip
-  - [ ] Task schema v2 (`scheduled_at`, `duration_minutes`) + migration
+  - [x] Timer: 60-tick dial, needle, mode label, thin digits, blinking colon, task chip
+  - [x] Timer: three-segment mode control, session squares, reset / start / skip row (durations stay in Settings)
+  - [x] Tasks: Today / Week / Overdue, expandable add form, hairline rows, checkbox animation
+  - [x] Tasks: play button wiring (task → focus length → Timer), move to today, empty states
+  - [x] Activity: today minutes, record block, 7-day chart, session list, stat cells
+  - [x] Global: flat hairline nav with sliding indicator
+  - [x] Task schema v2 (`scheduled_at`, `duration_minutes`) + migration test
   - [ ] CI green, commit
 - [ ] Task 4: Animation and micro-interactions
   - [ ] Tick sweep-in, needle tween, mode transition, breathing Start

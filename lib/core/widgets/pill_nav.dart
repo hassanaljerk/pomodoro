@@ -5,10 +5,11 @@ import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
-/// A floating bar that replaces the platform bottom navigation.
+/// The bottom bar: a flat, full-bleed strip with one hairline on top and a 3dp
+/// indicator that slides under the active tab.
 ///
-/// The selected item is a tinted capsule, so the bar has one moving highlight
-/// instead of three competing states.
+/// No capsule, no shadow, no floating pill — the bar belongs to the frame, so
+/// the only thing that moves is the indicator.
 class PillNav extends StatelessWidget {
   const PillNav({
     super.key,
@@ -20,6 +21,8 @@ class PillNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
   final List<String> labels;
+
+  static const double height = 56;
 
   static const List<AppIconType> _icons = <AppIconType>[
     AppIconType.timer,
@@ -36,27 +39,58 @@ class PillNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    final int count = labels.length;
+    final double x = count <= 1 ? 0 : -1 + 2 * index / (count - 1);
 
     return Container(
-      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radius),
-        border: Border.all(color: t.hairline, width: t.borderWidth),
+        border: Border(
+          top: BorderSide(color: t.hairline, width: t.borderWidth),
+        ),
       ),
-      child: Row(
-        children: <Widget>[
-          for (int i = 0; i < labels.length; i++)
-            Expanded(
-              child: _NavItem(
-                key: ValueKey<String>(_keys[i]),
-                icon: _icons[i],
-                label: labels[i],
-                selected: i == index,
-                onTap: () => onChanged(i),
+      // The gesture inset is inside the strip, so the bar reaches the bottom
+      // edge of the screen instead of floating above it.
+      padding: EdgeInsetsDirectional.only(
+        bottom: MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration: AppMotion.base,
+                curve: AppMotion.ease,
+                alignment: AlignmentDirectional(x, 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / count,
+                  heightFactor: 1,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Container(
+                      height: 3,
+                      color: t.accent,
+                    ),
+                  ),
+                ),
               ),
             ),
-        ],
+            Row(
+              children: <Widget>[
+                for (int i = 0; i < count; i++)
+                  Expanded(
+                    child: _NavItem(
+                      key: ValueKey<String>(_keys[i]),
+                      icon: _icons[i],
+                      label: labels[i],
+                      selected: i == index,
+                      onTap: () => onChanged(i),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -89,29 +123,23 @@ class _NavItem extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         scale: 0.96,
-        child: AnimatedContainer(
-          duration: AppMotion.base,
-          curve: AppMotion.ease,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? t.accentSoft : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(t.radius),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              AppIcon(icon, size: 16, color: foreground),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: type.caption.copyWith(
-                  color: foreground,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  fontSize: 12,
-                ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AppIcon(icon, size: 18, color: foreground),
+            const SizedBox(height: 5),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.caption.copyWith(
+                color: foreground,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                fontSize: 11,
+                letterSpacing: 0.2,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

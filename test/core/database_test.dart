@@ -30,7 +30,7 @@ void main() {
     }
   });
 
-  test('schema v1 creates both tables and their indexes', () async {
+  test('the schema creates both tables and their indexes', () async {
     final Database db = await database.database;
 
     final List<Map<String, Object?>> tables = await db.rawQuery(
@@ -47,6 +47,54 @@ void main() {
       indexes.map((Map<String, Object?> r) => r['name']),
       containsAll(<String>['idx_sessions_started_at', 'idx_sessions_task']),
     );
+  });
+
+  test('a v1 database upgrades in place and keeps its rows', () async {
+    // The shape shipped in v0.2.0, before tasks had a schedule.
+    final Database v1 = await databaseFactoryFfi.openDatabase(
+      dbPath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (Database db, int version) async {
+          await db.execute('''
+            CREATE TABLE tasks (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              title TEXT NOT NULL,
+              completed INTEGER NOT NULL DEFAULT 0,
+              pomodoro_count INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE sessions (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              type TEXT NOT NULL,
+              started_at INTEGER NOT NULL,
+              ended_at INTEGER NOT NULL,
+              planned_seconds INTEGER NOT NULL,
+              actual_seconds INTEGER NOT NULL,
+              task_id INTEGER REFERENCES tasks(id) ON DELETE SET NULL
+            )
+          ''');
+        },
+      ),
+    );
+    await v1.insert('tasks', <String, Object?>{
+      'title': 'Old task',
+      'created_at': DateTime(2026, 1, 1).millisecondsSinceEpoch,
+    });
+    await v1.close();
+
+    final AppDatabase upgraded =
+        AppDatabase(path: dbPath, factory: databaseFactoryFfi);
+    addTearDown(upgraded.close);
+
+    final List<TaskItem> rows = await SqfliteTaskRepository(upgraded).all();
+
+    expect(rows, hasLength(1));
+    expect(rows.single.title, 'Old task');
+    expect(rows.single.scheduledAt, isNull);
+    expect(rows.single.durationMinutes, 25);
   });
 
   test('foreign keys are enforced', () async {

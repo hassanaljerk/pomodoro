@@ -456,4 +456,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wordBreathe => 'تنفّس';
+
+  @override
+  String get tomorrow => 'غدًا';
+
+  @override
+  String get someday => 'لاحقًا';
+
+  @override
+  String get noTasksHere => 'لا شيء هنا';
+
+  @override
+  String get noOverdueTasks => 'لا شيء فائت';
 }

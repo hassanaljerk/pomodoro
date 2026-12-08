@@ -16,12 +16,19 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
 
   List<TaskItem> get _current => state.value ?? const <TaskItem>[];
 
-  Future<void> add(String rawTitle) async {
+  Future<void> add(
+    String rawTitle, {
+    DateTime? scheduledAt,
+    int durationMinutes = 25,
+  }) async {
     final String title = rawTitle.trim();
     if (title.isEmpty) return;
 
-    final TaskItem created =
-        await ref.read(taskRepositoryProvider).create(title);
+    final TaskItem created = await ref.read(taskRepositoryProvider).create(
+          title,
+          scheduledAt: scheduledAt,
+          durationMinutes: durationMinutes,
+        );
 
     state = AsyncData(<TaskItem>[created, ..._current]);
   }
@@ -58,6 +65,17 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
     state = AsyncData(<TaskItem>[
       for (final TaskItem item in _current)
         if (item.id != id) item,
+    ]);
+  }
+
+  /// Moves an overdue task to [day] (local midnight is enough).
+  Future<void> moveToDay(TaskItem task, DateTime day) async {
+    final TaskItem next = task.copyWith(scheduledAt: day);
+    await ref.read(taskRepositoryProvider).update(next);
+
+    state = AsyncData(<TaskItem>[
+      for (final TaskItem item in _current)
+        if (item.id == task.id) next else item,
     ]);
   }
 

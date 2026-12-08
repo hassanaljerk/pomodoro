@@ -1,17 +1,19 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:pomodoro/core/clock.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
-import 'package:pomodoro/core/design/app_text_styles.dart';
+import 'package:pomodoro/core/design/app_theme.dart';
+import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
-import 'package:pomodoro/core/widgets/glass_panel.dart';
 import 'package:pomodoro/features/activity_log/application/activity_controller.dart';
 import 'package:pomodoro/features/activity_log/domain/activity_stats.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
-/// The activity tab: today's numbers on top, the day-by-day log underneath.
+/// The activity tab: today's number, the record, the last seven days, then the
+/// day-by-day log.
 class ActivityScreen extends ConsumerWidget {
   const ActivityScreen({super.key});
 
@@ -20,47 +22,84 @@ class ActivityScreen extends ConsumerWidget {
     final AsyncValue<ActivityStats> async = ref.watch(activityProvider);
     final ActivityStats stats = async.value ?? ActivityStats.empty;
     final DateTime today = ref.watch(clockProvider)();
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
     return Padding(
       key: const ValueKey<String>('activity-screen'),
       padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.x3,
-        AppSpacing.x2,
-        AppSpacing.x3,
-        AppSpacing.x2,
+        AppSpacing.screen,
+        AppSpacing.s2,
+        AppSpacing.screen,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(l10n.activity, style: AppTextStyles.overline),
-          const SizedBox(height: AppSpacing.x2),
-          Text(l10n.yourFocusHistory, style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.x3),
-          GlassPanel(
-            child: Row(
-              children: <Widget>[
-                _Stat(value: '${stats.todaySessions}', label: l10n.today),
-                const _StatDivider(),
-                _Stat(
-                  value: formatDurationShort(l10n, stats.todayFocus),
-                  label: l10n.focus,
-                ),
-                const _StatDivider(),
-                _Stat(value: '${stats.totalSessions}', label: l10n.allTime),
-              ],
-            ),
+          Text(l10n.activity, style: type.overline),
+          const SizedBox(height: AppSpacing.s5),
+          Text(
+            stats.todaySessions == 0 ? l10n.noSessionsToday : l10n.todayFocus,
+            style: type.caption.copyWith(color: t.muted),
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpacing.s1),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Text(
+                '${stats.todayFocus.inMinutes}',
+                textDirection: TextDirection.ltr,
+                style: type.display.copyWith(
+                  fontSize: 84,
+                  height: 0.95,
+                  color: t.ink,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s2),
+              Text(
+                l10n.minutesShort,
+                style: type.label.copyWith(color: t.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s5),
+          Row(
+            children: <Widget>[
+              _Cell(
+                value: '${stats.totalSessions}',
+                label: l10n.allTime,
+              ),
+              const _CellDivider(),
+              _Cell(
+                value: stats.bestDay == null
+                    ? '—'
+                    : formatDurationShort(l10n, stats.bestDay!.focus),
+                label: l10n.bestDay,
+              ),
+              const _CellDivider(),
+              _Cell(value: '${stats.streak}', label: l10n.dayStreak),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s5),
+          _WeekChart(
+            week: stats.week,
+            record: stats.bestDay?.focus ?? Duration.zero,
+            today: today,
+          ),
+          const SizedBox(height: AppSpacing.s5),
+          Container(height: AppSpacing.hairline, color: t.hairline),
           Expanded(
             child: async.when(
               data: (ActivityStats value) => value.isEmpty
                   ? const _EmptyHistory()
-                  : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.x2),
+                  : ListView.builder(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s6),
                       itemCount: value.days.length,
-                      separatorBuilder: (BuildContext context, int index) =>
-                          const _DayDivider(),
                       itemBuilder: (BuildContext context, int index) =>
                           _DayRow(summary: value.days[index], today: today),
                     ),
@@ -74,6 +113,199 @@ class ActivityScreen extends ConsumerWidget {
   }
 }
 
+class _Cell extends StatelessWidget {
+  const _Cell({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.title.copyWith(
+              fontSize: 22,
+              color: t.ink,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.caption.copyWith(color: t.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CellDivider extends StatelessWidget {
+  const _CellDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppSpacing.hairline,
+      height: 34,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
+      color: context.tokens.hairline,
+    );
+  }
+}
+
+/// Seven bars, one dashed line at the record.
+class _WeekChart extends StatelessWidget {
+  const _WeekChart({
+    required this.week,
+    required this.record,
+    required this.today,
+  });
+
+  final List<DaySummary> week;
+  final Duration record;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+    final String locale = Localizations.localeOf(context).toLanguageTag();
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SizedBox(
+          height: 84,
+          child: CustomPaint(
+            painter: _WeekPainter(
+              values: <int>[
+                for (final DaySummary day in week) day.focus.inMinutes,
+              ],
+              record: record.inMinutes,
+              barColor: t.tickOff,
+              todayColor: t.accent,
+              recordColor: t.muted.withValues(alpha: 0.55),
+              flip: rtl,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s1),
+        Row(
+          children: <Widget>[
+            for (int i = 0; i < week.length; i++)
+              Expanded(
+                child: Text(
+                  DateFormat('d', locale).format(week[i].day),
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  style: type.caption.copyWith(
+                    color: i == week.length - 1 ? t.ink : t.muted,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _WeekPainter extends CustomPainter {
+  const _WeekPainter({
+    required this.values,
+    required this.record,
+    required this.barColor,
+    required this.todayColor,
+    required this.recordColor,
+    required this.flip,
+  });
+
+  final List<int> values;
+  final int record;
+  final Color barColor;
+  final Color todayColor;
+  final Color recordColor;
+  final bool flip;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty) return;
+
+    const double gap = 6;
+    final double slot = (size.width - gap * (values.length - 1)) / values.length;
+    int tallest = 0;
+    for (final int value in values) {
+      if (value > tallest) tallest = value;
+    }
+    final int peak = math.max(1, math.max(tallest, record));
+
+    final Paint bar = Paint()..style = PaintingStyle.fill;
+    for (int i = 0; i < values.length; i++) {
+      final int index = flip ? values.length - 1 - i : i;
+      final bool isToday = index == values.length - 1;
+      final double ratio = values[index] / peak;
+      final double height = values[index] == 0 ? 1.5 : (ratio * size.height);
+
+      bar.color = isToday && values[index] > 0 ? todayColor : barColor;
+
+      final double left = i * (slot + gap);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(left, size.height - height, slot, height),
+          const Radius.circular(2),
+        ),
+        bar,
+      );
+    }
+
+    if (record <= 0) return;
+
+    final double y = size.height - (record / peak) * size.height;
+    final Paint dash = Paint()
+      ..color = recordColor
+      ..strokeWidth = 1;
+
+    double x = 0;
+    while (x < size.width) {
+      final double end = math.min(x + 5, size.width);
+      canvas.drawLine(Offset(x, y), Offset(end, y), dash);
+      x += 9;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeekPainter old) {
+    return old.record != record ||
+        old.flip != flip ||
+        old.barColor != barColor ||
+        old.todayColor != todayColor ||
+        old.recordColor != recordColor ||
+        !_sameValues(old.values, values);
+  }
+
+  bool _sameValues(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
 class _DayRow extends StatelessWidget {
   const _DayRow({required this.summary, required this.today});
 
@@ -82,28 +314,40 @@ class _DayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 60),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: t.hairline, width: t.borderWidth),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s2),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(_dayLabel(context, summary.day, today), style: AppTextStyles.body),
+                Text(_dayLabel(context, summary.day, today), style: type.body),
                 const SizedBox(height: 2),
                 Text(
                   l10n.sessionsCount(summary.sessions),
-                  style: AppTextStyles.caption,
+                  style: type.caption.copyWith(color: t.muted),
                 ),
               ],
             ),
           ),
           Text(
             formatDurationShort(l10n, summary.focus),
-            style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
+            style: type.label.copyWith(
+              color: t.muted,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),
@@ -125,88 +369,32 @@ String _dayLabel(BuildContext context, DateTime day, DateTime today) {
   return DateFormat('EEE d MMM', locale).format(day);
 }
 
-class _DayDivider extends StatelessWidget {
-  const _DayDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: AppSpacing.hairline,
-      color: AppColors.border,
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: <Widget>[
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
-            style: AppTextStyles.title.copyWith(
-              fontSize: 26,
-              fontWeight: FontWeight.w300,
-              letterSpacing: -0.8,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.half),
-          Text(label, style: AppTextStyles.caption, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatDivider extends StatelessWidget {
-  const _StatDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSpacing.hairline,
-      height: 36,
-      color: AppColors.border,
-    );
-  }
-}
-
 class _EmptyHistory extends StatelessWidget {
   const _EmptyHistory();
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const AppIcon(
-            AppIconType.activity,
-            size: 26,
-            color: AppColors.textDisabled,
-          ),
-          const SizedBox(height: AppSpacing.x2),
-          Text(
-            l10n.nothingLogged,
-            style: AppTextStyles.body.copyWith(color: AppColors.textTertiary),
-          ),
-          const SizedBox(height: AppSpacing.half),
-          Text(
-            l10n.completedSessionsHere,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.caption,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppIcon(AppIconType.activity, size: 26, color: t.tickOff),
+            const SizedBox(height: AppSpacing.s3),
+            Text(l10n.nothingLogged, style: type.body.copyWith(color: t.muted)),
+            const SizedBox(height: AppSpacing.s1),
+            Text(
+              l10n.completedSessionsHere,
+              textAlign: TextAlign.center,
+              style: type.caption.copyWith(color: t.muted),
+            ),
+          ],
+        ),
       ),
     );
   }

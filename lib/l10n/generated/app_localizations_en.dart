@@ -441,4 +441,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wordBreathe => 'Breathe';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get someday => 'Someday';
+
+  @override
+  String get noTasksHere => 'Nothing here';
+
+  @override
+  String get noOverdueTasks => 'Nothing is overdue';
 }

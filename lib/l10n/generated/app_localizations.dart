@@ -159,7 +159,11 @@ abstract class AppLocalizations {
   String get sceneFillingGlass;
   String get wordFocus;
   String get wordRest;
-  String get wordBreathe;}
+  String get wordBreathe;
+  String get tomorrow;
+  String get someday;
+  String get noTasksHere;
+  String get noOverdueTasks;}
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {

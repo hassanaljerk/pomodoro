@@ -37,7 +37,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('لا توجد مهمة محددة'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^\d{2}:\d{2}$')), findsOneWidget);
+    // Latin digits, split around the colon, still read left to right.
+    expect(find.text('25'), findsOneWidget);
+    expect(find.text('00'), findsOneWidget);
 
     final BuildContext context =
         tester.element(find.byKey(const ValueKey<String>('timer-screen')));
@@ -66,14 +68,15 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-tasks')));
     await tester.pumpAndSettle();
-    expect(find.text('على ماذا ستركّز؟'), findsOneWidget);
+    expect(find.text('أضف مهمة'), findsOneWidget);
     expect(find.text('لا مهام بعد'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-activity')));
     await tester.pumpAndSettle();
-    expect(find.text('سجل تركيزك'), findsOneWidget);
+    expect(find.text('لا جلسات اليوم بعد'), findsOneWidget);
     expect(find.text('لا شيء مسجّل بعد'), findsOneWidget);
+    expect(find.text('أفضل يوم'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

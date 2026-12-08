@@ -28,12 +28,13 @@ class AppDatabase {
         version: AppConstants.databaseVersion,
         onConfigure: (Database db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _createSchema,
+        onUpgrade: _upgrade,
       ),
     );
   }
 
-  /// Schema v1. Bump [AppConstants.databaseVersion] and add an `onUpgrade`
-  /// branch when a migration is needed.
+  /// Schema v2: tasks gained a schedule and an expected duration. The v1
+  /// columns are untouched, so the upgrade is two additive ALTERs.
   static Future<void> _createSchema(Database db, int version) async {
     await db.execute('''
       CREATE TABLE tasks (
@@ -41,7 +42,9 @@ class AppDatabase {
         title TEXT NOT NULL,
         completed INTEGER NOT NULL DEFAULT 0,
         pomodoro_count INTEGER NOT NULL DEFAULT 0,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        scheduled_at INTEGER,
+        duration_minutes INTEGER NOT NULL DEFAULT 25
       )
     ''');
 
@@ -61,6 +64,19 @@ class AppDatabase {
       'CREATE INDEX idx_sessions_started_at ON sessions (started_at)',
     );
     await db.execute('CREATE INDEX idx_sessions_task ON sessions (task_id)');
+  }
+
+  static Future<void> _upgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE tasks ADD COLUMN scheduled_at INTEGER');
+      await db.execute(
+        'ALTER TABLE tasks ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 25',
+      );
+    }
   }
 
   Future<void> close() async {

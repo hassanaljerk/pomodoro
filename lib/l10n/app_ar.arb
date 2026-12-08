@@ -158,5 +158,9 @@
   "sceneFillingGlass": "الكأس",
   "wordFocus": "ركّز",
   "wordRest": "استرح",
-  "wordBreathe": "تنفّس"
+  "wordBreathe": "تنفّس",
+  "tomorrow": "غدًا",
+  "someday": "لاحقًا",
+  "noTasksHere": "لا شيء هنا",
+  "noOverdueTasks": "لا شيء فائت"
 }

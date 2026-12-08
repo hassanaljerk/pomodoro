@@ -57,6 +57,9 @@ class ActivityStats {
     required this.todayFocus,
     required this.totalSessions,
     required this.totalFocus,
+    this.bestDay,
+    this.streak = 0,
+    this.week = const <DaySummary>[],
   });
 
   static const ActivityStats empty = ActivityStats(
@@ -74,6 +77,16 @@ class ActivityStats {
   final Duration todayFocus;
   final int totalSessions;
   final Duration totalFocus;
+
+  /// The day with the most focus time, or null when nothing is logged.
+  final DaySummary? bestDay;
+
+  /// Consecutive days with at least one session, counting back from today
+  /// (or from yesterday, so the streak survives until the day is over).
+  final int streak;
+
+  /// The last seven days, oldest first, with empty days filled in.
+  final List<DaySummary> week;
 
   bool get isEmpty => days.isEmpty;
 
@@ -125,12 +138,33 @@ class ActivityStats {
       }
     }
 
+    DaySummary? best;
+    for (final DaySummary summary in days) {
+      if (best == null || summary.focus > best.focus) best = summary;
+    }
+
+    int streak = 0;
+    DateTime cursor =
+        sessionCounts.containsKey(today) ? today : today.subtract(_oneDay);
+    while (sessionCounts.containsKey(cursor)) {
+      streak += 1;
+      cursor = cursor.subtract(_oneDay);
+    }
+
+    final List<DaySummary> week = <DaySummary>[
+      for (int i = 6; i >= 0; i--)
+        _summaryFor(days, today.subtract(Duration(days: i))),
+    ];
+
     return ActivityStats(
       days: List<DaySummary>.unmodifiable(days),
       todaySessions: todaySummary?.sessions ?? 0,
       todayFocus: todaySummary?.focus ?? Duration.zero,
       totalSessions: totalSessions,
       totalFocus: Duration(seconds: totalSeconds),
+      bestDay: best,
+      streak: streak,
+      week: List<DaySummary>.unmodifiable(week),
     );
   }
 }
@@ -157,4 +191,14 @@ String formatFocusDuration(Duration duration) {
   return rest == 0
       ? '${hours}h'
       : '${hours}h ${rest.toString().padLeft(2, '0')}m';
+}
+
+const Duration _oneDay = Duration(days: 1);
+
+/// A zero-filled summary for [day], so a chart can draw every slot.
+DaySummary _summaryFor(List<DaySummary> days, DateTime day) {
+  for (final DaySummary summary in days) {
+    if (summary.day == day) return summary;
+  }
+  return DaySummary(day: day, sessions: 0, focus: Duration.zero);
 }

@@ -8,7 +8,12 @@ abstract interface class TaskRepository {
   Future<List<TaskItem>> all();
 
   /// Inserts a new task and returns it with the assigned id.
-  Future<TaskItem> create(String title, {DateTime? createdAt});
+  Future<TaskItem> create(
+    String title, {
+    DateTime? createdAt,
+    DateTime? scheduledAt,
+    int durationMinutes = 25,
+  });
 
   Future<void> update(TaskItem task);
 

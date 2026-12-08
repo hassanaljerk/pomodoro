@@ -27,7 +27,7 @@ abstract final class AppConstants {
   // Persistence (SQLite via sqflite).
   // ---------------------------------------------------------------------------
   static const String databaseName = 'pomodoro.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   // ---------------------------------------------------------------------------
   // Notifications.

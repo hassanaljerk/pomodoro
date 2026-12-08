@@ -64,6 +64,39 @@ will be plain providers on top of `settingsProvider`.
   blur in the hot path (the old ring used one; the dial replaces it).
 - Auto quality: average tick delta over 12ms for 2s drops to the low tier.
 
+## 2026-12-08 — Task 3 layout decisions
+
+**The timer has no stepper.** Durations belong to Settings (one tap from the
+sliders glyph), so the timer keeps exactly one filled control — Start — and the
+dial gets the vertical space. A stepper beside the dial would have made two
+things compete for the same glance.
+
+**The nav is full-bleed, with the gesture inset inside it.** The bar's hairline
+is the top edge of a 56dp strip that runs to the bottom of the screen; the
+system gesture inset is padding inside the strip, not outside it, so the bar
+never appears to float. The selected tab is marked by a 3dp indicator that
+slides with `AnimatedAlign`, not by a capsule.
+
+**The add form cycles instead of opening pickers.** Day is a three-segment
+control (Today / Tomorrow / Someday); time and length are hairline chips that
+step through fixed values on tap (08:00–20:00 in hourly slots, 15/25/45/60/90
+minutes). No Material time picker, no extra rows, and the form stays one line
+until it is tapped.
+
+**Tab index moved to a provider** (`selectedTabProvider`) so the play button on
+a task can send the user to the dial after the session starts.
+
+**The task strip above the nav was dropped.** A second strip competed with the
+dial, and the linked task already sits inside the dial face.
+
+**Retired widgets.** `glass_text_field.dart`, `glass_panel.dart` and
+`ring_progress.dart` are deleted — the redesign replaced all three with
+token-based controls and no test referenced them.
+
+**The dial's floor is 120dp.** `TickDial` is sized from the space left between
+the segmented control and the task chip, so a short screen shrinks the dial
+instead of overflowing the column.
+
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

@@ -19,12 +19,25 @@ Last updated: 2026-12-08 (Task 2 done; Task 3 next)
 | CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 3, redesign) |
+| Next step | `TASKS.md` first unchecked item (Task 3, awaiting CI; then Task 4) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
-360x640) are done; CI runs `47987049215` and `47989062680` are green. The
-screens are localised but still wear the Phase 1 layout — Task 3 replaces them.
+360x640) are done; CI runs `47987049215` and `47989062680` are green.
+
+Task 3 replaced all three screens. The timer is a 60-tick dial (`TickDial`) with
+a needle, a pulsing next tick, thin split numerals and a breathing colon; the
+mode is a three-segment control and the cycle is four squares plus "Session N of
+M". Tasks became Today / Week / Overdue slices with an inline add form that
+cycles day, time and length, hairline rows, a drawn check tick and a play button
+that starts the session and jumps to the dial. Activity leads with today's
+minutes, three hairline cells (all-time sessions, best day, streak), a 7-day bar
+chart with a dashed record line, then the per-day log. The bottom bar is now a
+full-bleed hairline strip with a sliding 3dp indicator. Tasks gained
+`scheduled_at` and `duration_minutes` (schema v2, two additive ALTERs, migration
+test in `test/core/database_test.dart`). `glass_text_field.dart`,
+`glass_panel.dart` and `ring_progress.dart` were deleted.
+
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
 `resolveLocale` must not touch `WidgetsBinding` (unit tests have no binding) —
