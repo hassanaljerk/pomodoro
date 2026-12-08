@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 22 committed, CI running)
+Last updated: 2026-12-08 (Task 22 verified)
 
 ---
 
@@ -98,7 +98,10 @@ moon crosses the sun and totality lands at the end) and is green at
 `48028152161`; Task 21 added `TrainJourneyScene` (`train_journey`, the train
 holds the frame while the country scrolls) and is green at `48029796672`;
 Task 22 added `AuroraScene` (`aurora`, three drifting sine bands whose hues are
-rotated from the accent).
+rotated from the accent) and is green at `48030709521`; that run first
+failed in the APK step with `Error resolving plugin
+dev.flutter.flutter-plugin-loader` (runner network flake) — analyze and test
+had passed, and `gh run rerun --failed` went green without a code change.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
