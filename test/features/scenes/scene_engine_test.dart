@@ -112,6 +112,45 @@ void main() {
     });
   });
 
+  group('every registered scene', () {
+    test('has a unique, non-reserved id', () {
+      final Set<String> ids = <String>{};
+      for (final Scene scene in SceneRegistry.all) {
+        expect(scene.id, isNotEmpty);
+        expect(scene.id, isNot(SceneRegistry.noneId));
+        expect(scene.id, isNot(SceneRegistry.randomId));
+        expect(ids.add(scene.id), isTrue, reason: 'duplicate id ${scene.id}');
+      }
+    });
+
+    test('paints at every progress, phase and skin', () {
+      for (final Scene scene in SceneRegistry.all) {
+        for (final double progress in <double>[0, 0.3, 0.6, 0.92, 1]) {
+          for (final SessionType phase in SessionType.values) {
+            for (final AppSkin skin in AppSkin.values) {
+              for (final Brightness brightness in Brightness.values) {
+                final SceneState state = SceneState(
+                  progress: progress,
+                  phase: phase,
+                  running: true,
+                  tokens: AppTokens.base(skin, brightness),
+                  quality: SceneQuality.high,
+                  reduceMotion: false,
+                  seed: 3,
+                );
+                expect(
+                  () => paint(scene, state),
+                  returnsNormally,
+                  reason: '${scene.id} at $progress (${phase.name})',
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+
   test('SceneQualityPreference survives a round trip through storage', () {
     for (final SceneQualityPreference preference
         in SceneQualityPreference.values) {

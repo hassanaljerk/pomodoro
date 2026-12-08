@@ -1,4 +1,5 @@
 import 'package:pomodoro/features/scenes/domain/scene.dart';
+import 'package:pomodoro/features/scenes/scenes/melting_ice_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/placeholder_scene.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
@@ -16,7 +17,9 @@ abstract final class SceneRegistry {
 
   /// Tasks 6–23 append one entry each. The picker and the layer read this
   /// list, so adding a scene is a one-line change.
-  static const List<Scene> all = <Scene>[];
+  static const List<Scene> all = <Scene>[
+    MeltingIceScene(),
+  ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene
   /// that costs almost nothing, so a fresh install is never a flat colour.

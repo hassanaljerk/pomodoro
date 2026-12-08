@@ -52,7 +52,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Developer tools behind 5 taps on the version
   - [x] Quiet background for Tasks / Activity / Settings
   - [x] Placeholder scene + CI green, commit (run 48009422579)
-- [ ] Task 6: Scene "Melting ice" (الجليد الذائب)
+- [x] Task 6: Scene "Melting ice" (الجليد الذائب)
 - [ ] Task 7: Scene "Sun journey" (رحلة الشمس)
 - [ ] Task 8: Scene "Burning candle" (الشمعة)
 - [ ] Task 9: Scene "Growing plant" (النبتة)
