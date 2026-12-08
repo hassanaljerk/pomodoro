@@ -39,8 +39,8 @@ class SunJourneyScene extends Scene {
 
     // Dawn, noon and dusk, blended by how high the sun is.
     final double height = math.sin(angle).clamp(0.0, 1.0);
-    final Color dawn = const Color(0xFFFFB877);
-    final Color noon = const Color(0xFFFFF1C2);
+    const Color dawn = Color(0xFFFFB877);
+    const Color noon = Color(0xFFFFF1C2);
     final Color sun = Color.lerp(dawn, noon, height)!;
 
     // 1. Sky: warm at the sun's height, cool at the top.
