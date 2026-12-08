@@ -1,3 +1,112 @@
+# Pomodoro — the 26-task redesign
+
+Visual north star: *teenage engineering* — precision hardware / editorial
+catalogue. Flat surfaces, 1px hairlines, no shadows in the chrome, 4dp radius,
+very thin large numerals, quiet labels, one chromatic colour per mode.
+Full localisation (English + Arabic RTL) is the top priority.
+
+Rules: one task at a time, in order. Tick a sub-step when it is done, tick the
+task only after CI is green and the work is committed. Update `AGENTS.md` in the
+same commit. If a task blocks, mark it `[!]` with the reason and come back.
+
+## Checklist
+
+- [ ] Task 1: Foundation
+  - [ ] Colour tokens (dark/light), spacing 4dp, radii, type scale, motion tokens
+  - [ ] `AppTheme` scope + `AppAccent` ThemeExtension + 500ms accent tween
+  - [ ] Migrate shell and shared widgets to tokens; layout unchanged
+  - [ ] Settings screen skeleton behind the sliders icon (Language, Appearance, Scene, Timer, Sound and haptics, Accessibility)
+  - [ ] `NOTES.md` with the design and engineering decisions
+  - [ ] CI green, commit
+- [ ] Task 2: Arabic language and RTL
+  - [ ] Add `flutter_localizations` + `intl`; ARB `app_en.arb` / `app_ar.arb`
+  - [ ] Localisation generator (`tool/gen_l10n.mjs`) and committed Dart output
+  - [ ] Language setting System / English / العربية, persisted
+  - [ ] Bundle IBM Plex Sans Arabic 200–500; Arabic type scale
+  - [ ] Replace every visible string on every screen, dialog, empty state, notification
+  - [ ] RTL audit: directional padding, mirrored icons, nav order, dial direction
+  - [ ] Latin tabular digits inside Arabic; plural forms
+  - [ ] Widget test for RTL + overflow on 360x640
+  - [ ] CI green, commit
+- [ ] Task 3: Redesign Timer, Tasks and Activity
+  - [ ] Timer: 60-tick dial, needle, mode label, thin digits, blinking colon, task chip
+  - [ ] Timer: stepper, three-segment mode control, session squares, controls
+  - [ ] Tasks: Today / Week / Overdue, expandable add form, hairline rows, checkbox animation
+  - [ ] Tasks: play button wiring (task → focus length → Timer), move to today, empty states
+  - [ ] Activity: today minutes, record block, 7-day chart, session list, stat cells
+  - [ ] Global: flat hairline nav with sliding indicator + task bar strip
+  - [ ] Task schema v2 (`scheduled_at`, `duration_minutes`) + migration
+  - [ ] CI green, commit
+- [ ] Task 4: Animation and micro-interactions
+  - [ ] Tick sweep-in, needle tween, mode transition, breathing Start
+  - [ ] Screen transition, nav spring, list stagger, checkbox draw, strike-through
+  - [ ] Activity bars grow + numbers count up, completion pulse/ripple/haptic/chime
+  - [ ] Reduce-motion variants for every animation
+  - [ ] CI green, commit
+- [ ] Task 5: Scene engine
+  - [ ] `Scene` / `SceneState` / registry / thumbnails
+  - [ ] `SceneView`: one ticker, RepaintBoundary, timestamp-driven p, pause on background
+  - [ ] Scrim, break variant, finale, cross-fade, reduce motion
+  - [ ] Auto quality + 150 particle cap + cached paints
+  - [ ] Scene picker (live thumbnails, random, none) + persistence
+  - [ ] Developer tools behind 5 taps on the version
+  - [ ] Quiet background for Tasks / Activity / Settings
+  - [ ] Placeholder scene + CI green, commit
+- [ ] Task 6: Scene "Melting ice" (الجليد الذائب)
+- [ ] Task 7: Scene "Sun journey" (رحلة الشمس)
+- [ ] Task 8: Scene "Burning candle" (الشمعة)
+- [ ] Task 9: Scene "Growing plant" (النبتة)
+- [ ] Task 10: Scene "Rising tide" (المد)
+- [ ] Task 11: Scene "Moon night" (ليل القمر)
+- [ ] Task 12: Scene "Rain clearing" (انحسار المطر)
+- [ ] Task 13: Scene "Hourglass" (الساعة الرملية)
+- [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
+- [ ] Task 15: Scene "Cooling coffee" (القهوة)
+- [ ] Task 16: Scene "Rocket launch" (الصاروخ)
+- [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
+- [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)
+- [ ] Task 19: Scene "Calligraphy" (الخط العربي)
+- [ ] Task 20: Scene "Solar eclipse" (الكسوف)
+- [ ] Task 21: Scene "Train journey" (القطار)
+- [ ] Task 22: Scene "Aurora" (الشفق القطبي)
+- [ ] Task 23: Scene "Filling glass" (الكأس)
+- [ ] Task 24: Settings and persistence
+  - [ ] Language, appearance, scene, timer defaults, sound/haptics, reduce motion, keep awake
+  - [ ] Reset all data with confirmation
+  - [ ] Persist everything; migrate old settings
+  - [ ] Phase-end + ongoing notification; end timestamp survives background/kill
+  - [ ] CI green, commit
+- [ ] Task 25: App style presets
+  - [ ] Industrial, Paper, Glass, Neon, Block token sets
+  - [ ] 400ms cross-fade on switch; scenes keep their colours
+  - [ ] Picker in Settings
+  - [ ] CI green, commit
+- [ ] Task 26: QA and polish
+  - [ ] Analyze + all tests; timer, restart, RTL widget tests
+  - [ ] 360x640 / large phone, EN/AR, dark/light, font scale 1.3
+  - [ ] Profile heavy scenes; fix dropped frames
+  - [ ] Remove dead code; update README, NOTES, AGENTS, TASKS
+  - [ ] Release build + size report
+  - [ ] CI green, commit
+
+---
+
+## Scene definition of done (applies to Tasks 6–23)
+
+Registered with English + Arabic names; correct at p = 0, 0.25, 0.5, 0.75, 1 and
+at p = 1 after restart; deterministic from the seed; ambient motion while
+running; a finale; a thumbnail; readable text on top in dark and light; no frame
+drops; good in portrait at 360x640 and tall phones; checked with the developer
+scrubber. Break variant is automatic (cooler, slower, shorter finale).
+
+---
+
+# Archive — Phase 1 plan (all completed, kept for history)
+
+Phase 1 ended with `v0.2.0`. The checkboxes below are the original plan and its
+outcomes; the redesign above supersedes the visual brief but not the data,
+timer or release decisions recorded here.
+
 # Pomodoro — Flutter Phase 1 Tasks
 
 Sequential plan for the Flutter rewrite. One task at a time: implement, verify,

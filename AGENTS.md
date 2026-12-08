@@ -1,0 +1,158 @@
+# AGENTS.md — working state for this repository
+
+Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
+context the plan does not carry. If the two disagree, trust this file for facts
+and `TASKS.md` for what to do next, then the git log.
+
+Last updated: 2026-12-08 (start of the 26-task redesign; Task 1 in progress)
+
+---
+
+## 1. Current state
+
+| Item | State |
+| --- | --- |
+| Stack | Flutter 3.50 (stable), Dart 3.4+, Material **for behaviour only**, Riverpod 2, sqflite, shared_preferences, flutter_local_notifications |
+| App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
+| Repository | https://github.com/hassanaljerk/pomodoro (public) |
+| Latest release | `v0.2.0` — arm64 17.6 MB, arm32 15.2 MB, release-signed `CN=Pomodoro` |
+| CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release on tag |
+| Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
+| Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
+| Next step | `TASKS.md` first unchecked item |
+
+Phase 1 (the first 20 tasks, archived in `TASKS.md`) delivered: Flutter
+migration, settings + sheet, SQLite storage, timer engine and controller,
+tasks, activity log, notifications, Android config, signing, split APKs, CI
+release pipeline, docs, and a custom design system. Two checks remain manual
+because there is no device: the notification permission/arrival and installing
+the APK. Phase 1 ended at `v0.2.0`.
+
+## 2. Hard rules
+
+1. **Never change the release keystore password.** The owner set it and wants it
+   kept. Do not propose rotating it; do not re-encrypt the keystore.
+2. **Never commit key material.** `*.jks`, `*.p12`, `*.pem`, `key.properties` are
+   gitignored; the keystore lives outside the repo at `../keys/`.
+3. **One task at a time.** Implement, verify, tick `TASKS.md`, update this file,
+   commit. Never batch tasks.
+4. **Business logic stays out of widgets.** `domain/` and `data/` must not import
+   `flutter/material.dart`.
+5. **No build-time code generation.** No `build_runner`, no Drift. Localisation
+   Dart is produced by `tool/gen_l10n.mjs` from the ARB files and committed.
+6. **Never claim something is verified when it was not.** There is no Flutter SDK
+   in Termux. `flutter analyze` / `flutter test` run only in CI. Say "CI is the
+   compile check", not "it works".
+7. **Material for behaviour, not looks.** Allowed: `MaterialApp`,
+   `showModalBottomSheet`, `AlertDialog`, `TextField`, `MaterialLocalizations`.
+   Forbidden: `Scaffold`, `AppBar`, `Card`, `ElevatedButton`, `TextButton`,
+   `FloatingActionButton`, `SnackBar`, `Switch`, `NavigationBar`, `Dismissible`,
+   `Icons`, Material colours and elevation. Every Material surface is restyled
+   from the tokens (`elevation: 0`, hairline border, our radius and type).
+8. **Scenes are drawn, not shipped.** No image files for backgrounds; all 18
+   scenes are `CustomPainter`s. Fonts are bundled; nothing loads at runtime.
+
+## 3. Environment facts (Termux on Android)
+
+- No Flutter, no Dart, no Java, no Gradle locally. `pkg install openjdk-17`
+  stalled and was abandoned. Node 22 and curl are available.
+- `android/` is **not committed**. CI generates it with
+  `flutter create --platforms=android` then runs `node tool/configure_android.mjs`
+  (label, permissions, signing, minify/shrink, ProGuard, Maven mirror,
+  desugaring).
+- Gradle changes go in that script, never in a checked-in `build.gradle`.
+- The APK reports `minSdkVersion 24`, `targetSdkVersion 36`, `compileSdk 36`,
+  v2-only signing. Read these from the APK with `aapt2 dump badging`, never from
+  a doc.
+- GitHub CLI is authenticated as `hassanaljerk` with `repo` + `workflow` scopes.
+
+## 4. Signing
+
+- Keystore: `../keys/pomodoro-upload.p12` (PKCS12, alias `upload`, `CN=Pomodoro`,
+  RSA 2048, expires 2054), created with `openssl`.
+- Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the build falls back
+  to the debug key so forks still build.
+- CI verifies with `apksigner` and logs the DN.
+
+## 5. CI pitfalls already paid for
+
+| Symptom | Cause | Fix in place |
+| --- | --- | --- |
+| `Unresolved reference 'util'` | Gradle Kotlin DSL binds `java` to the plugin extension | top-level `import java.util.Properties` |
+| `HTTP 429` from Maven Central | shared runner IPs | Google mirror prepended |
+| `Not a signed jar file` | `keytool -printcert -jarfile` cannot read v2/v3 | `apksigner verify --print-certs` |
+| `deprecated_member_use` on `flutter/material.dart` | Flutter 3.50 import rename | per-file `// ignore_for_file: deprecated_member_use`; the durable fix is the `material_ui` rename (deferred) |
+| `pageRouteBuilder` isn't defined | it is on `WidgetsApp`, not `MaterialApp` | use the default `MaterialPageRoute` |
+| `aapt2` reports `minSdkVersion:'24'` | the key is not `sdkVersion` | parse `minSdkVersion`, with a fallback to `aapt` |
+| APK 42 MB | one universal APK | `--split-per-abi` |
+
+## 6. Releasing
+
+```bash
+# bump pubspec.yaml `version:` and AppConstants.appVersion
+git tag v0.3.0 && git push origin v0.3.0
+```
+
+Tag pushes publish; `workflow_dispatch` only produces an artifact. The release
+body is `.github/release-notes.md` rendered with `{{VERSION}}` and
+`{{MIN_ANDROID}}`; `SHA256SUMS.txt` is published next to the APKs.
+
+## 7. Design system (before the redesign)
+
+`docs/design.md` was the Phase 1 brief: dark only, 8pt scale, indigo accent,
+pills, glass panels. The redesign replaces the *look* (4dp radius, hairlines,
+per-mode accent, light theme, skins) but keeps the principles: one accent, one
+filled control per screen, no shadows (except the Block skin), hierarchy by
+opacity, motion only on action or state change.
+
+## 8. Data and state
+
+```
+lib/core/database/app_database.dart    schema v1 (tasks, sessions), FK on
+lib/core/database/database_providers   appDatabase / taskRepository / sessionRepository
+lib/core/clock.dart                    clockProvider — the only place DateTime.now is read
+lib/core/notifications/                NotificationService + Local/Noop
+lib/features/<feature>/{domain,data,application,presentation}
+```
+
+- Riverpod 2 without codegen: `Notifier` for settings and the timer,
+  `AsyncNotifier` for tasks and activity.
+- `TimerEngine` takes `now` on every call and never reads the clock; the
+  controller is the only place that does (`clockProvider`).
+- Widget tests override the repository and notification providers with the fakes
+  in `test/support/fake_repositories.dart`; database tests use
+  `sqflite_common_ffi` against a temp file.
+- A skipped phase is `completed: false` and is never written to the log.
+- Task schema v2 adds `scheduled_at` and `duration_minutes` (Task 3). The
+  migration is additive; old rows get null / 25.
+
+## 9. The 26-task redesign (in flight)
+
+Decisions already taken (details in `NOTES.md`):
+
+- Tokens live in `lib/core/design/app_tokens.dart` and are provided by an
+  `InheritedWidget` (`AppTheme`), not by `Theme.of`, so the accent can tween
+  per mode without rebuilding `MaterialApp`. An `AppAccent` `ThemeExtension`
+  mirrors the accent for Material's own widgets.
+- Localisation: ARB files are the source; `tool/gen_l10n.mjs` emits the Dart
+  (including ICU plurals) and the output is committed, so `analyze` works in CI
+  without a generation step.
+- Fonts bundled in `assets/fonts/`: IBM Plex Sans Arabic 200/300/400/500 (also
+  supplies the Latin face), Amiri (Paper skin + calligraphy), Reem Kufi
+  (Neon/Block headings).
+- Skins change tokens, radii, fonts and background treatment only; layout is
+  identical. Scenes keep their own palettes in every skin.
+- Settings is a full screen pushed from the sliders icon; the timer settings
+  sheet is retired. `PomodoroSettings` grows language, theme, scene, skin,
+  reduce-motion, sound, haptics, keep-awake; the JSON reader stays tolerant.
+- The scene engine computes `p` from timestamps and interpolates between the
+  timer's 1-second snapshots, so a 25-minute phase moves at 60fps and survives
+  pause/restart.
+
+## 10. How to resume
+
+1. Read `TASKS.md`, find the first unchecked item.
+2. Read this file's section 9 and `NOTES.md` for decisions.
+3. Implement only that task, run what can run locally (nothing Dart-specific),
+   push, let CI verify, fix, then tick and commit.
