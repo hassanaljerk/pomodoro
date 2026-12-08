@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 12 committed, CI running)
+Last updated: 2026-12-08 (Task 12 verified)
 
 ---
 
@@ -78,7 +78,8 @@ behind the dial. Task 7 is green at CI run `48011184666`. Task 8 added `BurningC
 (`rising_tide`) and is green at `48014096629`; Task 11 added `MoonNightScene`
 (`moon_night`, seeded stars, crescent moon, hills, finale shooting star) and is
 green at `48014778670`; Task 12 added `RainClearingScene` (`rain_clearing`,
-drops thinning with progress, warm break, puddles, finale ring).
+drops thinning with progress, warm break, puddles, finale ring) and is green
+at `48015912585`.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

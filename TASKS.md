@@ -64,7 +64,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
 - [x] Task 12: Scene "Rain clearing" (انحسار المطر)
   - [x] Seeded drops thinning with progress, warm break from the corner
   - [x] Ground hairline, three puddles, finale drop ring, break dry
-  - [x] Registered in the scene list; CI run pending
+  - [x] CI green, commit (run 48015912585)
 - [ ] Task 13: Scene "Hourglass" (الساعة الرملية)
 - [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
 - [ ] Task 15: Scene "Cooling coffee" (القهوة)
