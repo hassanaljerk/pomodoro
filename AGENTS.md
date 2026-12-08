@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 19 committed, CI running)
+Last updated: 2026-12-08 (Task 19 verified)
 
 ---
 
@@ -91,7 +91,9 @@ trail walked by arc length, summit flag) and is green at `48023956812`;
 Task 18 added `FirefliesJarScene` (`fireflies_jar`, seeded swarm in a jar)
 and is green at `48025512389` (first run failed on `drawCircle` being handed a
 `Color` instead of a `Paint`). Task 19 added `CalligraphyScene`
-(`calligraphy`, tapered ribbon written along a cubic spine).
+(`calligraphy`, tapered ribbon written along a cubic spine) and is green at
+`48027164471` (first run failed: `PathMetrics` is not re-exported by
+`flutter/widgets`).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

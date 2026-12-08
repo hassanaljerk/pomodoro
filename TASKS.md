@@ -99,6 +99,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Cubic spine sampled with PathMetrics into a tapered ribbon
   - [x] The stroke is written by progress; a nib sits at the tip
   - [x] Ruled baseline, the dot lands at the end, finale ring, break complete
+  - [x] CI green, commit (run 48027164471)
 - [ ] Task 20: Scene "Solar eclipse" (الكسوف)
 - [ ] Task 21: Scene "Train journey" (القطار)
 - [ ] Task 22: Scene "Aurora" (الشفق القطبي)
