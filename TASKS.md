@@ -81,6 +81,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Finale wisp, break = cold and still
   - [x] CI green, commit (run 48019108647)
 - [ ] Task 16: Scene "Rocket launch" (الصاروخ)
+  - [x] Pad, hairline legs, fixed tower with rungs, altitude ticks
+  - [x] Two-layer plume with a clock-driven flicker, trail back to the pad
+  - [x] Finned body and nose cone, finale shock ring, break = cold on the pad
 - [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
 - [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)
 - [ ] Task 19: Scene "Calligraphy" (الخط العربي)

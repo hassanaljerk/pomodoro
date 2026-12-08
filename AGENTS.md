@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 15 verified)
+Last updated: 2026-12-08 (Task 16 committed, CI running)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 15 verified)
 | CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 16, Rocket launch) |
+| Next step | `TASKS.md` first unchecked item (Task 17, Mountain hike) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -84,7 +84,8 @@ cone pile, thread, hairline frame) and is green at `48017028182`; Task 14 added 
 (`snowy_village`, hill with five seeded houses, lit windows, smoke, drifting
 snow) and is green at `48018190106`; Task 15 added `CoolingCoffeeScene`
 (`cooling_coffee`, top-down cup, steam thinning with progress) and is green
-at `48019108647`.
+at `48019108647`; Task 16 added `RocketLaunchScene` (`rocket_launch`,
+pad and tower fixed, rocket climbing, flickering plume).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
