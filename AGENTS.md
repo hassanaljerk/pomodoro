@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (start of the 26-task redesign; Task 1 in progress)
+Last updated: 2026-12-08 (Task 1 done; Task 2 next)
 
 ---
 
@@ -19,7 +19,12 @@ Last updated: 2026-12-08 (start of the 26-task redesign; Task 1 in progress)
 | CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item |
+| Next step | `TASKS.md` first unchecked item (Task 2, Arabic + RTL) |
+
+Redesign progress: Task 1 done — tokens (`app_tokens.dart`), theme scope
+(`app_theme.dart`), settings screen skeleton, fonts bundled, CI run
+`47987049215` green. The old screens still use `AppColors`; they are replaced
+in Task 3, so their light-mode colours are transitional.
 
 Phase 1 (the first 20 tasks, archived in `TASKS.md`) delivered: Flutter
 migration, settings + sheet, SQLite storage, timer engine and controller,

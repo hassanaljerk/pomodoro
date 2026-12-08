@@ -11,13 +11,13 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
 
 ## Checklist
 
-- [ ] Task 1: Foundation
-  - [ ] Colour tokens (dark/light), spacing 4dp, radii, type scale, motion tokens
-  - [ ] `AppTheme` scope + `AppAccent` ThemeExtension + 500ms accent tween
-  - [ ] Migrate shell and shared widgets to tokens; layout unchanged
-  - [ ] Settings screen skeleton behind the sliders icon (Language, Appearance, Scene, Timer, Sound and haptics, Accessibility)
-  - [ ] `NOTES.md` with the design and engineering decisions
-  - [ ] CI green, commit
+- [x] Task 1: Foundation
+  - [x] Colour tokens (dark/light), spacing 4dp, radii, type scale, motion tokens
+  - [x] `AppTheme` scope + `AppAccent` ThemeExtension + 500ms accent tween
+  - [x] Migrate shell and shared widgets to tokens; layout unchanged
+  - [x] Settings screen skeleton behind the sliders icon (Language, Appearance, Scene, Timer, Sound and haptics, Accessibility)
+  - [x] `NOTES.md` with the design and engineering decisions
+  - [x] CI green, commit (run 47987049215)
 - [ ] Task 2: Arabic language and RTL
   - [ ] Add `flutter_localizations` + `intl`; ARB `app_en.arb` / `app_ar.arb`
   - [ ] Localisation generator (`tool/gen_l10n.mjs`) and committed Dart output
