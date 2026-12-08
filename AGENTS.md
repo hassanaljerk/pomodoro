@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 5 done; Task 6 next)
+Last updated: 2026-12-08 (Task 6 done; Task 7 next)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 5 done; Task 6 next)
 | CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 6, Melting ice) |
+| Next step | `TASKS.md` first unchecked item (Task 7, Sun journey) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -65,6 +65,12 @@ lives in Settings (live thumbnails, None, Random-per-day); five taps on the
 version reveal quality, a progress scrubber and a finale button.
 `PomodoroSettings.sceneQuality` was added (persisted, tolerant reader). Task 5
 is green at CI run `48009422579` (90 tests).
+
+Task 6 added the first real scene, `MeltingIceScene` (`melting_ice`), and the
+scene test now paints every registered scene at five progresses, both phases,
+five skins and two brightnesses — so Tasks 7–23 only need the scene and its
+registry line. Scenes stage their subject in the lower half: the dial owns the
+centre of the screen.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
