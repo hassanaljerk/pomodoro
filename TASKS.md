@@ -43,7 +43,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Activity bars grow + numbers count up, completion beat/haptic/chime
   - [x] Reduce-motion variants for every animation
   - [x] CI green, commit (run 48007759755)
-- [ ] Task 5: Scene engine
+- [x] Task 5: Scene engine
   - [x] `Scene` / `SceneState` / `SceneCache` / registry / thumbnails
   - [x] `SceneView`: one ticker, RepaintBoundary, timestamp-driven p, pause on background
   - [x] Scrim, break variant, finale, cross-fade, reduce motion
@@ -51,7 +51,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Scene picker (live thumbnails, random, none) + persistence
   - [x] Developer tools behind 5 taps on the version
   - [x] Quiet background for Tasks / Activity / Settings
-  - [ ] Placeholder scene + CI green, commit
+  - [x] Placeholder scene + CI green, commit (run 48009422579)
 - [ ] Task 6: Scene "Melting ice" (الجليد الذائب)
 - [ ] Task 7: Scene "Sun journey" (رحلة الشمس)
 - [ ] Task 8: Scene "Burning candle" (الشمعة)

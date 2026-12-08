@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 5 in flight; awaiting CI)
+Last updated: 2026-12-08 (Task 5 done; Task 6 next)
 
 ---
 
@@ -16,10 +16,10 @@ Last updated: 2026-12-08 (Task 5 in flight; awaiting CI)
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.2.0` — arm64 17.6 MB, arm32 15.2 MB, release-signed `CN=Pomodoro` |
-| CI | `analyze` → `test` (79 tests) → `build apk --release --split-per-abi` → release on tag |
+| CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 5, awaiting CI; then Task 6, Melting ice) |
+| Next step | `TASKS.md` first unchecked item (Task 6, Melting ice) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -63,7 +63,8 @@ unknown or unregistered id draws `PlaceholderScene`. The scene shows only on the
 timer tab; tasks, activity and settings keep the skin background. The picker
 lives in Settings (live thumbnails, None, Random-per-day); five taps on the
 version reveal quality, a progress scrubber and a finale button.
-`PomodoroSettings.sceneQuality` was added (persisted, tolerant reader).
+`PomodoroSettings.sceneQuality` was added (persisted, tolerant reader). Task 5
+is green at CI run `48009422579` (90 tests).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
