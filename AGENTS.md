@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (all 26 tasks done, CI 48042828780 green)
+Last updated: 2026-12-08 (v0.3.0 released; all 26 tasks done)
 
 ---
 
@@ -15,11 +15,11 @@ Last updated: 2026-12-08 (all 26 tasks done, CI 48042828780 green)
 | Stack | Flutter 3.50 (stable), Dart 3.4+, Material **for behaviour only**, Riverpod 2, sqflite, shared_preferences, flutter_local_notifications |
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
-| Latest release | `v0.2.0` (Phase 1). `v0.3.0` is built and ready to tag: arm64 18.4 MB, arm32 16.3 MB |
+| Latest release | `v0.3.0` (published 2026-12-08, CI `48047828640`) — arm64 18.4 MiB, arm32 16.3 MiB, signed `CN=Pomodoro` |
 | CI | `analyze` → `test` (135 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | Tag `v0.3.0` (needs the owner: it publishes a release), then an on-device pass |
+| Next step | On-device pass: notification permission + arrival, ongoing countdown, motion at 60 Hz. Nothing else is open. |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
