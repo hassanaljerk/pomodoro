@@ -1,6 +1,7 @@
 import 'package:pomodoro/features/scenes/domain/scene.dart';
 import 'package:pomodoro/features/scenes/scenes/burning_candle_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/cooling_coffee_scene.dart';
+import 'package:pomodoro/features/scenes/scenes/fireflies_jar_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/growing_plant_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/hourglass_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/melting_ice_scene.dart';
@@ -41,6 +42,7 @@ abstract final class SceneRegistry {
     CoolingCoffeeScene(),
     RocketLaunchScene(),
     MountainHikeScene(),
+    FirefliesJarScene(),
   ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene

@@ -91,6 +91,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Walker dot with halo, summit flag, drifting clouds, finale ring
   - [x] CI green, commit (run 48023956812)
 - [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)
+  - [x] Glass jar with a lid, one wall highlight, shelf hairline
+  - [x] Seeded swarm with per-fly orbit, speed and blink, energy follows the phase
+  - [x] Finale gathers the swarm, break dims it; fewer flies on the low tier
 - [ ] Task 19: Scene "Calligraphy" (الخط العربي)
 - [ ] Task 20: Scene "Solar eclipse" (الكسوف)
 - [ ] Task 21: Scene "Train journey" (القطار)
