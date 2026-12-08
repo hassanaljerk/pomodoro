@@ -60,7 +60,7 @@ class PillNav extends StatelessWidget {
             Positioned.fill(
               child: AnimatedAlign(
                 duration: AppMotion.base,
-                curve: AppMotion.ease,
+                curve: AppMotion.spring,
                 alignment: AlignmentDirectional(x, 0),
                 child: FractionallySizedBox(
                   widthFactor: 1 / count,

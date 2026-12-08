@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 3 done; Task 4 next)
+Last updated: 2026-12-08 (Task 4 in flight; awaiting CI)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 3 done; Task 4 next)
 | CI | `analyze` → `test` (79 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 4, animations) |
+| Next step | `TASKS.md` first unchecked item (Task 4, awaiting CI) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -38,6 +38,16 @@ full-bleed hairline strip with a sliding 3dp indicator. Tasks gained
 test in `test/core/database_test.dart`). `glass_text_field.dart`,
 `glass_panel.dart` and `ring_progress.dart` were deleted. Task 3 is green at
 CI run `48006471262` (79 tests).
+
+Task 4 added the motion layer. `TickDial` sweeps its sixty ticks in on mount and
+after a reset, and beats once per completed phase; `AppButton` can breathe
+(three cycles, then still); the tab switch cross-fades the incoming tab; the nav
+indicator springs; task rows stagger in and their strike-through fades; activity
+bars grow and the numbers count up. Reduced motion comes from
+`AppThemeData.reduceMotion` (`context.motion(duration)`), so no screen reads the
+settings provider for it. Phase completion plays a medium haptic and the system
+alert tone behind the sound/haptics settings, best-effort with a caught error.
+Nothing animates forever, and no animation uses a `Timer`.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

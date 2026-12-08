@@ -38,10 +38,10 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Task schema v2 (`scheduled_at`, `duration_minutes`) + migration test
   - [x] CI green, commit (run 48006471262)
 - [ ] Task 4: Animation and micro-interactions
-  - [ ] Tick sweep-in, needle tween, mode transition, breathing Start
-  - [ ] Screen transition, nav spring, list stagger, checkbox draw, strike-through
-  - [ ] Activity bars grow + numbers count up, completion pulse/ripple/haptic/chime
-  - [ ] Reduce-motion variants for every animation
+  - [x] Tick sweep-in, needle tween, mode transition, breathing Start
+  - [x] Screen transition, nav spring, list stagger, checkbox draw, strike-through
+  - [x] Activity bars grow + numbers count up, completion beat/haptic/chime
+  - [x] Reduce-motion variants for every animation
   - [ ] CI green, commit
 - [ ] Task 5: Scene engine
   - [ ] `Scene` / `SceneState` / registry / thumbnails

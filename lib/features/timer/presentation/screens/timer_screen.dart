@@ -120,6 +120,7 @@ class TimerScreen extends ConsumerWidget {
                       size: side,
                       isRunning: timer.isRunning,
                       reduceMotion: settings.reduceMotion,
+                      pulse: timer.completionPulse,
                       child: _DialFace(
                         timer: timer,
                         taskTitle: linked?.title,
@@ -152,6 +153,7 @@ class TimerScreen extends ConsumerWidget {
                 child: AppButton(
                   key: const ValueKey<String>('timer-toggle'),
                   label: _actionLabel(l10n, timer),
+                  breathing: timer.isFresh && !timer.isRunning,
                   onTap: () => ref.read(timerProvider.notifier).toggle(),
                 ),
               ),

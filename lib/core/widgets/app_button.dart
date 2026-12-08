@@ -14,18 +14,23 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
+    this.breathing = false,
   });
 
   final String label;
   final VoidCallback? onTap;
   final AppIconType? icon;
 
+  /// A slow breath while the timer is idle, so the one filled control invites
+  /// a tap without a shadow or a glow.
+  final bool breathing;
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final AppType type = context.type;
 
-    return Semantics(
+    final Widget button = Semantics(
       button: true,
       label: label,
       child: Pressable(
@@ -70,6 +75,57 @@ class AppButton extends StatelessWidget {
         ),
       ),
     );
+
+    if (!breathing || context.reduceMotion) return button;
+    return _Breathing(child: button);
+  }
+}
+
+/// Scales its child between 1 and 1.015 on a 2.6s cycle.
+class _Breathing extends StatefulWidget {
+  const _Breathing({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Breathing> createState() => _BreathingState();
+}
+
+class _BreathingState extends State<_Breathing>
+    with SingleTickerProviderStateMixin {
+  // Three breaths, then still. An endless animation would keep the whole app
+  // from ever going quiet (and would never settle in a widget test).
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 5200),
+  )..forward();
+
+  late final Animation<double> _scale = TweenSequence<double>(
+    <TweenSequenceItem<double>>[
+      for (int i = 0; i < 3; i++) ...<TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 1, end: 1.015)
+              .chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 1,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 1.015, end: 1)
+              .chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 1,
+        ),
+      ],
+    ],
+  ).animate(_controller);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(scale: _scale, child: widget.child);
   }
 }
 

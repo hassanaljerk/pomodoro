@@ -48,9 +48,8 @@ class ActivityScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(
-                '${stats.todayFocus.inMinutes}',
-                textDirection: TextDirection.ltr,
+              _CountUp(
+                value: stats.todayFocus.inMinutes,
                 style: type.display.copyWith(
                   fontSize: 84,
                   height: 0.95,
@@ -71,7 +70,7 @@ class ActivityScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               _Cell(
-                value: '${stats.totalSessions}',
+                value: stats.totalSessions,
                 label: l10n.allTime,
               ),
               const _CellDivider(),
@@ -82,7 +81,7 @@ class ActivityScreen extends ConsumerWidget {
                 label: l10n.bestDay,
               ),
               const _CellDivider(),
-              _Cell(value: '${stats.streak}', label: l10n.dayStreak),
+              _Cell(value: stats.streak, label: l10n.dayStreak),
             ],
           ),
           const SizedBox(height: AppSpacing.s5),
@@ -116,7 +115,8 @@ class ActivityScreen extends ConsumerWidget {
 class _Cell extends StatelessWidget {
   const _Cell({required this.value, required this.label});
 
-  final String value;
+  /// A number counts up; anything else (a duration, a dash) is printed as is.
+  final Object value;
   final String label;
 
   @override
@@ -128,16 +128,30 @@ class _Cell extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: type.title.copyWith(
-              fontSize: 22,
-              color: t.ink,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          if (value is int)
+            _CountUp(
+              value: value as int,
+              style: type.title.copyWith(
+                fontSize: 22,
+                color: t.ink,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
+            )
+          else
+            Text(
+              value.toString(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.title.copyWith(
+                fontSize: 22,
+                color: t.ink,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 2),
           Text(
             label,
@@ -189,17 +203,25 @@ class _WeekChart extends StatelessWidget {
       children: <Widget>[
         SizedBox(
           height: 84,
-          child: CustomPaint(
-            painter: _WeekPainter(
-              values: <int>[
-                for (final DaySummary day in week) day.focus.inMinutes,
-              ],
-              record: record.inMinutes,
-              barColor: t.tickOff,
-              todayColor: t.accent,
-              recordColor: t.muted.withValues(alpha: 0.55),
-              flip: rtl,
-            ),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: 1),
+            duration: context.motion(const Duration(milliseconds: 700)),
+            curve: Curves.easeOutCubic,
+            builder: (BuildContext context, double grow, Widget? child) {
+              return CustomPaint(
+                painter: _WeekPainter(
+                  values: <int>[
+                    for (final DaySummary day in week) day.focus.inMinutes,
+                  ],
+                  record: record.inMinutes,
+                  barColor: t.tickOff,
+                  todayColor: t.accent,
+                  recordColor: t.muted.withValues(alpha: 0.55),
+                  flip: rtl,
+                  grow: grow,
+                ),
+              );
+            },
           ),
         ),
         const SizedBox(height: AppSpacing.s1),
@@ -232,6 +254,7 @@ class _WeekPainter extends CustomPainter {
     required this.todayColor,
     required this.recordColor,
     required this.flip,
+    required this.grow,
   });
 
   final List<int> values;
@@ -240,6 +263,9 @@ class _WeekPainter extends CustomPainter {
   final Color todayColor;
   final Color recordColor;
   final bool flip;
+
+  /// 0 draws nothing, 1 draws every bar; each bar starts a beat after the last.
+  final double grow;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -258,7 +284,11 @@ class _WeekPainter extends CustomPainter {
       final int index = flip ? values.length - 1 - i : i;
       final bool isToday = index == values.length - 1;
       final double ratio = values[index] / peak;
-      final double height = values[index] == 0 ? 1.5 : (ratio * size.height);
+      final double shown =
+          ((grow - index * 0.05) / 0.7).clamp(0.0, 1.0).toDouble();
+      final double height = values[index] == 0
+          ? 1.5 * shown
+          : (ratio * size.height * shown);
 
       bar.color = isToday && values[index] > 0 ? todayColor : barColor;
 
@@ -291,6 +321,7 @@ class _WeekPainter extends CustomPainter {
   bool shouldRepaint(_WeekPainter old) {
     return old.record != record ||
         old.flip != flip ||
+        old.grow != grow ||
         old.barColor != barColor ||
         old.todayColor != todayColor ||
         old.recordColor != recordColor ||
@@ -396,6 +427,32 @@ class _EmptyHistory extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A number that counts up from zero on first build.
+class _CountUp extends StatelessWidget {
+  const _CountUp({required this.value, required this.style});
+
+  final int value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: value.toDouble()),
+      duration: context.motion(const Duration(milliseconds: 700)),
+      curve: Curves.easeOutCubic,
+      builder: (BuildContext context, double v, Widget? child) {
+        return Text(
+          '${v.round()}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textDirection: TextDirection.ltr,
+          style: style,
+        );
+      },
     );
   }
 }

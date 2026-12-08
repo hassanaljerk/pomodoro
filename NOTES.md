@@ -97,6 +97,31 @@ token-based controls and no test referenced them.
 the segmented control and the task chip, so a short screen shrinks the dial
 instead of overflowing the column.
 
+## 2026-12-08 — Task 4 motion decisions
+
+**Nothing animates forever.** The Start button breathes three times and then
+stays still, and the tick sweep runs once per mount or reset. An endless loop
+would keep the app from ever going quiet, would burn a frame budget for nothing,
+and would make `pumpAndSettle` in a widget test hang. Every animation in the app
+is now a one-shot that finishes.
+
+**Stagger without timers.** Row delays are `Interval`s on a single tween
+(`_Stagger`), not `Future.delayed`. A pending `Timer` outlives the widget and
+fails widget tests at teardown; an `Interval` cannot.
+
+**Reduced motion is read from the theme scope.** `AppThemeData.reduceMotion`
+comes from the settings, so a widget calls `context.motion(duration)` instead of
+reading `settingsProvider`; only the app root touches the setting.
+
+**Tab switches animate the incoming tab only.** The stack stays an
+`IndexedStack`, so scroll positions survive; a 250ms fade plus a 14dp nudge in
+the direction of travel is enough to read as a change of place.
+
+**Completion is a beat, not a ripple.** One 3.5% scale beat of the dial plus a
+medium haptic and the system alert tone (both behind their settings). Feedback
+is best-effort and wrapped: a missing platform channel must never take a
+finished phase down with it.
+
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

@@ -516,15 +516,18 @@ class _TaskList extends StatelessWidget {
         }
       }
       children.add(
-        _TaskRow(
-          key: ValueKey<String>('task-${task.id ?? task.title}'),
-          task: task,
-          showDate: tab == _TaskTab.overdue,
-          onStart: () => onStart(task),
-          onToggle: () => onToggle(task),
-          onRemove: () => onRemove(task),
-          onRename: () => onRename(task),
-          onMoveToToday: () => onMoveToToday(task),
+        _Stagger(
+          index: children.length,
+          child: _TaskRow(
+            key: ValueKey<String>('task-${task.id ?? task.title}'),
+            task: task,
+            showDate: tab == _TaskTab.overdue,
+            onStart: () => onStart(task),
+            onToggle: () => onToggle(task),
+            onRemove: () => onRemove(task),
+            onRename: () => onRename(task),
+            onMoveToToday: () => onMoveToToday(task),
+          ),
         ),
       );
     }
@@ -625,16 +628,24 @@ class _TaskRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
-                      task.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    // The strike fades in through the decoration colour; a
+                    // plain Text would swap it on in one frame.
+                    AnimatedDefaultTextStyle(
+                      duration: context.motion(AppMotion.base),
+                      curve: AppMotion.ease,
                       style: type.body.copyWith(
                         color: task.completed ? t.muted : t.ink,
                         decoration: task.completed
                             ? TextDecoration.lineThrough
-                            : null,
-                        decorationColor: t.tickOff,
+                            : TextDecoration.none,
+                        decorationColor: task.completed
+                            ? t.muted
+                            : const Color(0x00000000),
+                      ),
+                      child: Text(
+                        task.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1027,6 +1038,40 @@ class _DialogAction extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Fades and lifts a row in, each one a beat after the one above it.
+///
+/// The delay is an [Interval] on a single tween rather than a timer, so no
+/// pending timer can outlive the widget.
+class _Stagger extends StatelessWidget {
+  const _Stagger({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final int step = index.clamp(0, 8);
+    final int total = 260 + step * 60;
+    final double delay = (step * 60) / total;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: context.motion(Duration(milliseconds: total)),
+      curve: Interval(delay, 1, curve: Curves.easeOutCubic),
+      builder: (BuildContext context, double t, Widget? child) {
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
     );
   }
 }

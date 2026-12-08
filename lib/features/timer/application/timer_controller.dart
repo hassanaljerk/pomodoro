@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/clock.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
@@ -34,6 +37,7 @@ class TimerController extends Notifier<TimerState> {
   Timer? _ticker;
   bool _disposed = false;
   bool _permissionRequested = false;
+  int _pulse = 0;
 
   DateTime _now() => ref.read(clockProvider)();
 
@@ -98,6 +102,7 @@ class TimerController extends Notifier<TimerState> {
       phaseLength: _engine.phaseLength,
       cyclePosition: _engine.cyclePosition,
       taskId: _engine.taskId,
+      completionPulse: _pulse,
     );
   }
 
@@ -167,8 +172,35 @@ class TimerController extends Notifier<TimerState> {
     state = _snapshot();
   }
 
+  /// A short vibration and the system alert tone, each behind its setting.
+  ///
+  /// Best effort: headless tests and desktop have no platform channel, and a
+  /// missing channel must never take a finished phase down with it.
+  void _playFeedback() {
+    final PomodoroSettings settings = ref.read(settingsProvider);
+    if (!settings.hapticsEnabled && !settings.soundEnabled) return;
+
+    unawaited(() async {
+      try {
+        if (settings.hapticsEnabled) {
+          await HapticFeedback.mediumImpact();
+        }
+        if (settings.soundEnabled) {
+          await SystemSound.play(SystemSoundType.alert);
+        }
+      } catch (error) {
+        debugPrint('phase feedback unavailable: $error');
+      }
+    }());
+  }
+
   Future<void> _handleFinished(CompletedPhase finished) async {
     if (!finished.completed) return;
+
+    // The dial beats once and the phone answers in the hand.
+    _pulse += 1;
+    if (!_disposed) state = _snapshot();
+    _playFeedback();
 
     final bool isFocus = finished.type == SessionType.focus;
 

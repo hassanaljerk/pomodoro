@@ -114,11 +114,16 @@ class AppThemeData {
     required this.tokens,
     required this.type,
     required this.arabic,
+    this.reduceMotion = false,
   });
 
   final AppTokens tokens;
   final AppType type;
   final bool arabic;
+
+  /// The user's `reduce motion` setting, exposed to every widget so no screen
+  /// has to read the settings provider just to slow an animation down.
+  final bool reduceMotion;
 }
 
 /// Provides [AppThemeData] to the tree.
@@ -141,7 +146,8 @@ class AppThemeScope extends InheritedWidget {
   @override
   bool updateShouldNotify(AppThemeScope oldWidget) {
     return oldWidget.data.tokens != data.tokens ||
-        oldWidget.data.arabic != data.arabic;
+        oldWidget.data.arabic != data.arabic ||
+        oldWidget.data.reduceMotion != data.reduceMotion;
   }
 }
 
@@ -153,6 +159,11 @@ extension AppThemeX on BuildContext {
   AppType get type => app.type;
 
   bool get isArabic => app.arabic;
+
+  bool get reduceMotion => app.reduceMotion;
+
+  /// A duration that collapses to zero under reduced motion.
+  Duration motion(Duration value) => AppMotion.respect(value, reduceMotion);
 }
 
 /// Tweens every token change (mode accent, light/dark, skin) over 500ms.
@@ -226,6 +237,7 @@ class _AnimatedAppThemeState extends State<AnimatedAppTheme>
             tokens: tokens,
             type: AppType(tokens, arabic: widget.arabic),
             arabic: widget.arabic,
+            reduceMotion: widget.reduceMotion,
           ),
           child: child!,
         );

@@ -10,6 +10,7 @@ class TimerState {
     required this.phaseLength,
     required this.cyclePosition,
     this.taskId,
+    this.completionPulse = 0,
   });
 
   final SessionType phase;
@@ -21,6 +22,10 @@ class TimerState {
   final int cyclePosition;
 
   final int? taskId;
+
+  /// Bumped once per completed phase, so the dial can beat exactly once
+  /// without the UI having to diff the clock.
+  final int completionPulse;
 
   bool get isRunning => status == TimerStatus.running;
 
