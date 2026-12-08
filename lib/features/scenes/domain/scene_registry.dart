@@ -1,4 +1,5 @@
 import 'package:pomodoro/features/scenes/domain/scene.dart';
+import 'package:pomodoro/features/scenes/scenes/aurora_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/burning_candle_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/calligraphy_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/cooling_coffee_scene.dart';
@@ -49,6 +50,7 @@ abstract final class SceneRegistry {
     CalligraphyScene(),
     SolarEclipseScene(),
     TrainJourneyScene(),
+    AuroraScene(),
   ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene
