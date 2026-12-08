@@ -1,0 +1,46 @@
+import 'package:flutter/widgets.dart';
+import 'package:pomodoro/features/scenes/domain/scene.dart';
+import 'package:pomodoro/features/scenes/scenes/placeholder_scene.dart';
+import 'package:pomodoro/l10n/l10n.dart';
+
+/// Every scene the app knows about, in picker order.
+///
+/// Tasks 6–23 append one scene each. Adding a scene means adding one const
+/// instance here and nothing else: the picker, the layer and the tests all read
+/// this list.
+abstract final class SceneRegistry {
+  /// Stored in settings for "a different one each session".
+  static const String randomId = 'random';
+
+  /// Stored in settings for "no scene".
+  static const String noneId = 'none';
+
+  /// Tasks 6–23 append one entry each. The picker and the layer read this
+  /// list, so adding a scene is a one-line change.
+  static const List<Scene> all = <Scene>[];
+
+  /// Shown when the stored id is unknown (or not written yet): a calm scene
+  /// that costs almost nothing, so a fresh install is never a flat colour.
+  static const Scene fallback = PlaceholderScene();
+
+  static Scene? byId(String? id) {
+    if (id == null || id.isEmpty) return null;
+    for (final Scene scene in all) {
+      if (scene.id == id) return scene;
+    }
+    return null;
+  }
+
+  /// A stable pick for the day, so "random" is not a strobe on every rebuild.
+  static Scene? forDay(DateTime day) {
+    if (all.isEmpty) return null;
+    return all[(day.year * 373 + day.month * 31 + day.day) % all.length];
+  }
+
+  /// The label for a stored id, used by the settings row.
+  static String labelFor(String id, AppLocalizations l10n) {
+    if (id == noneId) return l10n.noScene;
+    if (id == randomId) return l10n.randomScene;
+    return byId(id)?.name(l10n) ?? l10n.noScene;
+  }
+}

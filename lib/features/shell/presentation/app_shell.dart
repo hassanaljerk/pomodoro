@@ -4,6 +4,7 @@ import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/widgets/app_background.dart';
 import 'package:pomodoro/core/widgets/pill_nav.dart';
+import 'package:pomodoro/features/scenes/presentation/scene_layer.dart';
 import 'package:pomodoro/features/activity_log/presentation/screens/activity_screen.dart';
 import 'package:pomodoro/features/shell/application/shell_providers.dart';
 import 'package:pomodoro/features/tasks/presentation/screens/tasks_screen.dart';
@@ -24,26 +25,35 @@ class AppShell extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
 
     return AppBackground(
-      child: Column(
+      child: Stack(
         children: <Widget>[
-          Expanded(
-            child: SafeArea(
-              bottom: false,
-              child: _TabSwitcher(
-                index: index,
-                children: const <Widget>[
-                  TimerScreen(),
-                  TasksScreen(),
-                  ActivityScreen(),
-                ],
-              ),
+          // The living background belongs to the dial only; the lists and the
+          // settings keep the quiet skin background.
+          Positioned.fill(child: SceneLayer(visible: index == 0)),
+          Positioned.fill(
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: SafeArea(
+                    bottom: false,
+                    child: _TabSwitcher(
+                      index: index,
+                      children: const <Widget>[
+                        TimerScreen(),
+                        TasksScreen(),
+                        ActivityScreen(),
+                      ],
+                    ),
+                  ),
+                ),
+                PillNav(
+                  index: index,
+                  labels: <String>[l10n.timer, l10n.tasks, l10n.activity],
+                  onChanged: (int value) =>
+                      ref.read(selectedTabProvider.notifier).select(value),
+                ),
+              ],
             ),
-          ),
-          PillNav(
-            index: index,
-            labels: <String>[l10n.timer, l10n.tasks, l10n.activity],
-            onChanged: (int value) =>
-                ref.read(selectedTabProvider.notifier).select(value),
           ),
         ],
       ),

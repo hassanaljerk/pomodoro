@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 4 done; Task 5 next)
+Last updated: 2026-12-08 (Task 5 in flight; awaiting CI)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 4 done; Task 5 next)
 | CI | `analyze` → `test` (79 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 5, scene engine) |
+| Next step | `TASKS.md` first unchecked item (Task 5, awaiting CI; then Task 6, Melting ice) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -49,6 +49,21 @@ settings provider for it. Phase completion plays a medium haptic and the system
 alert tone behind the sound/haptics settings, best-effort with a caught error.
 Nothing animates forever, and no animation uses a `Timer`. Task 4 is green at
 CI run `48007759755` (79 tests, no new tests: motion is visual).
+
+Task 5 added the scene engine in `lib/features/scenes/`. A scene is a pure
+`paint(canvas, size, state, cache)`; `SceneState` carries progress, phase,
+tokens, quality, reduce motion and a seed, so scenes never touch a provider.
+`SceneView` owns one ticker and one `RepaintBoundary`, interpolates the timer's
+one-second progress through a `ValueNotifier` wired to `CustomPainter.repaint`,
+stops when backgrounded or paused, and cross-fades between scenes.
+`SceneCache` is cleared on size or token changes. `SceneQualityController`
+drops from high to low after sustained slow frames unless a tier is forced.
+`SceneRegistry.all` is still empty: Tasks 6–23 append one scene each, and an
+unknown or unregistered id draws `PlaceholderScene`. The scene shows only on the
+timer tab; tasks, activity and settings keep the skin background. The picker
+lives in Settings (live thumbnails, None, Random-per-day); five taps on the
+version reveal quality, a progress scrubber and a finale button.
+`PomodoroSettings.sceneQuality` was added (persisted, tolerant reader).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

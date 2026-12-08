@@ -5,6 +5,7 @@ import 'package:pomodoro/app.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
 import 'package:pomodoro/core/notifications/notification_providers.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
+import 'package:pomodoro/features/scenes/presentation/scene_view.dart';
 
 import 'support/fake_repositories.dart';
 
@@ -38,6 +39,14 @@ void main() {
     expect(find.text('Focus'), findsWidgets);
     expect(find.text('Start'), findsOneWidget);
     expect(find.text('No task selected'), findsOneWidget);
+  });
+
+  testWidgets('the timer tab paints the scene behind the dial',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(buildApp());
+
+    expect(find.byType(SceneView), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the bottom bar switches tabs', (WidgetTester tester) async {

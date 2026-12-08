@@ -122,6 +122,41 @@ medium haptic and the system alert tone (both behind their settings). Feedback
 is best-effort and wrapped: a missing platform channel must never take a
 finished phase down with it.
 
+## 2026-12-08 — scene engine decisions
+
+**A scene is a pure paint function.** `Scene.paint(canvas, size, state, cache)`
+and nothing else: no providers, no controllers, no clocks. Everything a scene
+may know arrives in `SceneState` (progress, phase, tokens, quality, reduce
+motion, seed). That is what lets 18 scenes be tested by painting them offscreen
+at five progress values in two skins.
+
+**The engine interpolates, the scene does not.** The timer only reports progress
+once a second; `SceneView` keeps a `ValueNotifier` and walks it linearly between
+snapshots on its own ticker, and the painter is subscribed to that notifier
+through `CustomPainter.repaint`. A frame repaints a canvas and rebuilds no
+widgets.
+
+**One ticker, and only while it matters.** The ticker runs when the timer runs,
+the app is resumed and motion is allowed; otherwise the scene holds a still
+frame. Backgrounded means stopped, not slowed.
+
+**Cached paints are part of the contract.** `SceneCache` survives between frames
+and is cleared when the canvas size or the tokens change, so scenes can keep
+paths, gradients and seeded layouts without leaking state across a skin change.
+
+**Quality has two tiers and a budget.** High allows 150 particles, low 48. In
+`auto`, the view feeds its own frame deltas to `SceneQualityController`, which
+steps down after ~1.5s of frames over 22ms. A forced tier ignores the meter.
+
+**Unknown scene ids fall back, they do not break.** A stored id with no scene
+draws `PlaceholderScene` (a disc sinking to a hairline horizon), so an old
+setting or a scene added later never leaves a blank screen. `none` and `random`
+are reserved ids, not scenes, and are not in the picker.
+
+**Developer tools are five taps on the version.** Quality override, a progress
+scrubber and a finale button; they write through the normal settings and a
+debug-only provider, so nothing in the app has a second code path.
+
 ## 2026-12-08 — open items
 
 - On-device checks from Phase 1 (notification, install) are still manual.

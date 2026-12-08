@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/design/app_skin.dart';
+import 'package:pomodoro/features/scenes/domain/scene_quality.dart';
 import 'package:pomodoro/features/settings/data/prefs_settings_repository.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
@@ -65,6 +66,9 @@ class SettingsController extends Notifier<PomodoroSettings> {
 
   Future<void> setSceneId(String sceneId) =>
       update(state.copyWith(sceneId: sceneId));
+
+  Future<void> setSceneQuality(SceneQualityPreference quality) =>
+      update(state.copyWith(sceneQuality: quality));
 
   Future<void> setSkin(AppSkin skin) => update(state.copyWith(skin: skin));
 

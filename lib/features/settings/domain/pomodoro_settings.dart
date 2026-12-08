@@ -1,5 +1,6 @@
 import 'package:pomodoro/core/constants/app_constants.dart';
 import 'package:pomodoro/core/design/app_skin.dart';
+import 'package:pomodoro/features/scenes/domain/scene_quality.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 
 /// User-editable configuration.
@@ -24,6 +25,7 @@ class PomodoroSettings {
     this.soundEnabled = true,
     this.hapticsEnabled = true,
     this.keepAwake = true,
+    this.sceneQuality = SceneQualityPreference.auto,
   });
 
   static const PomodoroSettings defaults = PomodoroSettings();
@@ -47,6 +49,9 @@ class PomodoroSettings {
   final bool hapticsEnabled;
   final bool keepAwake;
 
+  /// Auto lets the scene step down a tier when frames run long.
+  final SceneQualityPreference sceneQuality;
+
   Duration get focusDuration => Duration(minutes: focusMinutes);
 
   Duration get shortBreakDuration => Duration(minutes: shortBreakMinutes);
@@ -68,6 +73,7 @@ class PomodoroSettings {
     bool? soundEnabled,
     bool? hapticsEnabled,
     bool? keepAwake,
+    SceneQualityPreference? sceneQuality,
   }) {
     return PomodoroSettings(
       focusMinutes: focusMinutes ?? this.focusMinutes,
@@ -84,6 +90,7 @@ class PomodoroSettings {
       soundEnabled: soundEnabled ?? this.soundEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       keepAwake: keepAwake ?? this.keepAwake,
+      sceneQuality: sceneQuality ?? this.sceneQuality,
     );
   }
 
@@ -102,6 +109,7 @@ class PomodoroSettings {
         'soundEnabled': soundEnabled,
         'hapticsEnabled': hapticsEnabled,
         'keepAwake': keepAwake,
+        'sceneQuality': sceneQuality.name,
       };
 
   factory PomodoroSettings.fromJson(Map<String, Object?> json) {
@@ -143,6 +151,9 @@ class PomodoroSettings {
       soundEnabled: readBool('soundEnabled', defaults.soundEnabled),
       hapticsEnabled: readBool('hapticsEnabled', defaults.hapticsEnabled),
       keepAwake: readBool('keepAwake', defaults.keepAwake),
+      sceneQuality: SceneQualityPreference.fromStorage(
+        json['sceneQuality'] as String?,
+      ),
     );
   }
 
@@ -162,7 +173,8 @@ class PomodoroSettings {
         other.reduceMotion == reduceMotion &&
         other.soundEnabled == soundEnabled &&
         other.hapticsEnabled == hapticsEnabled &&
-        other.keepAwake == keepAwake;
+        other.keepAwake == keepAwake &&
+        other.sceneQuality == sceneQuality;
   }
 
   @override
@@ -181,6 +193,7 @@ class PomodoroSettings {
         soundEnabled,
         hapticsEnabled,
         keepAwake,
+        sceneQuality,
       );
 
   @override

@@ -44,13 +44,13 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Reduce-motion variants for every animation
   - [x] CI green, commit (run 48007759755)
 - [ ] Task 5: Scene engine
-  - [ ] `Scene` / `SceneState` / registry / thumbnails
-  - [ ] `SceneView`: one ticker, RepaintBoundary, timestamp-driven p, pause on background
-  - [ ] Scrim, break variant, finale, cross-fade, reduce motion
-  - [ ] Auto quality + 150 particle cap + cached paints
-  - [ ] Scene picker (live thumbnails, random, none) + persistence
-  - [ ] Developer tools behind 5 taps on the version
-  - [ ] Quiet background for Tasks / Activity / Settings
+  - [x] `Scene` / `SceneState` / `SceneCache` / registry / thumbnails
+  - [x] `SceneView`: one ticker, RepaintBoundary, timestamp-driven p, pause on background
+  - [x] Scrim, break variant, finale, cross-fade, reduce motion
+  - [x] Auto quality + 150 particle cap + cached paints
+  - [x] Scene picker (live thumbnails, random, none) + persistence
+  - [x] Developer tools behind 5 taps on the version
+  - [x] Quiet background for Tasks / Activity / Settings
   - [ ] Placeholder scene + CI green, commit
 - [ ] Task 6: Scene "Melting ice" (الجليد الذائب)
 - [ ] Task 7: Scene "Sun journey" (رحلة الشمس)
