@@ -28,6 +28,7 @@ Future<void> pumpApp(
   required AppLanguage language,
   required AppAppearance appearance,
   MemoryTimerSnapshotStore? snapshots,
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -56,7 +57,12 @@ Future<void> pumpApp(
       child: const PomodoroApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    // A running timer owns a ticker, so the tree never settles.
+    await tester.pump();
+  }
 }
 
 /// Runs [body] while collecting layout errors, then fails with the full
@@ -167,6 +173,7 @@ void main() {
       language: AppLanguage.english,
       appearance: AppAppearance.dark,
       snapshots: snapshots,
+      settle: false,
     );
     // The restore lands a frame after the first build.
     await tester.pump(const Duration(milliseconds: 50));
