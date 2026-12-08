@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 2 done; Task 3 next)
+Last updated: 2026-12-08 (Task 3 done; Task 4 next)
 
 ---
 
@@ -16,10 +16,10 @@ Last updated: 2026-12-08 (Task 2 done; Task 3 next)
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.2.0` — arm64 17.6 MB, arm32 15.2 MB, release-signed `CN=Pomodoro` |
-| CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release on tag |
+| CI | `analyze` → `test` (79 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 3, awaiting CI; then Task 4) |
+| Next step | `TASKS.md` first unchecked item (Task 4, animations) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -36,7 +36,8 @@ chart with a dashed record line, then the per-day log. The bottom bar is now a
 full-bleed hairline strip with a sliding 3dp indicator. Tasks gained
 `scheduled_at` and `duration_minutes` (schema v2, two additive ALTERs, migration
 test in `test/core/database_test.dart`). `glass_text_field.dart`,
-`glass_panel.dart` and `ring_progress.dart` were deleted.
+`glass_panel.dart` and `ring_progress.dart` were deleted. Task 3 is green at
+CI run `48006471262` (79 tests).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
