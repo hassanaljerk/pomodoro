@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PathMetric, PathMetrics, Tangent;
 
 import 'package:flutter/widgets.dart';
 import 'package:pomodoro/features/scenes/domain/scene.dart';
