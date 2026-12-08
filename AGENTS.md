@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 10 in flight)
 | CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 10, Rising tide; awaiting CI) |
+| Next step | `TASKS.md` first unchecked item (Task 11, Moon night; awaiting CI) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -74,7 +74,8 @@ centre of the screen. Task 7 added `SunJourneyScene` (`sun_journey`) and
 turned the scrim into a vignette, so scenes can be vivid at the edges and calm
 behind the dial. Task 7 is green at CI run `48011184666`. Task 8 added `BurningCandleScene`
 (`burning_candle`) and is green at `48012088248`; Task 9 added `GrowingPlantScene`
-(`growing_plant`) and is green at `48013150493`.
+(`growing_plant`) and is green at `48013150493`; Task 10 added `RisingTideScene`
+(`rising_tide`) and is green at `48014096629`.
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
