@@ -18,16 +18,16 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Settings screen skeleton behind the sliders icon (Language, Appearance, Scene, Timer, Sound and haptics, Accessibility)
   - [x] `NOTES.md` with the design and engineering decisions
   - [x] CI green, commit (run 47987049215)
-- [ ] Task 2: Arabic language and RTL
-  - [ ] Add `flutter_localizations` + `intl`; ARB `app_en.arb` / `app_ar.arb`
-  - [ ] Localisation generator (`tool/gen_l10n.mjs`) and committed Dart output
-  - [ ] Language setting System / English / العربية, persisted
-  - [ ] Bundle IBM Plex Sans Arabic 200–500; Arabic type scale
-  - [ ] Replace every visible string on every screen, dialog, empty state, notification
-  - [ ] RTL audit: directional padding, mirrored icons, nav order, dial direction
-  - [ ] Latin tabular digits inside Arabic; plural forms
-  - [ ] Widget test for RTL + overflow on 360x640
-  - [ ] CI green, commit
+- [x] Task 2: Arabic language and RTL
+  - [x] Add `flutter_localizations` + `intl`; ARB `app_en.arb` / `app_ar.arb`
+  - [x] Localisation generator (`tool/gen_l10n.mjs`) and committed Dart output
+  - [x] Language setting System / English / العربية, persisted
+  - [x] Bundle IBM Plex Sans Arabic 200–500; Arabic type scale
+  - [x] Replace every visible string on every screen, dialog, empty state, notification
+  - [x] RTL audit: directional padding, mirrored icons, nav order, dial direction
+  - [x] Latin tabular digits inside Arabic; plural forms
+  - [x] Widget test for RTL + overflow on 360x640
+  - [x] CI green, commit (run 47989062680)
 - [ ] Task 3: Redesign Timer, Tasks and Activity
   - [ ] Timer: 60-tick dial, needle, mode label, thin digits, blinking colon, task chip
   - [ ] Timer: stepper, three-segment mode control, session squares, controls

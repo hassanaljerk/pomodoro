@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 1 done; Task 2 next)
+Last updated: 2026-12-08 (Task 2 done; Task 3 next)
 
 ---
 
@@ -19,12 +19,16 @@ Last updated: 2026-12-08 (Task 1 done; Task 2 next)
 | CI | `analyze` → `test` (66 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 2, Arabic + RTL) |
+| Next step | `TASKS.md` first unchecked item (Task 3, redesign) |
 
-Redesign progress: Task 1 done — tokens (`app_tokens.dart`), theme scope
-(`app_theme.dart`), settings screen skeleton, fonts bundled, CI run
-`47987049215` green. The old screens still use `AppColors`; they are replaced
-in Task 3, so their light-mode colours are transitional.
+Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
+Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
+360x640) are done; CI runs `47987049215` and `47989062680` are green. The
+screens are localised but still wear the Phase 1 layout — Task 3 replaces them.
+Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
+`dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
+`resolveLocale` must not touch `WidgetsBinding` (unit tests have no binding) —
+it reads `PlatformDispatcher.instance.locale`.
 
 Phase 1 (the first 20 tasks, archived in `TASKS.md`) delivered: Flutter
 migration, settings + sheet, SQLite storage, timer engine and controller,
