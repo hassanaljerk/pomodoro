@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 25 committed, CI running)
+Last updated: 2026-12-08 (Task 25 verified; Task 26 in progress)
 
 ---
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-08 (Task 25 committed, CI running)
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.2.0` — arm64 17.6 MB, arm32 15.2 MB, release-signed `CN=Pomodoro` |
-| CI | `analyze` → `test` (109 tests) → `build apk --release --split-per-abi` → release on tag |
+| CI | `analyze` → `test` (118 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
 | Next step | `TASKS.md` first unchecked item (Task 26, QA and polish) |
@@ -134,7 +134,8 @@ by `AnimatedAppTheme` when only the skin changed, so a skin switch lands faster
 than a mode change. Settings now sits on `AppBackground`, so the Glass blobs and
 the Neon glow show there too. `test/core/skins_test.dart` pins the radii, the
 border and shadow, the heading faces, and a 7:1 ink / 4.5:1 muted contrast floor
-for all ten skin-brightness pairs.
+for all ten skin-brightness pairs. Task 25 is green at `48038823963` (118
+tests).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

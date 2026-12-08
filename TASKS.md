@@ -130,7 +130,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Industrial, Paper, Glass, Neon, Block token sets
   - [x] 400ms cross-fade on switch; scenes keep their colours
   - [x] Picker in Settings
-  - [ ] CI green, commit
+  - [x] CI green, commit (run 48038823963, 118 tests)
 - [ ] Task 26: QA and polish
   - [ ] Analyze + all tests; timer, restart, RTL widget tests
   - [ ] 360x640 / large phone, EN/AR, dark/light, font scale 1.3
