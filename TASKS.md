@@ -69,6 +69,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Stroked glass, upper bulb draining under a clip, cone pile below
   - [x] Thread while sand remains, flat caps and a hairline stand
   - [x] Finale ring at the last grain, seeded grit, break = still glass
+  - [x] CI green, commit (run 48017028182)
 - [ ] Task 14: Scene "Snowy village" (القرية الثلجية)
 - [ ] Task 15: Scene "Cooling coffee" (القهوة)
 - [ ] Task 16: Scene "Rocket launch" (الصاروخ)
