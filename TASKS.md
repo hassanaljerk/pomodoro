@@ -76,6 +76,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Seeded flakes with sideways drift, finale white veil
   - [x] CI green, commit (run 48018190106)
 - [ ] Task 15: Scene "Cooling coffee" (القهوة)
+  - [x] Cup from above: saucer ring, wall, coffee disc and a light arc
+  - [x] Three steam curls that thin out as the heat leaves, ripple arc
+  - [x] Finale wisp, break = cold and still
 - [ ] Task 16: Scene "Rocket launch" (الصاروخ)
 - [ ] Task 17: Scene "Mountain hike" (تسلق الجبل)
 - [ ] Task 18: Scene "Fireflies in a jar" (اليراعات)
