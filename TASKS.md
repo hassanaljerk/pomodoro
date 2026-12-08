@@ -55,7 +55,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
 - [x] Task 6: Scene "Melting ice" (الجليد الذائب)
 - [x] Task 7: Scene "Sun journey" (رحلة الشمس)
 - [x] Task 8: Scene "Burning candle" (الشمعة)
-- [ ] Task 9: Scene "Growing plant" (النبتة)
+- [x] Task 9: Scene "Growing plant" (النبتة)
 - [ ] Task 10: Scene "Rising tide" (المد)
 - [ ] Task 11: Scene "Moon night" (ليل القمر)
 - [ ] Task 12: Scene "Rain clearing" (انحسار المطر)
