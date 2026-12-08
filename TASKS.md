@@ -101,6 +101,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Ruled baseline, the dot lands at the end, finale ring, break complete
   - [x] CI green, commit (run 48027164471)
 - [ ] Task 20: Scene "Solar eclipse" (الكسوف)
+  - [x] Sun disc, moon disc in the sky tone, corona ring driven by coverage
+  - [x] Stars fade in near totality, horizon hairline with a light band
+  - [x] Totality lands at the end, finale ring, break = whole sun
 - [ ] Task 21: Scene "Train journey" (القطار)
 - [ ] Task 22: Scene "Aurora" (الشفق القطبي)
 - [ ] Task 23: Scene "Filling glass" (الكأس)

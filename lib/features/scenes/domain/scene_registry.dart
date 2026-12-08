@@ -13,6 +13,7 @@ import 'package:pomodoro/features/scenes/scenes/rain_clearing_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/rising_tide_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/rocket_launch_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/snowy_village_scene.dart';
+import 'package:pomodoro/features/scenes/scenes/solar_eclipse_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/sun_journey_scene.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
@@ -45,6 +46,7 @@ abstract final class SceneRegistry {
     MountainHikeScene(),
     FirefliesJarScene(),
     CalligraphyScene(),
+    SolarEclipseScene(),
   ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene

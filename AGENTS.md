@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 19 verified)
+Last updated: 2026-12-08 (Task 20 committed, CI running)
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-08 (Task 19 verified)
 | CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | `TASKS.md` first unchecked item (Task 20, Solar eclipse) |
+| Next step | `TASKS.md` first unchecked item (Task 21, Train journey) |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -93,7 +93,8 @@ and is green at `48025512389` (first run failed on `drawCircle` being handed a
 `Color` instead of a `Paint`). Task 19 added `CalligraphyScene`
 (`calligraphy`, tapered ribbon written along a cubic spine) and is green at
 `48027164471` (first run failed: `PathMetrics` is not re-exported by
-`flutter/widgets`).
+`flutter/widgets`). Task 20 added `SolarEclipseScene` (`solar_eclipse`, the
+moon crosses the sun and totality lands at the end).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And
