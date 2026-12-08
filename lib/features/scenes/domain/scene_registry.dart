@@ -1,6 +1,7 @@
 import 'package:pomodoro/features/scenes/domain/scene.dart';
 import 'package:pomodoro/features/scenes/scenes/melting_ice_scene.dart';
 import 'package:pomodoro/features/scenes/scenes/placeholder_scene.dart';
+import 'package:pomodoro/features/scenes/scenes/sun_journey_scene.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
 /// Every scene the app knows about, in picker order.
@@ -19,6 +20,7 @@ abstract final class SceneRegistry {
   /// list, so adding a scene is a one-line change.
   static const List<Scene> all = <Scene>[
     MeltingIceScene(),
+    SunJourneyScene(),
   ];
 
   /// Shown when the stored id is unknown (or not written yet): a calm scene

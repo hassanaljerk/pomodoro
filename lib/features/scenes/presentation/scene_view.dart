@@ -223,16 +223,18 @@ class _ScenePainter extends CustomPainter {
     scene.paint(canvas, size, state, cache);
 
     if (scrim > 0) {
+      // A vignette rather than a flat wash: the centre — where the dial and the
+      // numerals live — is calmed the most, the edges keep their colour.
       final Rect rect = Offset.zero & size;
       canvas.drawRect(
         rect,
         Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+          ..shader = RadialGradient(
+            center: Alignment.center,
+            radius: 0.9,
             colors: <Color>[
-              tokens.background.withValues(alpha: scrim),
-              tokens.background.withValues(alpha: (scrim + 0.25).clamp(0, 1)),
+              tokens.background.withValues(alpha: (scrim + 0.28).clamp(0, 1)),
+              tokens.background.withValues(alpha: scrim * 0.45),
             ],
           ).createShader(rect),
       );
