@@ -116,6 +116,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Stars in the dark, solid ridge, finale arc, still sky on a break
   - [x] CI green, commit (run 48030709521, rerun after a Gradle plugin timeout)
 - [ ] Task 23: Scene "Filling glass" (الكأس)
+  - [x] Tapered tumbler, clipped fill, surface line and shallow ellipse
+  - [x] Seeded bubbles rising, left-wall highlight, five measure ticks
+  - [x] Final drop and ripple at the mark, break = empty with a hanging drop
 - [ ] Task 24: Settings and persistence
   - [ ] Language, appearance, scene, timer defaults, sound/haptics, reduce motion, keep awake
   - [ ] Reset all data with confirmation
