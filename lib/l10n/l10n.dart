@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/widgets.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
@@ -16,7 +18,7 @@ Locale resolveLocale(AppLanguage language) {
     case AppLanguage.arabic:
       return const Locale('ar');
     case AppLanguage.system:
-      final Locale platform = WidgetsBinding.instance.platformDispatcher.locale;
+      final Locale platform = PlatformDispatcher.instance.locale;
       return platform.languageCode == 'ar' ? const Locale('ar') : const Locale('en');
   }
 }
