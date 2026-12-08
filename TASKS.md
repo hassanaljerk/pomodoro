@@ -106,6 +106,9 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Totality lands at the end, finale ring, break = whole sun
   - [x] CI green, commit (run 48028152161)
 - [ ] Task 21: Scene "Train journey" (القطار)
+  - [x] Two ridges, poles and sleepers scroll at their own speeds
+  - [x] Held train: body, waist stripe, four lit windows, wheels
+  - [x] Smoke puffs, headlight wedge, finale at the end of the line
 - [ ] Task 22: Scene "Aurora" (الشفق القطبي)
 - [ ] Task 23: Scene "Filling glass" (الكأس)
 - [ ] Task 24: Settings and persistence
