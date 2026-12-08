@@ -283,6 +283,7 @@ class _AddBarState extends State<_AddBar> {
             child: Row(
               children: <Widget>[
                 Pressable(
+                  key: const ValueKey<String>('add-task-submit'),
                   onTap: widget.expanded ? _submit : widget.onToggle,
                   scale: 0.9,
                   child: SizedBox(

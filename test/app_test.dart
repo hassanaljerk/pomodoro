@@ -5,7 +5,6 @@ import 'package:pomodoro/app.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
 import 'package:pomodoro/core/notifications/notification_providers.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
-import 'package:pomodoro/core/widgets/pressable.dart';
 
 import 'support/fake_repositories.dart';
 
@@ -73,14 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The leading glyph is the submit affordance.
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byKey(const ValueKey<String>('tasks-screen')),
-            matching: find.byType(Pressable),
-          )
-          .first,
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('add-task-submit')));
     await tester.pumpAndSettle();
 
     expect(find.text('Write the report'), findsOneWidget);

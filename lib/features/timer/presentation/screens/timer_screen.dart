@@ -249,7 +249,7 @@ class _DialFace extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
-    final double fontSize = (side * 0.24).clamp(44.0, 74.0).toDouble();
+    final double fontSize = (side * 0.21).clamp(40.0, 66.0).toDouble();
 
     return Semantics(
       label: '${sessionLabel(l10n, timer.phase)} ${timer.timeLabel}',
@@ -257,13 +257,22 @@ class _DialFace extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _TimerDigits(
-            label: timer.timeLabel,
-            fontSize: fontSize,
-            style: type.display,
-            color: t.ink,
-            running: timer.isRunning,
-            reduceMotion: reduceMotion,
+          // The numerals are measured unconstrained and scaled down to the
+          // dial, so a wide face or a large accessibility font can never
+          // overflow the ticks.
+          SizedBox(
+            width: side * 0.8,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _TimerDigits(
+                label: timer.timeLabel,
+                fontSize: fontSize,
+                style: type.display,
+                color: t.ink,
+                running: timer.isRunning,
+                reduceMotion: reduceMotion,
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.s1),
           Text(
