@@ -20,11 +20,18 @@ class FakeTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<TaskItem> create(String title, {DateTime? createdAt}) async {
+  Future<TaskItem> create(
+    String title, {
+    DateTime? createdAt,
+    DateTime? scheduledAt,
+    int durationMinutes = 25,
+  }) async {
     final TaskItem task = TaskItem(
       id: _nextId++,
       title: title.trim(),
       createdAt: createdAt ?? DateTime.now(),
+      scheduledAt: scheduledAt,
+      durationMinutes: durationMinutes,
     );
     rows.add(task);
     return task;

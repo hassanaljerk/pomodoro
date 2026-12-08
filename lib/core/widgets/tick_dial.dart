@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
-import 'package:pomodoro/core/design/app_theme.dart';
 
 /// The tick dial: 60 hairlines, every fifth longer, elapsed ticks in the track
 /// colour and remaining ticks in the mode colour, plus a needle at the edge.
