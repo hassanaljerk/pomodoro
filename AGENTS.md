@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (Task 24 committed, CI running)
+Last updated: 2026-12-08 (Task 24 verified)
 
 ---
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-08 (Task 24 committed, CI running)
 | App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public) |
 | Latest release | `v0.2.0` — arm64 17.6 MB, arm32 15.2 MB, release-signed `CN=Pomodoro` |
-| CI | `analyze` → `test` (90 tests) → `build apk --release --split-per-abi` → release on tag |
+| CI | `analyze` → `test` (109 tests) → `build apk --release --split-per-abi` → release on tag |
 | Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
 | Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
 | Next step | `TASKS.md` first unchecked item (Task 25, App style presets) |
@@ -121,7 +121,8 @@ counting with the process asleep; it appears on start and is cancelled on pause,
 reset, skip and phase change. Settings gained a Data section — "Reset all data"
 asks first, then deletes tasks and sessions, forgets the snapshot, clears the
 shade, resets the timer and returns the settings to defaults, keeping the chosen
-language. `deleteAll()` was added to both repositories.
+language. `deleteAll()` was added to both repositories. Task 24 is green at
+`48037311804` (109 tests).
 
 Gotcha paid for: `intl` exports its own `TextDirection`, which shadows the
 `dart:ui` one; hide it (`hide TextDirection`) before using `.ltr`. And

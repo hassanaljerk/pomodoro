@@ -125,7 +125,7 @@ same commit. If a task blocks, mark it `[!]` with the reason and come back.
   - [x] Reset all data with confirmation
   - [x] Persist everything; migrate old settings
   - [x] Phase-end + ongoing notification; end timestamp survives background/kill
-  - [ ] CI green, commit
+  - [x] CI green, commit (run 48037311804, 109 tests)
 - [ ] Task 25: App style presets
   - [ ] Industrial, Paper, Glass, Neon, Block token sets
   - [ ] 400ms cross-fade on switch; scenes keep their colours
