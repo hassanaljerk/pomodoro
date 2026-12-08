@@ -1,77 +1,101 @@
 // ignore_for_file: deprecated_member_use
 // Flutter 3.50 deprecates `package:flutter/material.dart` in favour of
-// `package:material_ui/material_ui.dart`; see AGENT.md §5 (Task 15). The
-// widgets used here are the same ones, so the import moves once the SDK ships
-// the rename.
+// `package:material_ui/material_ui.dart`; see AGENTS.md §5. The widgets used
+// here are the same ones, so the import moves once the SDK ships the rename.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/constants/app_constants.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
-import 'package:pomodoro/core/design/app_text_styles.dart';
+import 'package:pomodoro/core/design/app_theme.dart';
+import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/features/settings/application/settings_providers.dart';
+import 'package:pomodoro/features/settings/domain/app_preferences.dart';
+import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/shell/presentation/app_shell.dart';
-
-/// The Material theme, built entirely from the tokens in `core/design`.
-///
-/// Material is present for its *behaviour* — bottom sheets, dialogs, text
-/// fields, localisations — not for its look. Every colour, radius and type
-/// style below comes from the design system, and the splash/highlight are
-/// switched off because `Pressable` already answers the tap.
-ThemeData _buildTheme() {
-  final ColorScheme scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.accent,
-    brightness: Brightness.dark,
-  );
-
-  return ThemeData(
-    brightness: Brightness.dark,
-    colorScheme: scheme.copyWith(
-      primary: AppColors.accent,
-      onPrimary: const Color(0xFFFFFFFF),
-      surface: AppColors.surface,
-      onSurface: AppColors.textPrimary,
-      error: AppColors.danger,
-    ),
-    scaffoldBackgroundColor: AppColors.background,
-    canvasColor: AppColors.surfaceRaised,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: const Color(0x00000000),
-    hoverColor: const Color(0x00000000),
-    textTheme: const TextTheme(
-      bodyLarge: AppTextStyles.body,
-      bodyMedium: AppTextStyles.body,
-      titleMedium: AppTextStyles.title,
-      labelLarge: AppTextStyles.label,
-    ),
-    textSelectionTheme: const TextSelectionThemeData(
-      cursorColor: AppColors.accent,
-      selectionColor: AppColors.accentMuted,
-      selectionHandleColor: AppColors.accent,
-    ),
-  );
-}
+import 'package:pomodoro/features/timer/application/timer_controller.dart';
+import 'package:pomodoro/features/timer/application/timer_state.dart';
+import 'package:pomodoro/features/timer/domain/session_type.dart';
 
 /// Root widget.
 ///
 /// [MaterialApp] supplies MediaQuery, Directionality, a Navigator and the
-/// localisations that `showModalBottomSheet`, `showDialog` and `TextField`
-/// require. The frame is still ours: [AppShell] draws the background, the tabs
-/// and the pill nav, and the [Material] below is transparent and only forwards
-/// the body text style.
-class PomodoroApp extends StatelessWidget {
+/// localisations that dialogs, sheets and text fields need. The frame is ours:
+/// [AppRoot] resolves the skin and the mode accent, tweens them, and hands them
+/// to [AppShell].
+class PomodoroApp extends ConsumerWidget {
   const PomodoroApp({super.key});
 
-  static final ThemeData _theme = _buildTheme();
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final PomodoroSettings settings = ref.watch(settingsProvider);
+
+    final AppTokens light = AppTokens.base(settings.skin, Brightness.light);
+    final AppTokens dark = AppTokens.base(settings.skin, Brightness.dark);
+
     return MaterialApp(
       title: AppConstants.appName,
-      color: AppColors.background,
       debugShowCheckedModeBanner: false,
-      theme: _theme,
-      home: const Material(
-        type: MaterialType.transparency,
-        textStyle: AppTextStyles.body,
-        child: AppShell(),
+      themeMode: switch (settings.appearance) {
+        AppAppearance.system => ThemeMode.system,
+        AppAppearance.dark => ThemeMode.dark,
+        AppAppearance.light => ThemeMode.light,
+      },
+      theme: buildMaterialTheme(
+        light,
+        AppType(light, arabic: false),
+      ),
+      darkTheme: buildMaterialTheme(
+        dark,
+        AppType(dark, arabic: false),
+      ),
+      // The builder wraps the Navigator, not just the home route, so screens
+      // pushed on top (Settings) also see the tokens.
+      builder: (BuildContext context, Widget? child) => AppRoot(
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: const AppShell(),
+    );
+  }
+}
+
+/// Resolves the effective brightness, the skin and the mode accent, then keeps
+/// them in scope for every route.
+class AppRoot extends ConsumerWidget {
+  const AppRoot({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final PomodoroSettings settings = ref.watch(settingsProvider);
+    final Brightness platform = MediaQuery.platformBrightnessOf(context);
+
+    final Brightness brightness = switch (settings.appearance) {
+      AppAppearance.system => platform,
+      AppAppearance.dark => Brightness.dark,
+      AppAppearance.light => Brightness.light,
+    };
+
+    final SessionType phase = ref.watch(
+      timerProvider.select((TimerState state) => state.phase),
+    );
+
+    final AppTokens base = AppTokens.base(settings.skin, brightness);
+    final AppTokens tokens = base.withAccent(
+      ModeColors.forType(phase, brightness, skin: settings.skin),
+    );
+    final AppType type = AppType(tokens, arabic: false);
+
+    return AnimatedAppTheme(
+      tokens: tokens,
+      arabic: false,
+      reduceMotion: settings.reduceMotion,
+      child: Theme(
+        data: buildMaterialTheme(tokens, type),
+        child: Material(
+          type: MaterialType.transparency,
+          textStyle: type.body,
+          child: child,
+        ),
       ),
     );
   }

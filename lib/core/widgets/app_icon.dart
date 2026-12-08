@@ -18,6 +18,10 @@ enum AppIconType {
   check,
   close,
   sliders,
+  chevronLeft,
+  chevronRight,
+  chevronDown,
+  arrowRight,
 }
 
 /// A stroked glyph painted in a 24×24 design space.
@@ -178,6 +182,47 @@ class _GlyphPainter extends CustomPainter {
       case AppIconType.close:
         canvas.drawLine(const ui.Offset(7.2, 7.2), const ui.Offset(16.8, 16.8), stroke);
         canvas.drawLine(const ui.Offset(16.8, 7.2), const ui.Offset(7.2, 16.8), stroke);
+        return;
+
+      case AppIconType.chevronLeft:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(14.5, 5.5)
+            ..lineTo(8, 12)
+            ..lineTo(14.5, 18.5),
+          stroke,
+        );
+        return;
+
+      case AppIconType.chevronRight:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(9.5, 5.5)
+            ..lineTo(16, 12)
+            ..lineTo(9.5, 18.5),
+          stroke,
+        );
+        return;
+
+      case AppIconType.chevronDown:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(6, 9.5)
+            ..lineTo(12, 15.5)
+            ..lineTo(18, 9.5),
+          stroke,
+        );
+        return;
+
+      case AppIconType.arrowRight:
+        canvas.drawLine(const ui.Offset(4.5, 12), const ui.Offset(19, 12), stroke);
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(13.5, 6.5)
+            ..lineTo(19, 12)
+            ..lineTo(13.5, 17.5),
+          stroke,
+        );
         return;
     }
   }

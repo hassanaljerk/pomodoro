@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pomodoro/core/design/app_skin.dart';
 import 'package:pomodoro/features/settings/data/prefs_settings_repository.dart';
+import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/settings/domain/settings_repository.dart';
 
@@ -54,4 +56,27 @@ class SettingsController extends Notifier<PomodoroSettings> {
 
   Future<void> setNotificationsEnabled(bool enabled) =>
       update(state.copyWith(notificationsEnabled: enabled));
+
+  Future<void> setLanguage(AppLanguage language) =>
+      update(state.copyWith(language: language));
+
+  Future<void> setAppearance(AppAppearance appearance) =>
+      update(state.copyWith(appearance: appearance));
+
+  Future<void> setSceneId(String sceneId) =>
+      update(state.copyWith(sceneId: sceneId));
+
+  Future<void> setSkin(AppSkin skin) => update(state.copyWith(skin: skin));
+
+  Future<void> setReduceMotion(bool enabled) =>
+      update(state.copyWith(reduceMotion: enabled));
+
+  Future<void> setSoundEnabled(bool enabled) =>
+      update(state.copyWith(soundEnabled: enabled));
+
+  Future<void> setHapticsEnabled(bool enabled) =>
+      update(state.copyWith(hapticsEnabled: enabled));
+
+  Future<void> setKeepAwake(bool enabled) =>
+      update(state.copyWith(keepAwake: enabled));
 }

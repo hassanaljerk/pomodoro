@@ -1,23 +1,25 @@
 import 'package:flutter/widgets.dart';
-import 'package:pomodoro/core/design/app_colors.dart';
-import 'package:pomodoro/core/design/app_spacing.dart';
-import 'package:pomodoro/core/design/app_text_styles.dart';
+import 'package:pomodoro/core/design/app_motion.dart';
+import 'package:pomodoro/core/design/app_theme.dart';
+import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
-/// A floating pill that replaces the platform bottom navigation bar.
+/// A floating bar that replaces the platform bottom navigation.
 ///
-/// The selected item is a filled capsule inside the pill, so the bar has one
-/// moving highlight instead of three competing states.
+/// The selected item is a tinted capsule, so the bar has one moving highlight
+/// instead of three competing states.
 class PillNav extends StatelessWidget {
   const PillNav({
     super.key,
     required this.index,
     required this.onChanged,
+    this.labels = const <String>['Timer', 'Tasks', 'Activity'],
   });
 
   final int index;
   final ValueChanged<int> onChanged;
+  final List<String> labels;
 
   static const List<AppIconType> _icons = <AppIconType>[
     AppIconType.timer,
@@ -25,27 +27,31 @@ class PillNav extends StatelessWidget {
     AppIconType.activity,
   ];
 
-  static const List<String> _labels = <String>['Timer', 'Tasks', 'Activity'];
-
-  static const List<String> _keys = <String>['nav-timer', 'nav-tasks', 'nav-activity'];
+  static const List<String> _keys = <String>[
+    'nav-timer',
+    'nav-tasks',
+    'nav-activity',
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceGlass,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        border: Border.all(color: AppColors.border, width: AppSpacing.hairline),
+        color: t.surface,
+        borderRadius: BorderRadius.circular(t.radius),
+        border: Border.all(color: t.hairline, width: t.borderWidth),
       ),
       child: Row(
         children: <Widget>[
-          for (int i = 0; i < _labels.length; i++)
+          for (int i = 0; i < labels.length; i++)
             Expanded(
               child: _NavItem(
                 key: ValueKey<String>(_keys[i]),
                 icon: _icons[i],
-                label: _labels[i],
+                label: labels[i],
                 selected: i == index,
                 onTap: () => onChanged(i),
               ),
@@ -72,37 +78,40 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = selected ? AppColors.accent : AppColors.textTertiary;
+    final AppTokens t = context.tokens;
+    final AppType type = context.type;
+    final Color foreground = selected ? t.accent : t.muted;
 
-    return Pressable(
-      onTap: onTap,
-      scale: 0.94,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.accentMuted : const Color(0x00000000),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          border: Border.all(
-            color: selected ? const Color(0x596366F1) : const Color(0x00000000),
-            width: AppSpacing.hairline,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.96,
+        child: AnimatedContainer(
+          duration: AppMotion.base,
+          curve: AppMotion.ease,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? t.accentSoft : const Color(0x00000000),
+            borderRadius: BorderRadius.circular(t.radius),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            AppIcon(icon, size: 17, color: foreground, strokeWidth: 1.7),
-            const SizedBox(width: AppSpacing.x1),
-            Text(
-              label,
-              style: AppTextStyles.label.copyWith(
-                color: foreground,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                fontSize: 12,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              AppIcon(icon, size: 16, color: foreground),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: type.caption.copyWith(
+                  color: foreground,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  fontSize: 12,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,5 +1,5 @@
 name: pomodoro
-description: A simple, extensible Pomodoro timer for Android (focus, tasks, activity log).
+description: A quiet, bilingual Pomodoro timer with living scenes (focus, tasks, activity).
 publish_to: 'none'
 
 # version: <semver>+<build number> — the release workflow derives the APK name from this.
@@ -12,11 +12,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: ^2.5.1
   flutter_local_notifications: ^17.0.0
   shared_preferences: ^2.3.2
   sqflite: ^2.3.3
   path: ^1.9.0
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +29,26 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Bundled: nothing loads at runtime. IBM Plex Sans Arabic also carries the
+  # Latin face, so English and Arabic share one voice; Amiri and Reem Kufi are
+  # the display faces the skins ask for.
+  fonts:
+    - family: PlexArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Thin.ttf
+          weight: 200
+        - asset: assets/fonts/IBMPlexSansArabic-Light.ttf
+          weight: 300
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+          weight: 400
+    - family: ReemKufi
+      fonts:
+        - asset: assets/fonts/ReemKufi.ttf
+          weight: 400

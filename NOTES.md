@@ -1,0 +1,71 @@
+# NOTES — decisions behind the redesign
+
+Short, dated notes. `AGENTS.md` is the state; this file is the reasoning.
+
+## 2026-12-08 — visual direction
+
+**Teenage engineering, not "dashboard".** Flat surfaces, 1px hairlines, 4dp
+corners, no shadows in the chrome, one chromatic colour per mode. The timer is
+the only object allowed to be large; everything else is small and quiet. Cards
+are replaced by hairline-separated rows, which also removes the nested-radius
+problem on small screens.
+
+**One accent at a time.** The accent is the current mode colour (focus coral,
+short mint, long indigo) and everything that reads as "active" uses it: the nav
+indicator, ticks, the filled button, the needle. Amber is reserved for overdue
+and nothing else.
+
+**Text on a filled button is chosen by luminance, not by theme.** The brief says
+`#0F0E12` in dark and `#FFFFFF` in light, but white on `#E5513B` is ~3.9:1 and
+fails the 4.5:1 rule. `ModeColors.onColor` picks the better of the two, so the
+light Focus button gets dark text. Recorded as a deliberate deviation.
+
+**Arabic has no negative tracking.** The Latin scale uses -0.4/-2.5; applying
+that to a joined script makes the word look broken. `AppType` drops tracking
+when the locale is Arabic.
+
+## 2026-12-08 — architecture
+
+**Tokens are an InheritedWidget, not `Theme.of`.** The accent changes with the
+timer phase and must tween over 500ms without rebuilding `MaterialApp` (which
+would restart the Navigator). `AnimatedAppTheme` lerps `AppTokens` and provides
+`AppThemeScope`; an `AppAccent` `ThemeExtension` mirrors the accent for
+Material's dialogs and text fields.
+
+**The scope wraps the Navigator.** `MaterialApp.builder` is used instead of
+wrapping `home`, otherwise a pushed Settings route would sit outside the scope
+and crash on `context.tokens`.
+
+**Settings is a full screen.** The old sheet had grown past a sheet: it needs
+pickers, a scene gallery and a hidden developer section. The timer keeps a
+sliders button that pushes it.
+
+**Settings fields land in Task 1.** `PomodoroSettings` already carries language,
+appearance, scene, skin, reduce motion, sound, haptics and keep-awake, so the
+skeleton has real values to bind to and Tasks 2/24/25 only fill UI. The JSON
+reader is additive: an old settings blob loads with defaults for the new keys.
+
+**Fonts.** IBM Plex Sans Arabic (200/300/400/500) is the single voice for both
+scripts — it carries Latin and Arabic — which avoids a Latin/Arabic weight
+mismatch. Amiri is the serif display face (Paper skin, calligraphy scene); Reem
+Kufi is the geometric display face (Neon, Block). All bundled, ~1.5 MB.
+
+**No new state management.** Riverpod stays as is; the scene and debug settings
+will be plain providers on top of `settingsProvider`.
+
+## 2026-12-08 — performance rules for the scene work
+
+- One ticker per scene view, one `RepaintBoundary`, no per-particle widgets.
+- `p` is derived from timestamps and interpolated between the timer's 1-second
+  snapshots; the engine is not polled at 60fps.
+- Paints, paths and seeded layouts are built outside `paint()` and cached by
+  `(seed, size)`.
+- Glows are layered translucent circles or radial gradients — no `MaskFilter`
+  blur in the hot path (the old ring used one; the dial replaces it).
+- Auto quality: average tick delta over 12ms for 2s drops to the low tier.
+
+## 2026-12-08 — open items
+
+- On-device checks from Phase 1 (notification, install) are still manual.
+- `flutter analyze`/`test` only run in CI; every task's "verified" means a green
+  CI run, not a local run.
