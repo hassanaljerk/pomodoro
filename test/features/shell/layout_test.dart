@@ -67,7 +67,7 @@ Future<void> step(
   String where,
   Future<void> Function() body,
 ) async {
-  final FlutterExceptionHandler? previous = FlutterError.onError;
+  final void Function(FlutterErrorDetails)? previous = FlutterError.onError;
   final List<FlutterErrorDetails> caught = <FlutterErrorDetails>[];
   FlutterError.onError = (FlutterErrorDetails details) {
     caught.add(details);
