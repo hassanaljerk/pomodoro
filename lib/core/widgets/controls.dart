@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/widgets.dart';
 import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
