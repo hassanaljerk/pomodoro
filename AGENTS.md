@@ -4,7 +4,8 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-09 (QIMMAH 0.4.0 merged on branch `qimmah`; CI pending)
+Last updated: 2026-12-10 (QIMMAH 0.4.0 on branch `qimmah`; CI green at run
+`48408163509`, 148 app tests + 15 effect tests; 0.4.0 not tagged yet)
 
 ---
 
@@ -18,7 +19,7 @@ Last updated: 2026-12-09 (QIMMAH 0.4.0 merged on branch `qimmah`; CI pending)
 | Latest release | `v0.3.0` (published 2026-12-08, CI `48047828640`). `0.4.0` is merged but **not tagged or published** |
 | CI | `analyze` → `test` → `build apk --release --split-per-abi` → release on tag; a second job `visual-effects` analyzes and paints the isolated scenes |
 | Design | "teenage engineering" chrome + QIMMAH identity: flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL, five skins |
-| Next step | Green CI on `qimmah`, then the on-device pass (notification permission + arrival, ongoing countdown, motion at 60 Hz). Nothing else is open. |
+| Next step | The on-device pass (notification permission + arrival, ongoing countdown, motion at 60 Hz), then tag `v0.4.0`. Nothing else is open. |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -346,7 +347,16 @@ focus accent, teal short break, gold long break, with the FocusFlow gradient
 background. Other skins are untouched.
 
 **Version.** `pubspec.yaml` 0.4.0+5, `AppConstants.appVersion` 0.4.0,
-`databaseVersion` 3, ARB 167 keys regenerated with `tool/gen_l10n.mjs`.
+`databaseVersion` 3, ARB 166 keys regenerated with `tool/gen_l10n.mjs`.
+
+**CI.** Run `48408163509` is green: `analyze`, 148 app tests, both split APKs
+(arm64 19.4 MB, arm32 17.2 MB) and the `visual-effects` job (15 tests). It took
+a last cleanup pass: the History tab and its screen now both read `history`
+(the duplicate `activity` key is gone, ARB 166), "overdue" is judged at day
+boundaries in the review tests, the tasks controller test overrides the review
+repository that `toggle` started needing, and `review_screen_test.dart` covers
+the due list, the start handover and Arabic at 1.3 text on 360x640 (the timeline
+scrolls into view there because the lazy list had not built it).
 
 **Not verified here:** no Flutter/Dart in Termux. `analyze`, `test` and the APK
 build happen only in CI; the on-device notification and motion checks are still

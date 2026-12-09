@@ -525,6 +525,8 @@ the eighteen visual effects preserved but isolated. Work happens on branch
       along with the scene picker, scene settings and developer panel.
 - [x] Documentation: per-effect pages, inventory, README, release notes,
       `AGENTS.md`, this file.
-- [ ] CI green on `qimmah` (analyze, app tests, APK build, `visual-effects` job).
+- [x] CI green on `qimmah` (analyze, app tests, APK build, `visual-effects` job).
+      Done at run `48408163509`: 148 app tests, 15 effect tests, arm64 19.4 MB
+      and arm32 17.2 MB APKs, signatures verified. No device was involved.
 - [ ] On-device pass: notification permission and arrival, ongoing countdown,
       motion at 60 Hz.
