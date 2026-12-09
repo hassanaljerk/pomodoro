@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/clock.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
+import 'package:pomodoro/features/activity_log/domain/session_repository.dart';
 import 'package:pomodoro/features/review/domain/review_item.dart';
 import 'package:pomodoro/features/review/domain/review_repository.dart';
 import 'package:pomodoro/features/review/domain/review_schedule.dart';
@@ -56,12 +57,12 @@ class ReviewsController extends AsyncNotifier<List<ReviewEntry>> {
   Future<List<ReviewEntry>> build() async {
     final ReviewRepository reviews = ref.watch(reviewRepositoryProvider);
     final TaskRepository tasks = ref.watch(taskRepositoryProvider);
+    final SessionRepository sessions = ref.watch(sessionRepositoryProvider);
     final DateTime now = ref.watch(clockProvider)();
 
     final List<ReviewItem> rows = await reviews.all();
     final List<TaskItem> taskRows = await tasks.all();
-    final Map<int, int> seconds =
-        await ref.watch(sessionRepositoryProvider).focusSecondsByTask();
+    final Map<int, int> seconds = await sessions.focusSecondsByTask();
 
     final Map<int, TaskItem> byId = <int, TaskItem>{
       for (final TaskItem task in taskRows)

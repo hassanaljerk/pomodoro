@@ -1,3 +1,6 @@
+// ignore_for_file: deprecated_member_use
+// Flutter 3.50 deprecates the `flutter/material.dart` path; the gallery is a
+// development tool, so it stays on Material until the rename settles.
 import 'package:flutter/material.dart';
 import 'package:qimmah_visual_effects/qimmah_visual_effects.dart';
 

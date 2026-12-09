@@ -79,11 +79,15 @@ class ActivityScreen extends ConsumerWidget {
       const SizedBox(height: AppSpacing.s3),
       Row(
         children: <Widget>[
-          Text(
-            l10n.reviewSessions,
-            style: type.caption.copyWith(color: t.muted),
+          Expanded(
+            child: Text(
+              l10n.reviewSessions,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.caption.copyWith(color: t.muted),
+            ),
           ),
-          const Spacer(),
+          const SizedBox(width: AppSpacing.s2),
           Text(
             '${stats.totalReviewSessions} · '
             '${formatDurationShort(l10n, stats.totalReviewFocus)}',
