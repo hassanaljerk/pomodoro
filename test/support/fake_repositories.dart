@@ -1,6 +1,9 @@
 import 'package:pomodoro/core/notifications/notification_service.dart';
 import 'package:pomodoro/features/activity_log/domain/pomodoro_session.dart';
 import 'package:pomodoro/features/activity_log/domain/session_repository.dart';
+import 'package:pomodoro/features/review/domain/review_item.dart';
+import 'package:pomodoro/features/review/domain/review_repository.dart';
+import 'package:pomodoro/features/review/domain/review_schedule.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 import 'package:pomodoro/features/tasks/domain/task_repository.dart';
 
@@ -75,6 +78,8 @@ class FakeSessionRepository implements SessionRepository {
       plannedSeconds: session.plannedSeconds,
       actualSeconds: session.actualSeconds,
       taskId: session.taskId,
+      isReview: session.isReview,
+      reviewStage: session.reviewStage,
     );
     rows.add(saved);
     return saved;
@@ -94,6 +99,88 @@ class FakeSessionRepository implements SessionRepository {
         .where((PomodoroSession s) =>
             !s.startedAt.isBefore(from) && s.startedAt.isBefore(to))
         .toList(growable: false);
+  }
+
+  @override
+  Future<Map<int, int>> focusSecondsByTask() async {
+    final Map<int, int> totals = <int, int>{};
+    for (final PomodoroSession session in rows) {
+      final int? taskId = session.taskId;
+      if (taskId == null || session.isReview) continue;
+      totals.update(
+        taskId,
+        (int value) => value + session.actualSeconds,
+        ifAbsent: () => session.actualSeconds,
+      );
+    }
+    return totals;
+  }
+
+  @override
+  Future<void> deleteAll() async => rows.clear();
+}
+
+/// In-memory review schedule with the same rules as the SQLite repository.
+class FakeReviewRepository implements ReviewRepository {
+  final Map<int, ReviewItem> rows = <int, ReviewItem>{};
+  int _nextId = 1;
+
+  @override
+  Future<List<ReviewItem>> all() async {
+    final List<ReviewItem> copy = rows.values.toList()
+      ..sort((ReviewItem a, ReviewItem b) {
+        if (a.mastered != b.mastered) return a.mastered ? 1 : -1;
+        final DateTime? da = a.nextDueAt;
+        final DateTime? db = b.nextDueAt;
+        if (da == null && db == null) return 0;
+        if (da == null) return 1;
+        if (db == null) return -1;
+        return da.compareTo(db);
+      });
+    return copy;
+  }
+
+  @override
+  Future<ReviewItem?> forTask(int taskId) async => rows[taskId];
+
+  @override
+  Future<ReviewItem> enroll(int taskId, DateTime completedAt) async {
+    final ReviewItem? existing = rows[taskId];
+    if (existing != null) return existing;
+
+    final ReviewItem item = ReviewItem(
+      id: _nextId++,
+      taskId: taskId,
+      completedCount: 0,
+      nextDueAt: ReviewSchedule.nextDue(completedAt, 0),
+      createdAt: completedAt,
+      updatedAt: completedAt,
+    );
+    rows[taskId] = item;
+    return item;
+  }
+
+  @override
+  Future<ReviewItem?> complete(int taskId, DateTime reviewedAt) async {
+    final ReviewItem? current = rows[taskId];
+    if (current == null || current.mastered) return current;
+
+    final int completedCount = current.completedCount + 1;
+    final bool mastered = completedCount >= ReviewSchedule.stageCount;
+    final ReviewItem updated = ReviewItem(
+      id: current.id,
+      taskId: taskId,
+      completedCount: completedCount,
+      nextDueAt: mastered
+          ? null
+          : ReviewSchedule.nextDue(reviewedAt, completedCount),
+      lastReviewedAt: reviewedAt,
+      mastered: mastered,
+      createdAt: current.createdAt,
+      updatedAt: reviewedAt,
+    );
+    rows[taskId] = updated;
+    return updated;
   }
 
   @override

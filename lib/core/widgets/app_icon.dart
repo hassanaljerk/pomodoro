@@ -12,6 +12,8 @@ enum AppIconType {
   timer,
   tasks,
   activity,
+  review,
+  history,
   plus,
   minus,
   check,
@@ -159,6 +161,29 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const ui.Offset(7, 18.5), const ui.Offset(7, 12.5), stroke);
         canvas.drawLine(const ui.Offset(12, 18.5), const ui.Offset(12, 6), stroke);
         canvas.drawLine(const ui.Offset(17, 18.5), const ui.Offset(17, 10), stroke);
+        return;
+
+      case AppIconType.review:
+        canvas.drawArc(
+          const ui.Rect.fromLTWH(5, 5, 14, 14),
+          -math.pi * 0.15,
+          math.pi * 1.55,
+          false,
+          stroke,
+        );
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(17.5, 4.5)
+            ..lineTo(18.5, 9)
+            ..lineTo(14, 8.5),
+          stroke,
+        );
+        return;
+
+      case AppIconType.history:
+        canvas.drawCircle(const ui.Offset(12, 12), 7, stroke);
+        canvas.drawLine(const ui.Offset(12, 7.5), const ui.Offset(12, 12), stroke);
+        canvas.drawLine(const ui.Offset(12, 12), const ui.Offset(15.5, 13.5), stroke);
         return;
 
       case AppIconType.plus:

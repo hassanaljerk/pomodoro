@@ -22,19 +22,20 @@ void main() {
       }
     });
 
-    test('the base skin matches the agreed palette', () {
+    test('the base skin matches the QIMMAH palette', () {
       final AppTokens dark =
           AppTokens.base(AppSkin.industrial, Brightness.dark);
-      expect(dark.background, const Color(0xFF0F0E12));
-      expect(dark.surface, const Color(0xFF17161B));
-      // The focus accent in the dark mode is the coral from the brief.
-      expect(dark.accent, const Color(0xFFFF6B52));
-      expect(dark.hairline, const Color(0xFF2A2830));
+      expect(dark.background, const Color(0xFF0A0920));
+      expect(dark.surface, const Color(0xFF14123A));
+      // The focus accent is the FocusFlow violet.
+      expect(dark.accent, const Color(0xFF8A5CFF));
+      expect(dark.hairline, const Color(0xFF2B2866));
+      expect(dark.radius, 16);
 
       final AppTokens light =
           AppTokens.base(AppSkin.industrial, Brightness.light);
-      expect(light.background, const Color(0xFFF6F8F7));
-      expect(light.accent, const Color(0xFFE5513B));
+      expect(light.background, const Color(0xFFF3F0FF));
+      expect(light.accent, const Color(0xFF5B2BD9));
     });
 
     test('the type scale is size and weight, never colour', () {

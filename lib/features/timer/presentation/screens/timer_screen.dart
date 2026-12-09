@@ -96,6 +96,21 @@ class TimerScreen extends ConsumerWidget {
                 ref.read(timerProvider.notifier).selectPhase(phase),
           ),
           const SizedBox(height: AppSpacing.s4),
+          if (timer.isReview) ...<Widget>[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                AppIcon(AppIconType.review, size: 14, color: t.accent),
+                const SizedBox(width: AppSpacing.s2),
+                Text(
+                  '${l10n.reviewMode} · '
+                  '${l10n.reviewStageOf(timer.reviewStage ?? 1)}',
+                  style: type.caption.copyWith(color: t.accent),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.s2),
+          ],
           _SessionLine(
             position: timer.cyclePosition,
             total: settings.longBreakEvery,

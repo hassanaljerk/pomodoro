@@ -5,6 +5,8 @@ import 'package:path/path.dart' as p;
 import 'package:pomodoro/core/database/app_database.dart';
 import 'package:pomodoro/features/activity_log/data/sqflite_session_repository.dart';
 import 'package:pomodoro/features/activity_log/domain/pomodoro_session.dart';
+import 'package:pomodoro/features/review/data/sqflite_review_repository.dart';
+import 'package:pomodoro/features/review/domain/review_item.dart';
 import 'package:pomodoro/features/tasks/data/sqflite_task_repository.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
@@ -30,7 +32,7 @@ void main() {
     }
   });
 
-  test('the schema creates both tables and their indexes', () async {
+  test('the schema creates all three tables and their indexes', () async {
     final Database db = await database.database;
 
     final List<Map<String, Object?>> tables = await db.rawQuery(
@@ -38,14 +40,18 @@ void main() {
     );
     final Set<Object?> names = tables.map((Map<String, Object?> r) => r['name']).toSet();
 
-    expect(names, containsAll(<String>['tasks', 'sessions']));
+    expect(names, containsAll(<String>['tasks', 'sessions', 'reviews']));
 
     final List<Map<String, Object?>> indexes = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'",
     );
     expect(
       indexes.map((Map<String, Object?> r) => r['name']),
-      containsAll(<String>['idx_sessions_started_at', 'idx_sessions_task']),
+      containsAll(<String>[
+        'idx_sessions_started_at',
+        'idx_sessions_task',
+        'idx_reviews_due',
+      ]),
     );
   });
 
@@ -95,6 +101,19 @@ void main() {
     expect(rows.single.title, 'Old task');
     expect(rows.single.scheduledAt, isNull);
     expect(rows.single.durationMinutes, 25);
+
+    // v3 is additive too: the review columns and table now exist.
+    final Database upgradedDb = await upgraded.database;
+    final List<Map<String, Object?>> sessionColumns =
+        await upgradedDb.rawQuery('PRAGMA table_info(sessions)');
+    final Set<Object?> columnNames =
+        sessionColumns.map((Map<String, Object?> r) => r['name']).toSet();
+    expect(columnNames, containsAll(<String>['is_review', 'review_stage']));
+
+    final List<Map<String, Object?>> reviewTable = await upgradedDb.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'reviews'",
+    );
+    expect(reviewTable, hasLength(1));
   });
 
   test('foreign keys are enforced', () async {
@@ -289,6 +308,115 @@ void main() {
       final List<PomodoroSession> rows = await sessions.recent();
 
       expect(rows.single.type, SessionType.longBreak);
+    });
+  });
+
+  group('SqfliteReviewRepository', () {
+    late SqfliteTaskRepository tasks;
+    late SqfliteReviewRepository reviews;
+
+    setUp(() {
+      tasks = SqfliteTaskRepository(database);
+      reviews = SqfliteReviewRepository(database);
+    });
+
+    test('enroll schedules the first review one day later, once', () async {
+      final TaskItem task = await tasks.create('Study');
+      final DateTime completedAt = DateTime(2026, 12, 1, 18);
+
+      final ReviewItem first = await reviews.enroll(task.id!, completedAt);
+      final ReviewItem second = await reviews.enroll(task.id!, completedAt);
+
+      expect(first.completedCount, 0);
+      expect(first.stage, 1);
+      expect(first.nextDueAt, completedAt.add(const Duration(days: 1)));
+      expect(second.id, first.id);
+      expect(await reviews.all(), hasLength(1));
+    });
+
+    test('a completed review moves through 3, 7, 14 and 30 days', () async {
+      final TaskItem task = await tasks.create('Study');
+      await reviews.enroll(task.id!, DateTime(2026, 12, 1, 18));
+
+      DateTime reviewedAt = DateTime(2026, 12, 2, 18);
+      final ReviewItem first = (await reviews.complete(task.id!, reviewedAt))!;
+      expect(first.completedCount, 1);
+      expect(first.nextDueAt, reviewedAt.add(const Duration(days: 3)));
+
+      reviewedAt = DateTime(2026, 12, 5, 18);
+      final ReviewItem second = (await reviews.complete(task.id!, reviewedAt))!;
+      expect(second.completedCount, 2);
+      expect(second.nextDueAt, reviewedAt.add(const Duration(days: 7)));
+
+      reviewedAt = DateTime(2026, 12, 12, 18);
+      final ReviewItem third = (await reviews.complete(task.id!, reviewedAt))!;
+      expect(third.completedCount, 3);
+      expect(third.nextDueAt, reviewedAt.add(const Duration(days: 14)));
+
+      reviewedAt = DateTime(2026, 12, 26, 18);
+      final ReviewItem fourth = (await reviews.complete(task.id!, reviewedAt))!;
+      expect(fourth.completedCount, 4);
+      expect(fourth.nextDueAt, reviewedAt.add(const Duration(days: 30)));
+
+      reviewedAt = DateTime(2027, 1, 25, 18);
+      final ReviewItem fifth = (await reviews.complete(task.id!, reviewedAt))!;
+      expect(fifth.completedCount, 5);
+      expect(fifth.mastered, isTrue);
+      expect(fifth.nextDueAt, isNull);
+
+      // Mastered tasks stay mastered and are not rescheduled.
+      final ReviewItem again = (await reviews.complete(task.id!, reviewedAt))!;
+      expect(again.completedCount, 5);
+      expect(again.nextDueAt, isNull);
+    });
+
+    test('completing an unenrolled task is a no-op', () async {
+      expect(
+        await reviews.complete(999, DateTime(2026, 12, 1)),
+        isNull,
+      );
+    });
+
+    test('deleting the task removes its review row', () async {
+      final TaskItem task = await tasks.create('Study');
+      await reviews.enroll(task.id!, DateTime(2026, 12, 1));
+
+      await tasks.delete(task.id!);
+
+      expect(await reviews.all(), isEmpty);
+    });
+
+    test('focusSecondsByTask excludes review sessions', () async {
+      final TaskItem task = await tasks.create('Study');
+      final SqfliteSessionRepository sessions =
+          SqfliteSessionRepository(database);
+      final DateTime base = DateTime(2026, 12, 1, 9);
+
+      await sessions.add(
+        PomodoroSession(
+          type: SessionType.focus,
+          startedAt: base,
+          endedAt: base.add(const Duration(minutes: 25)),
+          plannedSeconds: 1500,
+          actualSeconds: 1500,
+          taskId: task.id,
+        ),
+      );
+      await sessions.add(
+        PomodoroSession(
+          type: SessionType.focus,
+          startedAt: base.add(const Duration(hours: 2)),
+          endedAt: base.add(const Duration(hours: 2, minutes: 7)),
+          plannedSeconds: 420,
+          actualSeconds: 420,
+          taskId: task.id,
+          isReview: true,
+          reviewStage: 1,
+        ),
+      );
+
+      final Map<int, int> totals = await sessions.focusSecondsByTask();
+      expect(totals[task.id], 1500);
     });
   });
 }

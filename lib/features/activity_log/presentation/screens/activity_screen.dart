@@ -76,6 +76,24 @@ class ActivityScreen extends ConsumerWidget {
           _Cell(value: stats.streak, label: l10n.dayStreak),
         ],
       ),
+      const SizedBox(height: AppSpacing.s3),
+      Row(
+        children: <Widget>[
+          Text(
+            l10n.reviewSessions,
+            style: type.caption.copyWith(color: t.muted),
+          ),
+          const Spacer(),
+          Text(
+            '${stats.totalReviewSessions} · '
+            '${formatDurationShort(l10n, stats.totalReviewFocus)}',
+            style: type.label.copyWith(
+              color: t.muted,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
       const SizedBox(height: AppSpacing.s5),
       _WeekChart(
         week: stats.week,
@@ -396,7 +414,10 @@ class _DayRow extends StatelessWidget {
                 Text(_dayLabel(context, summary.day, today), style: type.body),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.sessionsCount(summary.sessions),
+                  summary.reviewSessions > 0
+                      ? '${l10n.sessionsCount(summary.sessions)} · '
+                          '${l10n.reviewSessionsCount(summary.reviewSessions)}'
+                      : l10n.sessionsCount(summary.sessions),
                   style: type.caption.copyWith(color: t.muted),
                 ),
               ],

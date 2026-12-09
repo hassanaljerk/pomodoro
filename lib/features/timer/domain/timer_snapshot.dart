@@ -19,6 +19,8 @@ class TimerSnapshot {
     required this.runStartedAt,
     required this.focusCompleted,
     this.taskId,
+    this.isReview = false,
+    this.reviewStage,
   });
 
   final SessionType phase;
@@ -39,6 +41,11 @@ class TimerSnapshot {
   final int focusCompleted;
   final int? taskId;
 
+  /// A review phase keeps its flag and stage across a restart, so a review that
+  /// finishes after the process was killed still advances the schedule.
+  final bool isReview;
+  final int? reviewStage;
+
   bool get isRunning => status == TimerStatus.running;
 
   Map<String, Object?> toJson() {
@@ -51,6 +58,8 @@ class TimerSnapshot {
       'runStartedAt': runStartedAt?.millisecondsSinceEpoch,
       'focusCompleted': focusCompleted,
       'taskId': taskId,
+      'isReview': isReview,
+      'reviewStage': reviewStage,
     };
   }
 
@@ -92,6 +101,9 @@ class TimerSnapshot {
           : DateTime.fromMillisecondsSinceEpoch(runStartedAt),
       focusCompleted: _int(raw['focusCompleted'], 0),
       taskId: raw['taskId'] is num ? _int(raw['taskId'], 0) : null,
+      isReview: raw['isReview'] == true,
+      reviewStage:
+          raw['reviewStage'] is num ? _int(raw['reviewStage'], 0) : null,
     );
   }
 

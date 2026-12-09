@@ -5,7 +5,6 @@ import 'package:pomodoro/app.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
 import 'package:pomodoro/core/notifications/notification_providers.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
-import 'package:pomodoro/features/scenes/presentation/scene_view.dart';
 
 import 'support/fake_repositories.dart';
 
@@ -18,6 +17,7 @@ Widget buildApp({
       taskRepositoryProvider.overrideWithValue(tasks ?? FakeTaskRepository()),
       sessionRepositoryProvider
           .overrideWithValue(sessions ?? FakeSessionRepository()),
+      reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
       notificationServiceProvider
           .overrideWithValue(RecordingNotificationService()),
     ],
@@ -41,14 +41,6 @@ void main() {
     expect(find.text('No task selected'), findsOneWidget);
   });
 
-  testWidgets('the timer tab paints the scene behind the dial',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(buildApp());
-
-    expect(find.byType(SceneView), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('the bottom bar switches tabs', (WidgetTester tester) async {
     await tester.pumpWidget(buildApp());
     expect(_tabIndex(tester), 0);
@@ -57,11 +49,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(_tabIndex(tester), 1);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-activity')));
+    await tester.tap(find.byKey(const ValueKey<String>('nav-review')));
     await tester.pumpAndSettle();
     expect(_tabIndex(tester), 2);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-timer')));
+    await tester.tap(find.byKey(const ValueKey<String>('nav-history')));
+    await tester.pumpAndSettle();
+    expect(_tabIndex(tester), 3);
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-home')));
     await tester.pumpAndSettle();
     expect(_tabIndex(tester), 0);
   });

@@ -18,7 +18,30 @@ class AppBackground extends StatelessWidget {
 
     Widget background = ColoredBox(color: t.background);
 
-    if (t.skin.isGlass) {
+    if (t.skin == AppSkin.industrial) {
+      // The QIMMAH page: the FocusFlow violet-to-navy wash. It is a gradient
+      // rather than a flat fill, so the rounded surfaces sit on something with
+      // depth without adding a single shadow.
+      background = DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: t.isDark
+                ? const <Color>[
+                    Color(0xFF1B1050),
+                    Color(0xFF0A0920),
+                    Color(0xFF090818),
+                  ]
+                : const <Color>[
+                    Color(0xFFE6DEFF),
+                    Color(0xFFF3F0FF),
+                    Color(0xFFF8F6FF),
+                  ],
+          ),
+        ),
+      );
+    } else if (t.skin.isGlass) {
       background = DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(

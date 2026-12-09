@@ -7,6 +7,8 @@ class DaySummary {
     required this.day,
     required this.sessions,
     required this.focus,
+    this.reviewSessions = 0,
+    this.reviewFocus = Duration.zero,
   });
 
   /// Local midnight of the day.
@@ -14,6 +16,10 @@ class DaySummary {
 
   final int sessions;
   final Duration focus;
+
+  /// Review sessions logged on this day, kept separate from focus work.
+  final int reviewSessions;
+  final Duration reviewFocus;
 
   /// "Today", "Yesterday", or "Wed 3 Dec". [today] is the reference date.
   String label(DateTime today) {
@@ -60,6 +66,10 @@ class ActivityStats {
     this.bestDay,
     this.streak = 0,
     this.week = const <DaySummary>[],
+    this.todayReviewSessions = 0,
+    this.todayReviewFocus = Duration.zero,
+    this.totalReviewSessions = 0,
+    this.totalReviewFocus = Duration.zero,
   });
 
   static const ActivityStats empty = ActivityStats(
@@ -88,6 +98,12 @@ class ActivityStats {
   /// The last seven days, oldest first, with empty days filled in.
   final List<DaySummary> week;
 
+  /// Review work, kept out of the focus totals.
+  final int todayReviewSessions;
+  final Duration todayReviewFocus;
+  final int totalReviewSessions;
+  final Duration totalReviewFocus;
+
   bool get isEmpty => days.isEmpty;
 
   /// Only completed focus phases count: breaks are not work, and a skipped
@@ -101,14 +117,30 @@ class ActivityStats {
 
     final Map<DateTime, int> sessionCounts = <DateTime, int>{};
     final Map<DateTime, int> seconds = <DateTime, int>{};
+    final Map<DateTime, int> reviewCounts = <DateTime, int>{};
+    final Map<DateTime, int> reviewSeconds = <DateTime, int>{};
     int totalSessions = 0;
     int totalSeconds = 0;
+    int totalReviewSessions = 0;
+    int totalReviewSeconds = 0;
 
     for (final PomodoroSession session in sessions) {
       if (session.type != SessionType.focus) continue;
       if (session.actualSeconds <= 0) continue;
 
       final DateTime day = _dateOnly(session.startedAt.toLocal());
+
+      if (session.isReview) {
+        reviewCounts.update(day, (int v) => v + 1, ifAbsent: () => 1);
+        reviewSeconds.update(
+          day,
+          (int v) => v + session.actualSeconds,
+          ifAbsent: () => session.actualSeconds,
+        );
+        totalReviewSessions += 1;
+        totalReviewSeconds += session.actualSeconds;
+        continue;
+      }
 
       sessionCounts.update(day, (int v) => v + 1, ifAbsent: () => 1);
       seconds.update(
@@ -127,6 +159,8 @@ class ActivityStats {
           day: entry.key,
           sessions: entry.value,
           focus: Duration(seconds: seconds[entry.key] ?? 0),
+          reviewSessions: reviewCounts[entry.key] ?? 0,
+          reviewFocus: Duration(seconds: reviewSeconds[entry.key] ?? 0),
         ),
     ]..sort((DaySummary a, DaySummary b) => b.day.compareTo(a.day));
 
@@ -165,6 +199,10 @@ class ActivityStats {
       bestDay: best,
       streak: streak,
       week: List<DaySummary>.unmodifiable(week),
+      todayReviewSessions: reviewCounts[today] ?? 0,
+      todayReviewFocus: Duration(seconds: reviewSeconds[today] ?? 0),
+      totalReviewSessions: totalReviewSessions,
+      totalReviewFocus: Duration(seconds: totalReviewSeconds),
     );
   }
 }

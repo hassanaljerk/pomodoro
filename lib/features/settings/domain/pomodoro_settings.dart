@@ -1,6 +1,5 @@
 import 'package:pomodoro/core/constants/app_constants.dart';
 import 'package:pomodoro/core/design/app_skin.dart';
-import 'package:pomodoro/features/scenes/domain/scene_quality.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 
 /// User-editable configuration.
@@ -19,19 +18,14 @@ class PomodoroSettings {
     this.notificationsEnabled = true,
     this.language = AppLanguage.system,
     this.appearance = AppAppearance.system,
-    this.sceneId = defaultSceneId,
     this.skin = AppSkin.industrial,
     this.reduceMotion = false,
     this.soundEnabled = true,
     this.hapticsEnabled = true,
     this.keepAwake = true,
-    this.sceneQuality = SceneQualityPreference.auto,
   });
 
   static const PomodoroSettings defaults = PomodoroSettings();
-
-  /// The scene shown until the user picks another one.
-  static const String defaultSceneId = 'melting_ice';
 
   final int focusMinutes;
   final int shortBreakMinutes;
@@ -42,15 +36,11 @@ class PomodoroSettings {
 
   final AppLanguage language;
   final AppAppearance appearance;
-  final String sceneId;
   final AppSkin skin;
   final bool reduceMotion;
   final bool soundEnabled;
   final bool hapticsEnabled;
   final bool keepAwake;
-
-  /// Auto lets the scene step down a tier when frames run long.
-  final SceneQualityPreference sceneQuality;
 
   Duration get focusDuration => Duration(minutes: focusMinutes);
 
@@ -67,13 +57,11 @@ class PomodoroSettings {
     bool? notificationsEnabled,
     AppLanguage? language,
     AppAppearance? appearance,
-    String? sceneId,
     AppSkin? skin,
     bool? reduceMotion,
     bool? soundEnabled,
     bool? hapticsEnabled,
     bool? keepAwake,
-    SceneQualityPreference? sceneQuality,
   }) {
     return PomodoroSettings(
       focusMinutes: focusMinutes ?? this.focusMinutes,
@@ -84,13 +72,11 @@ class PomodoroSettings {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       language: language ?? this.language,
       appearance: appearance ?? this.appearance,
-      sceneId: sceneId ?? this.sceneId,
       skin: skin ?? this.skin,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       keepAwake: keepAwake ?? this.keepAwake,
-      sceneQuality: sceneQuality ?? this.sceneQuality,
     );
   }
 
@@ -103,13 +89,11 @@ class PomodoroSettings {
         'notificationsEnabled': notificationsEnabled,
         'language': language.name,
         'appearance': appearance.name,
-        'sceneId': sceneId,
         'skin': skin.name,
         'reduceMotion': reduceMotion,
         'soundEnabled': soundEnabled,
         'hapticsEnabled': hapticsEnabled,
         'keepAwake': keepAwake,
-        'sceneQuality': sceneQuality.name,
       };
 
   factory PomodoroSettings.fromJson(Map<String, Object?> json) {
@@ -123,12 +107,6 @@ class PomodoroSettings {
     bool readBool(String key, bool fallback) {
       final Object? raw = json[key];
       return raw is bool ? raw : fallback;
-    }
-
-    String readString(String key, String fallback) {
-      final Object? raw = json[key];
-      if (raw is! String || raw.isEmpty) return fallback;
-      return raw;
     }
 
     return PomodoroSettings(
@@ -145,15 +123,11 @@ class PomodoroSettings {
           readBool('notificationsEnabled', defaults.notificationsEnabled),
       language: AppLanguage.fromStorage(json['language'] as String?),
       appearance: AppAppearance.fromStorage(json['appearance'] as String?),
-      sceneId: readString('sceneId', defaults.sceneId),
       skin: AppSkin.fromStorage(json['skin'] as String?),
       reduceMotion: readBool('reduceMotion', defaults.reduceMotion),
       soundEnabled: readBool('soundEnabled', defaults.soundEnabled),
       hapticsEnabled: readBool('hapticsEnabled', defaults.hapticsEnabled),
       keepAwake: readBool('keepAwake', defaults.keepAwake),
-      sceneQuality: SceneQualityPreference.fromStorage(
-        json['sceneQuality'] as String?,
-      ),
     );
   }
 
@@ -168,13 +142,11 @@ class PomodoroSettings {
         other.notificationsEnabled == notificationsEnabled &&
         other.language == language &&
         other.appearance == appearance &&
-        other.sceneId == sceneId &&
         other.skin == skin &&
         other.reduceMotion == reduceMotion &&
         other.soundEnabled == soundEnabled &&
         other.hapticsEnabled == hapticsEnabled &&
-        other.keepAwake == keepAwake &&
-        other.sceneQuality == sceneQuality;
+        other.keepAwake == keepAwake;
   }
 
   @override
@@ -187,18 +159,16 @@ class PomodoroSettings {
         notificationsEnabled,
         language,
         appearance,
-        sceneId,
         skin,
         reduceMotion,
         soundEnabled,
         hapticsEnabled,
         keepAwake,
-        sceneQuality,
       );
 
   @override
   String toString() =>
       'PomodoroSettings(focus: $focusMinutes, short: $shortBreakMinutes, '
       'long: $longBreakMinutes, every: $longBreakEvery, lang: ${language.name}, '
-      'skin: ${skin.name}, scene: $sceneId)';
+      'skin: ${skin.name})';
 }

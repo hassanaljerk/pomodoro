@@ -19,7 +19,7 @@
  * When the keystore is absent the release build falls back to the debug key so
  * forks and pull requests still produce an installable APK.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -27,8 +27,11 @@ const root = path.resolve(process.argv[2] ?? process.cwd());
 const androidDir = path.join(root, 'android');
 const appDir = path.join(androidDir, 'app');
 const manifestPath = path.join(appDir, 'src', 'main', 'AndroidManifest.xml');
+const brandingRes = path.join(root, 'branding', 'android', 'res');
 
-const LABEL = 'Pomodoro';
+// The launcher label comes from values/strings.xml (QIMMAH / قمة), so the
+// device language decides which name is shown.
+const LABEL = '@string/app_name';
 const PERMISSIONS = ['POST_NOTIFICATIONS', 'VIBRATE', 'RECEIVE_BOOT_COMPLETED'];
 
 /** Fails the build with an actionable message instead of a silent misconfig. */
@@ -54,6 +57,15 @@ function patchManifest() {
 
   xml = xml.replace(/android:label="[^"]*"/, `android:label="${LABEL}"`);
 
+  // Round icons are optional in the Flutter template; add the resource so
+  // launchers that ask for one get the same approved artwork.
+  if (!xml.includes('android:roundIcon=')) {
+    xml = xml.replace(
+      /android:icon="@mipmap\/ic_launcher"/,
+      'android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"',
+    );
+  }
+
   const missing = PERMISSIONS.filter((name) => !xml.includes(`android.permission.${name}`));
   if (missing.length > 0) {
     // Insert before <application>, reusing its indentation. The tag is unique.
@@ -74,7 +86,23 @@ function patchManifest() {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Signing material from secrets
+// 2. Branding: launcher icons, adaptive icon, splash and the app name
+// ---------------------------------------------------------------------------
+// The generated android/ folder starts with Flutter's default icon and a blank
+// splash. The approved QIMMAH artwork lives in branding/android/res and is
+// copied over it. The master file in branding/original is never touched.
+function applyBranding() {
+  if (!existsSync(brandingRes)) {
+    fail('branding/android/res is missing — run "node tool/branding/generate_branding.mjs" first');
+  }
+
+  const target = path.join(appDir, 'src', 'main', 'res');
+  cpSync(brandingRes, target, { recursive: true, force: true });
+  info('branding: launcher icon, adaptive icon, splash and app name applied');
+}
+
+// ---------------------------------------------------------------------------
+// 3. Signing material from secrets
 // ---------------------------------------------------------------------------
 function writeSigningMaterial() {
   const base64 = (process.env.ANDROID_KEYSTORE_BASE64 ?? '').trim();
@@ -340,6 +368,7 @@ function writeProguardRules() {
 // ---------------------------------------------------------------------------
 console.log('Configuring Android release build:');
 patchManifest();
+applyBranding();
 writeSigningMaterial();
 patchRepositories();
 patchGradle();

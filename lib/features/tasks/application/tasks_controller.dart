@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pomodoro/core/clock.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
+import 'package:pomodoro/features/review/application/review_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 
 final AsyncNotifierProvider<TasksController, List<TaskItem>> tasksProvider =
@@ -44,6 +46,7 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
       for (final TaskItem item in _current)
         if (item.id == task.id) next else item,
     ]);
+    ref.invalidate(reviewsProvider);
   }
 
   Future<void> toggle(TaskItem task) async {
@@ -54,6 +57,16 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
       for (final TaskItem item in _current)
         if (item.id == task.id) next else item,
     ]);
+
+    // The first completion enrolls the task in spaced repetition. Enrollment is
+    // idempotent, so un-completing and completing again does not reset it.
+    final int? id = task.id;
+    if (id != null && !task.completed && next.completed) {
+      await ref
+          .read(reviewRepositoryProvider)
+          .enroll(id, ref.read(clockProvider)());
+      ref.invalidate(reviewsProvider);
+    }
   }
 
   Future<void> remove(TaskItem task) async {
@@ -66,6 +79,8 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
       for (final TaskItem item in _current)
         if (item.id != id) item,
     ]);
+    // The review row cascades with the task; refresh the joined list.
+    ref.invalidate(reviewsProvider);
   }
 
   /// Moves an overdue task to [day] (local midnight is enough).

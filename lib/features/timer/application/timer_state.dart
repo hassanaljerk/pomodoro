@@ -11,6 +11,8 @@ class TimerState {
     required this.cyclePosition,
     this.taskId,
     this.completionPulse = 0,
+    this.isReview = false,
+    this.reviewStage,
   });
 
   final SessionType phase;
@@ -22,6 +24,12 @@ class TimerState {
   final int cyclePosition;
 
   final int? taskId;
+
+  /// True when the current focus phase is a spaced-repetition review.
+  final bool isReview;
+
+  /// The review stage (1–5) being reviewed.
+  final int? reviewStage;
 
   /// Bumped once per completed phase, so the dial can beat exactly once
   /// without the UI having to diff the clock.

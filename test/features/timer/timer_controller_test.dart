@@ -15,6 +15,7 @@ import '../../support/fake_repositories.dart';
 void main() {
   late FakeTaskRepository tasks;
   late FakeSessionRepository sessions;
+  late FakeReviewRepository reviews;
   late RecordingNotificationService notifications;
   late MemoryTimerSnapshotStore snapshots;
   late DateTime now;
@@ -24,6 +25,7 @@ void main() {
     return <Override>[
       taskRepositoryProvider.overrideWithValue(tasks),
       sessionRepositoryProvider.overrideWithValue(sessions),
+      reviewRepositoryProvider.overrideWithValue(reviews),
       notificationServiceProvider.overrideWithValue(notifications),
       timerSnapshotStoreProvider.overrideWithValue(snapshots),
       clockProvider.overrideWithValue(() => now),
@@ -35,6 +37,7 @@ void main() {
   setUp(() {
     tasks = FakeTaskRepository();
     sessions = FakeSessionRepository();
+    reviews = FakeReviewRepository();
     notifications = RecordingNotificationService();
     snapshots = MemoryTimerSnapshotStore();
     now = DateTime(2026, 12, 6, 9);
@@ -61,6 +64,28 @@ void main() {
 
     expect(read().status, TimerStatus.running);
     expect(notifications.permissionRequests, 1);
+  });
+
+  test('startReview runs the suggested length and marks the phase', () {
+    container
+        .read(timerProvider.notifier)
+        .startReview(taskId: 7, stage: 2, minutes: 7);
+
+    expect(read().isReview, isTrue);
+    expect(read().reviewStage, 2);
+    expect(read().taskId, 7);
+    expect(read().phaseLength, const Duration(minutes: 7));
+    expect(read().timeLabel, '07:00');
+    expect(read().status, TimerStatus.running);
+  });
+
+  test('startReview clamps the length to the five-minute floor', () {
+    container
+        .read(timerProvider.notifier)
+        .startReview(taskId: 7, stage: 1, minutes: 2);
+
+    expect(read().phaseLength, const Duration(minutes: 5));
+    expect(read().timeLabel, '05:00');
   });
 
   test('pause freezes the countdown', () {

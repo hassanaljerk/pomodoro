@@ -13,6 +13,8 @@ class PomodoroSession {
     required this.plannedSeconds,
     required this.actualSeconds,
     this.taskId,
+    this.isReview = false,
+    this.reviewStage,
   });
 
   final int? id;
@@ -25,6 +27,13 @@ class PomodoroSession {
   /// Null when the session was not linked to a task, or the task was deleted.
   final int? taskId;
 
+  /// True when this focus phase was a spaced-repetition review. Review time is
+  /// kept out of the focus statistics and shown separately in History.
+  final bool isReview;
+
+  /// The review stage (1–5) this session completed, when [isReview].
+  final int? reviewStage;
+
   Duration get actual => Duration(seconds: actualSeconds);
 
   Duration get planned => Duration(seconds: plannedSeconds);
@@ -36,6 +45,8 @@ class PomodoroSession {
         'planned_seconds': plannedSeconds,
         'actual_seconds': actualSeconds,
         'task_id': taskId,
+        'is_review': isReview ? 1 : 0,
+        'review_stage': reviewStage,
       };
 
   factory PomodoroSession.fromRow(Map<String, Object?> row) {
@@ -51,6 +62,8 @@ class PomodoroSession {
       plannedSeconds: row['planned_seconds'] as int? ?? 0,
       actualSeconds: row['actual_seconds'] as int? ?? 0,
       taskId: row['task_id'] as int?,
+      isReview: (row['is_review'] as int? ?? 0) != 0,
+      reviewStage: row['review_stage'] as int?,
     );
   }
 

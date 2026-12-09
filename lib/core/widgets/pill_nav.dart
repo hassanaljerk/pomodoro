@@ -15,25 +15,31 @@ class PillNav extends StatelessWidget {
     super.key,
     required this.index,
     required this.onChanged,
-    this.labels = const <String>['Timer', 'Tasks', 'Activity'],
+    this.labels = const <String>['Home', 'Tasks', 'Review', 'History'],
+    this.badgeCount = 0,
   });
 
   final int index;
   final ValueChanged<int> onChanged;
   final List<String> labels;
 
+  /// A small dot on the Review tab when reviews are due.
+  final int badgeCount;
+
   static const double height = 56;
 
   static const List<AppIconType> _icons = <AppIconType>[
     AppIconType.timer,
     AppIconType.tasks,
-    AppIconType.activity,
+    AppIconType.review,
+    AppIconType.history,
   ];
 
   static const List<String> _keys = <String>[
-    'nav-timer',
+    'nav-home',
     'nav-tasks',
-    'nav-activity',
+    'nav-review',
+    'nav-history',
   ];
 
   @override
@@ -84,6 +90,7 @@ class PillNav extends StatelessWidget {
                       icon: _icons[i],
                       label: labels[i],
                       selected: i == index,
+                      badge: i == 2 && badgeCount > 0,
                       onTap: () => onChanged(i),
                     ),
                   ),
@@ -103,11 +110,13 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.badge = false,
   });
 
   final AppIconType icon;
   final String label;
   final bool selected;
+  final bool badge;
   final VoidCallback onTap;
 
   @override
@@ -126,7 +135,25 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            AppIcon(icon, size: 18, color: foreground),
+            Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                AppIcon(icon, size: 18, color: foreground),
+                if (badge)
+                  Positioned(
+                    right: -3,
+                    top: -3,
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: t.warning,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: 5),
             Text(
               label,

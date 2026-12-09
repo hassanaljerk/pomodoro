@@ -8,7 +8,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr() : super('ar');
 
   @override
-  String get appName => 'بومودورو';
+  String get appName => 'قمة';
 
   @override
   String get timer => 'المؤقت';
@@ -474,4 +474,117 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noOverdueTasks => 'لا شيء فائت';
+
+  @override
+  String get home => 'الرئيسية';
+
+  @override
+  String get review => 'المراجعة';
+
+  @override
+  String get history => 'السجل';
+
+  @override
+  String get reviewSessions => 'جلسات المراجعة';
+
+  @override
+  String get reviewsDue => 'مراجعات مستحقة';
+
+  @override
+  String get noReviewsDue => 'لا مراجعات مستحقة اليوم';
+
+  @override
+  String get dueToday => 'مستحقة اليوم';
+
+  @override
+  String get upcoming => 'قادمة';
+
+  @override
+  String get mastered => 'متقنة';
+
+  @override
+  String get startReview => 'ابدأ المراجعة';
+
+  @override
+  String get reviewDuration => 'مدة المراجعة';
+
+  @override
+  String get estimatedDuration => 'تقديرية من مدة المهمة — لا يوجد وقت دراسة مسجل';
+
+  @override
+  String get reviewMode => 'وضع المراجعة';
+
+  @override
+  String get reviewCompleteTitle => 'اكتملت المراجعة';
+
+  @override
+  String get reviewCompleteBody => 'تمت جدولة المراجعة التالية.';
+
+  @override
+  String get masteredBody => 'أُتقنت هذه المهمة.';
+
+  @override
+  String get reviewTimeline => 'مسار المراجعة';
+
+  @override
+  String get taskCompleted => 'اكتملت المهمة';
+
+  @override
+  String get nextReview => 'المراجعة التالية';
+
+  @override
+  String get reviewEmpty => 'أكمل مهمة لإضافتها إلى المراجعة المتباعدة.';
+
+  @override
+  String get adjustLength => 'المدة';
+
+  @override
+  String get reviewsUpcoming => 'مراجعات قادمة';
+
+  @override
+  String get reviewsMastered => 'مهام متقنة';
+
+  @override
+  String get noUpcomingReviews => 'لا مراجعات قادمة';
+
+  @override
+  String get noMasteredTasks => 'لا مهام متقنة بعد';
+
+  @override
+  String get reviewOverdue => 'متأخرة';
+
+  @override
+  String get reviewSession => 'جلسة مراجعة';
+
+  @override
+  String reviewStageOf(int stage) => 'المراجعة $stage من 5';
+
+  @override
+  String reviewMinutesFrom(int minutes) => 'مقترحة من $minutes دقيقة دراسة';
+
+  @override
+  String reviewSessionsCount(int count) {
+    if (count == 0) {
+      return 'لا مراجعات';
+    }
+    return intl.Intl.plural(
+      count,
+      locale: localeName,
+      one: 'مراجعة واحدة',
+      two: 'مراجعتان',
+      few: '$count مراجعات',
+      many: '$count مراجعة',
+      other: '$count مراجعة',
+      zero: 'لا مراجعات',
+    );
+  }
+
+  @override
+  String reviewDay(int day) => 'اليوم $day';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get skinQimmah => 'قمة';
 }

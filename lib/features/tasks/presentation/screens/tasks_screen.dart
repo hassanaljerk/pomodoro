@@ -13,6 +13,7 @@ import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
+import 'package:pomodoro/features/review/application/review_controller.dart';
 import 'package:pomodoro/features/shell/application/shell_providers.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
@@ -109,6 +110,19 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             },
           ),
           const SizedBox(height: AppSpacing.s1),
+          if (_tab == _TaskTab.today) ...<Widget>[
+            _ReviewDueStrip(
+              onStart: (ReviewEntry entry) {
+                ref.read(timerProvider.notifier).startReview(
+                      taskId: entry.review.taskId,
+                      stage: entry.stage,
+                      minutes: entry.suggestedMinutes,
+                    );
+                ref.read(selectedTabProvider.notifier).select(0);
+              },
+            ),
+            const SizedBox(height: AppSpacing.s1),
+          ],
           Expanded(
             child: async.when(
               data: (List<TaskItem> rows) => _TaskList(
@@ -460,6 +474,109 @@ class _CycleChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Due reviews, shown inside Today's Tasks without becoming a second task.
+///
+/// The row is a view of the original task plus its schedule; completing the
+/// review removes the row and reschedules the next stage.
+class _ReviewDueStrip extends ConsumerWidget {
+  const _ReviewDueStrip({required this.onStart});
+
+  final ValueChanged<ReviewEntry> onStart;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<ReviewEntry> all =
+        ref.watch(reviewsProvider).value ?? const <ReviewEntry>[];
+    final List<ReviewEntry> due = all
+        .where((ReviewEntry entry) => !entry.mastered && entry.dueToday)
+        .toList();
+    if (due.isEmpty) return const SizedBox.shrink();
+
+    final AppLocalizations l10n = context.l10n;
+    final AppType type = context.type;
+    final AppTokens t = context.tokens;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            AppIcon(AppIconType.review, size: 14, color: t.warning),
+            const SizedBox(width: AppSpacing.s2),
+            Text(
+              l10n.reviewsDue,
+              style: type.caption.copyWith(
+                color: t.warning,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Spacer(),
+            Text('${due.length}', style: type.caption.copyWith(color: t.muted)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.s1),
+        for (final ReviewEntry entry in due.take(3))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        entry.task.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.body,
+                      ),
+                      Text(
+                        '${l10n.reviewStageOf(entry.stage)} · '
+                        '${entry.overdue ? l10n.reviewOverdue : l10n.dueToday}',
+                        style: type.caption.copyWith(
+                          color: entry.overdue ? t.warning : t.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s2),
+                Pressable(
+                  onTap: () => onStart(entry),
+                  scale: 0.95,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s3,
+                      vertical: AppSpacing.s1,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(t.radius),
+                      border: Border.all(
+                        color: t.accent,
+                        width: t.borderWidth,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppIcon(AppIconType.play, size: 12, color: t.accent),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.startReview,
+                          style: type.caption.copyWith(color: t.accent),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

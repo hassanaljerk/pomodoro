@@ -41,9 +41,20 @@ abstract final class ModeColors {
     switch (skin) {
       case AppSkin.industrial:
         return switch (type) {
-          SessionType.focus => focus(brightness),
-          SessionType.shortBreak => shortBreak(brightness),
-          SessionType.longBreak => longBreak(brightness),
+          // The QIMMAH brand palette, derived from the FocusFlow design source:
+          // one violet for focus, teal for a short break, gold for a long one.
+          SessionType.focus =>
+            brightness == Brightness.dark
+                ? const Color(0xFF8A5CFF)
+                : const Color(0xFF5B2BD9),
+          SessionType.shortBreak =>
+            brightness == Brightness.dark
+                ? const Color(0xFF2DD4BF)
+                : const Color(0xFF0E8A75),
+          SessionType.longBreak =>
+            brightness == Brightness.dark
+                ? const Color(0xFFF5B83D)
+                : const Color(0xFFB37A00),
         };
       case AppSkin.paper:
         final bool dark = brightness == Brightness.dark;
@@ -214,13 +225,15 @@ class AppTokens {
 
     switch (skin) {
       case AppSkin.industrial:
-        bg = dark ? const Color(0xFF0F0E12) : const Color(0xFFF6F8F7);
-        surface = dark ? const Color(0xFF17161B) : const Color(0xFFFFFFFF);
-        hairline = dark ? const Color(0xFF2A2830) : const Color(0xFFDCDEDD);
-        tickOff = dark ? const Color(0xFF34323A) : const Color(0xFFCFD1D0);
-        ink = dark ? const Color(0xFFF6F8F7) : const Color(0xFF0F0E12);
-        muted = dark ? const Color(0xFF9B9AA2) : const Color(0xFF65656B);
-        radius = 4;
+        // The default QIMMAH skin. The enum name is historical; the look is the
+        // FocusFlow identity: deep navy-violet, soft lavender, 16dp surfaces.
+        bg = dark ? const Color(0xFF0A0920) : const Color(0xFFF3F0FF);
+        surface = dark ? const Color(0xFF14123A) : const Color(0xFFFFFFFF);
+        hairline = dark ? const Color(0xFF2B2866) : const Color(0xFFDDD5FF);
+        tickOff = dark ? const Color(0xFF34305E) : const Color(0xFFCFC8F0);
+        ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF1A1740);
+        muted = dark ? const Color(0xFFB9B6E0) : const Color(0xFF5E5A85);
+        radius = 16;
         break;
       case AppSkin.paper:
         bg = dark ? const Color(0xFF1B1711) : const Color(0xFFEFE8D8);

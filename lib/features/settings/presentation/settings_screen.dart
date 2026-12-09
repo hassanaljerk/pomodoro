@@ -2,7 +2,7 @@ import 'dart:async';
 
 // ignore_for_file: deprecated_member_use
 // See `app.dart`: the Material import path is deprecated in Flutter 3.50, the
-// widgets are not. The developer panel needs Material's Slider.
+// widgets are not. The reset confirmation uses Material's AlertDialog.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/constants/app_constants.dart';
@@ -14,10 +14,6 @@ import 'package:pomodoro/core/widgets/app_background.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
-import 'package:pomodoro/features/scenes/application/scene_providers.dart';
-import 'package:pomodoro/features/scenes/domain/scene_quality.dart';
-import 'package:pomodoro/features/scenes/domain/scene_registry.dart';
-import 'package:pomodoro/features/scenes/presentation/scene_picker_sheet.dart';
 import 'package:pomodoro/features/settings/application/reset_all_data.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
@@ -75,16 +71,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  /// Five taps on the version reveal the scene tools.
-  int _versionTaps = 0;
-  bool _developer = false;
-
-  void _tapVersion() {
-    if (_developer) return;
-    _versionTaps += 1;
-    if (_versionTaps >= 5) setState(() => _developer = true);
-  }
-
   /// Asks first, then wipes. The dialog is the only Material surface here: it
   /// already handles dismissal, scrim and the back button correctly.
   Future<void> _confirmReset(BuildContext context) async {
@@ -194,14 +180,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => unawaited(openSkinPicker(context, ref)),
                   ),
                   const SizedBox(height: AppSpacing.s6),
-                  _SectionLabel(l10n.scene),
-                  const SizedBox(height: AppSpacing.s2),
-                  _ValueRow(
-                    label: l10n.background,
-                    value: SceneRegistry.labelFor(settings.sceneId, l10n),
-                    onTap: () => unawaited(openScenePicker(context, ref)),
-                  ),
-                  const SizedBox(height: AppSpacing.s6),
                   _SectionLabel(l10n.timer),
                   const SizedBox(height: AppSpacing.s2),
                   _StepperRow(
@@ -296,19 +274,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: AppSpacing.s3),
                   Text(l10n.about, style: type.overline),
                   const SizedBox(height: AppSpacing.s1),
-                  Pressable(
-                    onTap: _tapVersion,
-                    child: Text(
-                      '${l10n.appName} ${AppConstants.appVersion}',
-                      style: type.caption,
-                    ),
+                  Text(
+                    '${l10n.appName} ${AppConstants.appVersion}',
+                    style: type.caption,
                   ),
                   const SizedBox(height: AppSpacing.s1),
                   Text(l10n.appTagline, style: type.caption),
-                  if (_developer) ...<Widget>[
-                    const SizedBox(height: AppSpacing.s6),
-                    _DeveloperPanel(settings: settings),
-                  ],
                 ],
               ),
             ),
@@ -486,113 +457,6 @@ class _ToggleRow extends StatelessWidget {
           Expanded(child: Text(label, style: context.type.body)),
           ToggleSwitch(value: value, onChanged: onChanged, label: label),
         ],
-      ),
-    );
-  }
-}
-
-/// Scene tools, hidden behind five taps on the version.
-///
-/// Deliberately plain: it is a workbench, not a feature. Everything it changes
-/// goes through the same settings the rest of the app reads.
-class _DeveloperPanel extends ConsumerWidget {
-  const _DeveloperPanel({required this.settings});
-
-  final PomodoroSettings settings;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppTokens t = context.tokens;
-    final AppType type = context.type;
-    final AppLocalizations l10n = context.l10n;
-    final double? scrub = ref.watch(debugSceneProgressProvider);
-    final double value = (scrub ?? 0).clamp(0.0, 1.0).toDouble();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(l10n.developer, style: type.overline),
-        const SizedBox(height: AppSpacing.s3),
-        Text(l10n.quality, style: type.caption.copyWith(color: t.muted)),
-        const SizedBox(height: AppSpacing.s2),
-        SegmentedControl<SceneQualityPreference>(
-          values: SceneQualityPreference.values,
-          labels: <String>[l10n.auto, l10n.high, l10n.low],
-          selected: settings.sceneQuality,
-          onChanged: (SceneQualityPreference quality) => unawaited(
-            ref.read(settingsProvider.notifier).setSceneQuality(quality),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s4),
-        Row(
-          children: <Widget>[
-            Text(l10n.scrubProgress, style: type.caption.copyWith(color: t.muted)),
-            const Spacer(),
-            Text(
-              '${(value * 100).round()}%',
-              style: type.caption.copyWith(color: t.ink),
-            ),
-          ],
-        ),
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 2,
-            activeTrackColor: t.accent,
-            inactiveTrackColor: t.hairline,
-            thumbColor: t.accent,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-          ),
-          child: Slider(
-            value: value,
-            onChanged: (double next) =>
-                ref.read(debugSceneProgressProvider.notifier).update(next),
-          ),
-        ),
-        Row(
-          children: <Widget>[
-            _DevAction(
-              label: l10n.auto,
-              onTap: () =>
-                  ref.read(debugSceneProgressProvider.notifier).update(null),
-            ),
-            const SizedBox(width: AppSpacing.s4),
-            _DevAction(
-              label: l10n.playFinale,
-              onTap: () => ref
-                  .read(debugSceneProgressProvider.notifier)
-                  .update(0.93),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _DevAction extends StatelessWidget {
-  const _DevAction({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final AppType type = context.type;
-
-    return Pressable(
-      onTap: onTap,
-      scale: 0.95,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(t.radius),
-          border: Border.all(color: t.hairline, width: t.borderWidth),
-        ),
-        child: Text(label, style: type.caption.copyWith(color: t.ink)),
       ),
     );
   }

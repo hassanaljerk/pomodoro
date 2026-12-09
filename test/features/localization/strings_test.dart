@@ -28,7 +28,8 @@ void main() {
     test('the required terms match the brief', () {
       expect(ar.timer, 'المؤقت');
       expect(ar.tasks, 'المهام');
-      expect(ar.activity, 'السجل');
+      expect(ar.activity, 'النشاط');
+      expect(ar.history, 'السجل');
       expect(ar.focus, 'تركيز');
       expect(ar.start, 'ابدأ');
       expect(ar.noTaskSelected, 'لا توجد مهمة محددة');

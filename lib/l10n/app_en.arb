@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Pomodoro",
+  "appName": "QIMMAH",
   "timer": "Timer",
   "tasks": "Tasks",
   "activity": "Activity",
@@ -40,32 +40,44 @@
   "sessionOf": "Session {current} of {total}",
   "@sessionOf": {
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "sessionsCount": "{count, plural, =0{No sessions} one{1 session} other{{count} sessions}}",
   "@sessionsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "openTasks": "{count, plural, =0{No open tasks} one{1 open} other{{count} open}}",
   "@openTasks": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "minutesCount": "{count, plural, =0{0 minutes} one{1 minute} other{{count} minutes}}",
   "@minutesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "streakDays": "{count, plural, =0{No streak yet} one{1 day} other{{count} days}}",
   "@streakDays": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "loading": "Loading…",
@@ -129,7 +141,9 @@
   "notificationRunningBody": "{count, plural, one{1 minute left} other{{count} minutes left}}",
   "@notificationRunningBody": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "appStyle": "App style",
@@ -164,5 +178,66 @@
   "tomorrow": "Tomorrow",
   "someday": "Someday",
   "noTasksHere": "Nothing here",
-  "noOverdueTasks": "Nothing is overdue"
+  "noOverdueTasks": "Nothing is overdue",
+  "home": "Home",
+  "review": "Review",
+  "history": "History",
+  "reviewSessions": "Review sessions",
+  "reviewsDue": "Reviews due",
+  "noReviewsDue": "No reviews due today",
+  "dueToday": "Due today",
+  "upcoming": "Upcoming",
+  "mastered": "Mastered",
+  "startReview": "Start review",
+  "reviewDuration": "Review length",
+  "estimatedDuration": "Estimated from the task length — no study time logged",
+  "reviewMode": "Review mode",
+  "reviewCompleteTitle": "Review complete",
+  "reviewCompleteBody": "The next review is scheduled.",
+  "masteredBody": "This task is mastered.",
+  "reviewTimeline": "Review timeline",
+  "taskCompleted": "Task completed",
+  "nextReview": "Next review",
+  "reviewEmpty": "Complete a task to enroll it in spaced repetition.",
+  "adjustLength": "Length",
+  "reviewsUpcoming": "Upcoming reviews",
+  "reviewsMastered": "Mastered tasks",
+  "noUpcomingReviews": "No upcoming reviews",
+  "noMasteredTasks": "No mastered tasks yet",
+  "reviewOverdue": "Overdue",
+  "reviewSession": "Review session",
+  "reviewStageOf": "Review {stage} of 5",
+  "@reviewStageOf": {
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMinutesFrom": "Suggested from {minutes} min of study",
+  "@reviewMinutesFrom": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSessionsCount": "{count, plural, =0{No reviews} one{1 review} other{{count} reviews}}",
+  "@reviewSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDay": "Day {day}",
+  "done": "Done",
+  "@reviewDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "skinQimmah": "QIMMAH"
 }

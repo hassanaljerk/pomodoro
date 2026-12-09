@@ -17,6 +17,7 @@ import '../../support/fake_repositories.dart';
 void main() {
   late FakeTaskRepository tasks;
   late FakeSessionRepository sessions;
+  late FakeReviewRepository reviews;
   late RecordingNotificationService notifications;
   late MemoryTimerSnapshotStore snapshots;
   late ProviderContainer container;
@@ -24,6 +25,7 @@ void main() {
   setUp(() {
     tasks = FakeTaskRepository();
     sessions = FakeSessionRepository();
+    reviews = FakeReviewRepository();
     notifications = RecordingNotificationService();
     snapshots = MemoryTimerSnapshotStore();
 
@@ -31,6 +33,7 @@ void main() {
       overrides: <Override>[
         taskRepositoryProvider.overrideWithValue(tasks),
         sessionRepositoryProvider.overrideWithValue(sessions),
+        reviewRepositoryProvider.overrideWithValue(reviews),
         notificationServiceProvider.overrideWithValue(notifications),
         timerSnapshotStoreProvider.overrideWithValue(snapshots),
       ],
@@ -41,6 +44,7 @@ void main() {
 
   test('wipes tasks, sessions, the snapshot and the settings', () async {
     await tasks.create('Write the report');
+    await reviews.enroll(1, DateTime(2026, 12, 8, 9));
     await sessions.add(
       PomodoroSession(
         type: SessionType.focus,
@@ -58,12 +62,14 @@ void main() {
 
     expect(tasks.rows, hasLength(1));
     expect(sessions.rows, hasLength(1));
+    expect(reviews.rows, hasLength(1));
     expect(snapshots.snapshot, isNotNull);
 
     await container.read(resetAllDataProvider)();
 
     expect(tasks.rows, isEmpty);
     expect(sessions.rows, isEmpty);
+    expect(reviews.rows, isEmpty);
     expect(
       container.read(settingsProvider).focusMinutes,
       PomodoroSettings.defaults.focusMinutes,

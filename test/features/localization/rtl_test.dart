@@ -15,6 +15,7 @@ Widget buildArabicApp() {
     overrides: <Override>[
       taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
       sessionRepositoryProvider.overrideWithValue(FakeSessionRepository()),
+      reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
       notificationServiceProvider
           .overrideWithValue(RecordingNotificationService()),
       initialSettingsProvider.overrideWithValue(
@@ -45,14 +46,14 @@ void main() {
         tester.element(find.byKey(const ValueKey<String>('timer-screen')));
     expect(Directionality.of(context), TextDirection.rtl);
 
-    // The nav mirrors: Timer sits on the right of Activity.
-    final Rect timer = tester.getRect(
-      find.byKey(const ValueKey<String>('nav-timer')),
+    // The nav mirrors: Home sits on the right of History.
+    final Rect home = tester.getRect(
+      find.byKey(const ValueKey<String>('nav-home')),
     );
-    final Rect activity = tester.getRect(
-      find.byKey(const ValueKey<String>('nav-activity')),
+    final Rect history = tester.getRect(
+      find.byKey(const ValueKey<String>('nav-history')),
     );
-    expect(timer.left, greaterThan(activity.left));
+    expect(home.left, greaterThan(history.left));
 
     expect(tester.takeException(), isNull);
   });
@@ -72,7 +73,7 @@ void main() {
     expect(find.text('لا مهام بعد'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byKey(const ValueKey<String>('nav-activity')));
+    await tester.tap(find.byKey(const ValueKey<String>('nav-history')));
     await tester.pumpAndSettle();
     expect(find.text('لا جلسات اليوم بعد'), findsOneWidget);
     expect(find.text('لا شيء مسجّل بعد'), findsOneWidget);

@@ -4,8 +4,9 @@ import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/widgets/app_background.dart';
 import 'package:pomodoro/core/widgets/pill_nav.dart';
-import 'package:pomodoro/features/scenes/presentation/scene_layer.dart';
 import 'package:pomodoro/features/activity_log/presentation/screens/activity_screen.dart';
+import 'package:pomodoro/features/review/application/review_controller.dart';
+import 'package:pomodoro/features/review/presentation/screens/review_screen.dart';
 import 'package:pomodoro/features/shell/application/shell_providers.dart';
 import 'package:pomodoro/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:pomodoro/features/timer/presentation/screens/timer_screen.dart';
@@ -23,13 +24,15 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final int index = ref.watch(selectedTabProvider);
     final AppLocalizations l10n = context.l10n;
+    final List<ReviewEntry> reviews =
+        ref.watch(reviewsProvider).value ?? const <ReviewEntry>[];
+    final int dueReviews = reviews
+        .where((ReviewEntry entry) => !entry.mastered && entry.dueToday)
+        .length;
 
     return AppBackground(
       child: Stack(
         children: <Widget>[
-          // The living background belongs to the dial only; the lists and the
-          // settings keep the quiet skin background.
-          Positioned.fill(child: SceneLayer(visible: index == 0)),
           Positioned.fill(
             child: Column(
               children: <Widget>[
@@ -41,6 +44,7 @@ class AppShell extends ConsumerWidget {
                       children: const <Widget>[
                         TimerScreen(),
                         TasksScreen(),
+                        ReviewScreen(),
                         ActivityScreen(),
                       ],
                     ),
@@ -48,7 +52,13 @@ class AppShell extends ConsumerWidget {
                 ),
                 PillNav(
                   index: index,
-                  labels: <String>[l10n.timer, l10n.tasks, l10n.activity],
+                  labels: <String>[
+                    l10n.home,
+                    l10n.tasks,
+                    l10n.review,
+                    l10n.history,
+                  ],
+                  badgeCount: dueReviews,
                   onChanged: (int value) =>
                       ref.read(selectedTabProvider.notifier).select(value),
                 ),

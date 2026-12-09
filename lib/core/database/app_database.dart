@@ -33,8 +33,8 @@ class AppDatabase {
     );
   }
 
-  /// Schema v2: tasks gained a schedule and an expected duration. The v1
-  /// columns are untouched, so the upgrade is two additive ALTERs.
+  /// Schema v3: sessions can be review sessions, and the review schedule lives
+  /// in its own table. Everything is additive, so v1 and v2 data survives.
   static Future<void> _createSchema(Database db, int version) async {
     await db.execute('''
       CREATE TABLE tasks (
@@ -56,7 +56,22 @@ class AppDatabase {
         ended_at INTEGER NOT NULL,
         planned_seconds INTEGER NOT NULL,
         actual_seconds INTEGER NOT NULL,
-        task_id INTEGER REFERENCES tasks(id) ON DELETE SET NULL
+        task_id INTEGER REFERENCES tasks(id) ON DELETE SET NULL,
+        is_review INTEGER NOT NULL DEFAULT 0,
+        review_stage INTEGER
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        task_id INTEGER NOT NULL UNIQUE REFERENCES tasks(id) ON DELETE CASCADE,
+        completed_count INTEGER NOT NULL DEFAULT 0,
+        next_due_at INTEGER,
+        last_reviewed_at INTEGER,
+        mastered INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
       )
     ''');
 
@@ -64,6 +79,7 @@ class AppDatabase {
       'CREATE INDEX idx_sessions_started_at ON sessions (started_at)',
     );
     await db.execute('CREATE INDEX idx_sessions_task ON sessions (task_id)');
+    await db.execute('CREATE INDEX idx_reviews_due ON reviews (next_due_at)');
   }
 
   static Future<void> _upgrade(
@@ -76,6 +92,25 @@ class AppDatabase {
       await db.execute(
         'ALTER TABLE tasks ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 25',
       );
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE sessions ADD COLUMN is_review INTEGER NOT NULL DEFAULT 0',
+      );
+      await db.execute('ALTER TABLE sessions ADD COLUMN review_stage INTEGER');
+      await db.execute('''
+        CREATE TABLE reviews (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          task_id INTEGER NOT NULL UNIQUE REFERENCES tasks(id) ON DELETE CASCADE,
+          completed_count INTEGER NOT NULL DEFAULT 0,
+          next_due_at INTEGER,
+          last_reviewed_at INTEGER,
+          mastered INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        )
+      ''');
+      await db.execute('CREATE INDEX idx_reviews_due ON reviews (next_due_at)');
     }
   }
 

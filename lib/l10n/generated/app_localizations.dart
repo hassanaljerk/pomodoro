@@ -165,7 +165,40 @@ abstract class AppLocalizations {
   String get tomorrow;
   String get someday;
   String get noTasksHere;
-  String get noOverdueTasks;}
+  String get noOverdueTasks;
+  String get home;
+  String get review;
+  String get history;
+  String get reviewSessions;
+  String get reviewsDue;
+  String get noReviewsDue;
+  String get dueToday;
+  String get upcoming;
+  String get mastered;
+  String get startReview;
+  String get reviewDuration;
+  String get estimatedDuration;
+  String get reviewMode;
+  String get reviewCompleteTitle;
+  String get reviewCompleteBody;
+  String get masteredBody;
+  String get reviewTimeline;
+  String get taskCompleted;
+  String get nextReview;
+  String get reviewEmpty;
+  String get adjustLength;
+  String get reviewsUpcoming;
+  String get reviewsMastered;
+  String get noUpcomingReviews;
+  String get noMasteredTasks;
+  String get reviewOverdue;
+  String get reviewSession;
+  String reviewStageOf(int stage);
+  String reviewMinutesFrom(int minutes);
+  String reviewSessionsCount(int count);
+  String reviewDay(int day);
+  String get done;
+  String get skinQimmah;}
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {

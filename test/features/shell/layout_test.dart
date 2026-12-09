@@ -43,6 +43,7 @@ Future<void> pumpApp(
       overrides: <Override>[
         taskRepositoryProvider.overrideWithValue(FakeTaskRepository()),
         sessionRepositoryProvider.overrideWithValue(FakeSessionRepository()),
+        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         notificationServiceProvider
             .overrideWithValue(RecordingNotificationService()),
         timerSnapshotStoreProvider
@@ -123,14 +124,19 @@ void main() {
               await tester.pumpAndSettle();
             });
 
-            await step(tester, 'activity: $name', () async {
+            await step(tester, 'review: $name', () async {
+              await tester.tap(find.byKey(const ValueKey<String>('nav-review')));
+              await tester.pumpAndSettle();
+            });
+
+            await step(tester, 'history: $name', () async {
               await tester
-                  .tap(find.byKey(const ValueKey<String>('nav-activity')));
+                  .tap(find.byKey(const ValueKey<String>('nav-history')));
               await tester.pumpAndSettle();
             });
 
             await step(tester, 'settings: $name', () async {
-              await tester.tap(find.byKey(const ValueKey<String>('nav-timer')));
+              await tester.tap(find.byKey(const ValueKey<String>('nav-home')));
               await tester.pumpAndSettle();
               await tester
                   .tap(find.byKey(const ValueKey<String>('open-settings')));

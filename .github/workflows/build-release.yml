@@ -35,6 +35,12 @@ jobs:
           channel: stable
           cache: true
 
+      # Regenerate the launcher icon, adaptive icon and splash from the exact
+      # master PNG. The master is read-only; the script only writes scaled
+      # copies under branding/generated and branding/android/res.
+      - name: Generate branding resources
+        run: node tool/branding/generate_branding.mjs
+
       # android/ is not committed; generate it from the official template so the
       # Gradle files always match the Flutter version in use, then apply the app
       # label, permissions, release signing config and shrinking rules.
@@ -66,7 +72,7 @@ jobs:
         run: |
           VERSION="$(grep -E '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//' | tr -d '[:space:]')"
           echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Building pomodoro-v${VERSION}-{arm64,arm32}.apk"
+          echo "Building qimmah-v${VERSION}-{arm64,arm32}.apk"
 
       # One APK per CPU architecture: a 64-bit build no longer ships the 32-bit
       # native libraries, which roughly halves the download size.
@@ -94,8 +100,8 @@ jobs:
           V="${{ steps.version.outputs.value }}"
           OUT=build/app/outputs/flutter-apk
           mkdir -p dist
-          cp "$OUT/app-arm64-v8a-release.apk"   "dist/pomodoro-v${V}-arm64.apk"
-          cp "$OUT/app-armeabi-v7a-release.apk" "dist/pomodoro-v${V}-arm32.apk"
+          cp "$OUT/app-arm64-v8a-release.apk"   "dist/qimmah-v${V}-arm64.apk"
+          cp "$OUT/app-armeabi-v7a-release.apk" "dist/qimmah-v${V}-arm32.apk"
           ls -lh dist
 
       # The release page is the download page: it has to say which APK to take
@@ -122,11 +128,11 @@ jobs:
           MIN_SDK=""
           if [[ -n "$AAPT" ]]; then
             echo "using $AAPT"
-            MIN_SDK="$("$AAPT" dump badging "dist/pomodoro-v${V}-arm64.apk" 2>/dev/null \
+            MIN_SDK="$("$AAPT" dump badging "dist/qimmah-v${V}-arm64.apk" 2>/dev/null \
               | tr -d '\r' | sed -n "s/.*[Ss]dkVersion:'\([0-9]\{1,\}\)'.*/\1/p" | head -1)"
             if [[ -z "$MIN_SDK" ]]; then
               echo "::warning::could not parse sdkVersion; badging output follows"
-              "$AAPT" dump badging "dist/pomodoro-v${V}-arm64.apk" 2>&1 | head -15 || true
+              "$AAPT" dump badging "dist/qimmah-v${V}-arm64.apk" 2>&1 | head -15 || true
             fi
           else
             echo "::warning::no aapt/aapt2 under $BUILD_TOOLS"
@@ -176,7 +182,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v5
         with:
-          name: pomodoro-v${{ steps.version.outputs.value }}
+          name: qimmah-v${{ steps.version.outputs.value }}
           path: |
             dist/*.apk
             dist/SHA256SUMS.txt
@@ -189,9 +195,44 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: Pomodoro v${{ steps.version.outputs.value }}
+          name: QIMMAH v${{ steps.version.outputs.value }}
           body_path: dist/release-notes.md
           files: |
             dist/*.apk
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true
+
+  # The eighteen scenes are preserved in their own package while their visual
+  # design is unfinished. They are not part of the app build, so they need their
+  # own compile and paint check; otherwise a broken scene would go unnoticed
+  # until it is wired back in.
+  visual-effects:
+    name: Analyze and test the isolated visual effects
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install package dependencies
+        working-directory: visual_effects
+        run: |
+          flutter pub get
+          # The gallery is a separate package that depends on this one by path.
+          (cd example && flutter pub get)
+
+      - name: Analyze the package and the gallery
+        working-directory: visual_effects
+        run: |
+          flutter analyze
+          (cd example && flutter analyze)
+
+      - name: Paint every scene
+        working-directory: visual_effects
+        run: flutter test --reporter expanded

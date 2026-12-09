@@ -10,6 +10,12 @@ abstract interface class SessionRepository {
   /// Newest first, inclusive of [from] and exclusive of [to].
   Future<List<PomodoroSession>> between(DateTime from, DateTime to);
 
+  /// Total non-review focus seconds per task, for the smart review timer.
+  ///
+  /// Tasks with no logged focus are absent from the map, which is how the
+  /// caller knows the duration has to be estimated.
+  Future<Map<int, int>> focusSecondsByTask();
+
   /// Removes every logged session. Used by "reset all data".
   Future<void> deleteAll();
 }

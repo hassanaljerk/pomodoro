@@ -4,10 +4,10 @@
 /// (Task 2). This file holds only values that are fixed for a build, so there is
 /// exactly one place to look when a default needs to change.
 abstract final class AppConstants {
-  static const String appName = 'Pomodoro';
+  static const String appName = 'QIMMAH';
 
   /// Kept in sync with `pubspec.yaml`; shown on the settings screen.
-  static const String appVersion = '0.3.0';
+  static const String appVersion = '0.4.0';
 
   // ---------------------------------------------------------------------------
   // Default session lengths (become user-configurable in Task 2).
@@ -27,7 +27,7 @@ abstract final class AppConstants {
   // Persistence (SQLite via sqflite).
   // ---------------------------------------------------------------------------
   static const String databaseName = 'pomodoro.db';
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
 
   // ---------------------------------------------------------------------------
   // Notifications.

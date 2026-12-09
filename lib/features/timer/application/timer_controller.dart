@@ -11,6 +11,7 @@ import 'package:pomodoro/core/notifications/notification_service.dart';
 import 'package:pomodoro/features/activity_log/application/activity_controller.dart';
 import 'package:pomodoro/features/activity_log/domain/pomodoro_session.dart';
 import 'package:pomodoro/features/activity_log/domain/session_repository.dart';
+import 'package:pomodoro/features/review/application/review_controller.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
@@ -187,6 +188,8 @@ class TimerController extends Notifier<TimerState> {
       cyclePosition: _engine.cyclePosition,
       taskId: _engine.taskId,
       completionPulse: _pulse,
+      isReview: _engine.isReview,
+      reviewStage: _engine.reviewStage,
     );
   }
 
@@ -260,9 +263,36 @@ class TimerController extends Notifier<TimerState> {
     selectTask(taskId);
   }
 
+  /// Starts a spaced-repetition review with its own length.
+  ///
+  /// Reuses the whole timer: the review is a focus phase that carries a flag
+  /// and a stage. It is logged to History and advances the schedule only when
+  /// the countdown reaches zero; a pause, reset or skip never advances it.
+  void startReview({
+    required int taskId,
+    required int stage,
+    required int minutes,
+  }) {
+    final int length = minutes.clamp(5, 180).toInt();
+    _engine.setReviewPhase(
+      length: Duration(minutes: length),
+      taskId: taskId,
+      stage: stage,
+      now: _now(),
+    );
+    state = _snapshot();
+    _stopTicker();
+    _save();
+    _hideOngoing();
+    start();
+  }
+
   /// Links the current (and following) focus phases to a task. Null clears it.
+  /// Choosing a task by hand leaves review mode: the review belongs to the
+  /// task the review was started from.
   void selectTask(int? taskId) {
     _engine.taskId = taskId;
+    _engine.clearReview();
     state = _snapshot();
     _save();
   }
@@ -336,11 +366,23 @@ class TimerController extends Notifier<TimerState> {
           plannedSeconds: finished.planned.inSeconds,
           actualSeconds: finished.actual.inSeconds,
           taskId: finished.taskId,
+          isReview: finished.isReview,
+          reviewStage: finished.reviewStage,
         ),
       );
 
       final int? taskId = finished.taskId;
-      if (taskId != null) {
+      if (finished.isReview) {
+        // Only a review that reached zero gets here; a skip is filtered by the
+        // `completed` guard above. Completing it advances the schedule exactly
+        // once, in a transaction.
+        if (taskId != null) {
+          await ref
+              .read(reviewRepositoryProvider)
+              .complete(taskId, finished.endedAt);
+          ref.invalidate(reviewsProvider);
+        }
+      } else if (taskId != null) {
         await tasks.incrementPomodoro(taskId);
       }
     } catch (_) {
@@ -362,5 +404,6 @@ class TimerController extends Notifier<TimerState> {
     }
     ref.invalidate(activityProvider);
     ref.invalidate(tasksProvider);
+    ref.invalidate(reviewsProvider);
   }
 }

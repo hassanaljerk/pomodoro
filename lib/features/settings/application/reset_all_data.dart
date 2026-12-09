@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
 import 'package:pomodoro/core/notifications/notification_providers.dart';
 import 'package:pomodoro/features/activity_log/application/activity_controller.dart';
+import 'package:pomodoro/features/review/application/review_controller.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/app_preferences.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
@@ -27,6 +28,7 @@ class ResetAllData {
 
     await _ref.read(taskRepositoryProvider).deleteAll();
     await _ref.read(sessionRepositoryProvider).deleteAll();
+    await _ref.read(reviewRepositoryProvider).deleteAll();
     await _ref.read(timerSnapshotStoreProvider).save(null);
     await _ref.read(notificationServiceProvider).cancelAll();
 
@@ -37,5 +39,6 @@ class ResetAllData {
 
     _ref.invalidate(activityProvider);
     _ref.invalidate(tasksProvider);
+    _ref.invalidate(reviewsProvider);
   }
 }

@@ -51,6 +51,22 @@ class SqfliteSessionRepository implements SessionRepository {
   }
 
   @override
+  Future<Map<int, int>> focusSecondsByTask() async {
+    final Database db = await _database.database;
+    final List<Map<String, Object?>> rows = await db.rawQuery('''
+      SELECT task_id, SUM(actual_seconds) AS seconds
+      FROM sessions
+      WHERE task_id IS NOT NULL AND is_review = 0
+      GROUP BY task_id
+    ''');
+    return <int, int>{
+      for (final Map<String, Object?> row in rows)
+        if (row['task_id'] is int)
+          row['task_id'] as int: (row['seconds'] as int? ?? 0),
+    };
+  }
+
+  @override
   Future<void> deleteAll() async {
     final Database db = await _database.database;
     await db.delete('sessions');

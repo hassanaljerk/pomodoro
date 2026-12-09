@@ -29,7 +29,7 @@ void main() {
       double radiusOf(AppSkin skin) =>
           AppTokens.base(skin, Brightness.dark).radius;
 
-      expect(radiusOf(AppSkin.industrial), 4);
+      expect(radiusOf(AppSkin.industrial), 16);
       expect(radiusOf(AppSkin.paper), 2);
       expect(radiusOf(AppSkin.glass), 18);
       expect(radiusOf(AppSkin.neon), 6);

@@ -9,6 +9,11 @@ analyzer:
   exclude:
     - build/**
     - '**/*.g.dart'
+    # The visual-effects package is a separate Flutter package with its own
+    # pubspec and analysis options; it is not part of this app's build.
+    - visual_effects/**
+    # The FocusFlow design source is reference material, not compiled code.
+    - design_source/**
 
 linter:
   rules:

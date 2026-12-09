@@ -15,6 +15,8 @@ class CompletedPhase {
     required this.actual,
     required this.completed,
     this.taskId,
+    this.isReview = false,
+    this.reviewStage,
   });
 
   final SessionType type;
@@ -28,9 +30,15 @@ class CompletedPhase {
 
   final int? taskId;
 
+  /// True when the phase was a spaced-repetition review.
+  final bool isReview;
+
+  /// The review stage (1–5) this phase belonged to.
+  final int? reviewStage;
+
   @override
   String toString() => 'CompletedPhase(${type.name}, $actual, '
-      'completed: $completed)';
+      'completed: $completed${isReview ? ', review $reviewStage' : ''})';
 }
 
 /// The timer as a pure state machine: no widgets, no timers, no I/O.
@@ -63,11 +71,19 @@ class TimerEngine {
   /// The task the current phases are logged against, or null for none.
   int? taskId;
 
+  /// Review mode: a focus phase with a custom length and a stage to advance.
+  bool _isReview = false;
+  int? _reviewStage;
+
   SessionType get phase => _phase;
 
   TimerStatus get status => _status;
 
   bool get isRunning => _status == TimerStatus.running;
+
+  bool get isReview => _isReview;
+
+  int? get reviewStage => _reviewStage;
 
   Duration get phaseLength => _phaseLength;
 
@@ -89,6 +105,8 @@ class TimerEngine {
       runStartedAt: _runStartedAt,
       focusCompleted: _focusCompleted,
       taskId: taskId,
+      isReview: _isReview,
+      reviewStage: _reviewStage,
     );
   }
 
@@ -104,6 +122,8 @@ class TimerEngine {
     _accumulated = snapshot.accumulated;
     _focusCompleted = snapshot.focusCompleted;
     taskId = snapshot.taskId;
+    _isReview = snapshot.isReview;
+    _reviewStage = snapshot.reviewStage;
 
     final DateTime? started = snapshot.runStartedAt;
     if (snapshot.isRunning && started != null) {
@@ -153,6 +173,9 @@ class TimerEngine {
   /// Applies new durations without losing the current phase or elapsed time.
   void updateSettings(PomodoroSettings settings) {
     _settings = settings;
+    // A review phase has its own length; changing the focus setting must not
+    // silently resize a review that is already running.
+    if (_isReview) return;
     _phaseLength = _lengthOf(_phase);
   }
 
@@ -163,6 +186,34 @@ class TimerEngine {
     _accumulated = Duration.zero;
     _runStartedAt = null;
     _status = TimerStatus.idle;
+    _isReview = false;
+    _reviewStage = null;
+  }
+
+  /// Puts the timer into review mode: a focus phase of [length] linked to
+  /// [taskId] and [stage]. The caller starts it like any other phase.
+  void setReviewPhase({
+    required Duration length,
+    required int taskId,
+    required int stage,
+    required DateTime now,
+  }) {
+    _phase = SessionType.focus;
+    _phaseLength = length;
+    _phaseStartedAt = now;
+    _accumulated = Duration.zero;
+    _runStartedAt = null;
+    _status = TimerStatus.idle;
+    this.taskId = taskId;
+    _isReview = true;
+    _reviewStage = stage;
+  }
+
+  /// Leaves review mode without changing the phase. Used when the user links a
+  /// different task to the running timer.
+  void clearReview() {
+    _isReview = false;
+    _reviewStage = null;
   }
 
   void start(DateTime now) {
@@ -215,11 +266,18 @@ class TimerEngine {
       actual: actual,
       completed: completed,
       taskId: taskId,
+      isReview: _isReview,
+      reviewStage: _reviewStage,
     );
 
     if (completed && _phase == SessionType.focus) {
       _focusCompleted += 1;
     }
+
+    // Review mode belongs to the phase that just ended; the break that follows
+    // is an ordinary break.
+    _isReview = false;
+    _reviewStage = null;
 
     final SessionType next = _advancePhase();
 

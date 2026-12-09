@@ -18,7 +18,7 @@ import 'package:pomodoro/l10n/l10n.dart';
 /// The localised name of a skin.
 String skinLabel(AppSkin skin, AppLocalizations l10n) {
   return switch (skin) {
-    AppSkin.industrial => l10n.skinIndustrial,
+    AppSkin.industrial => l10n.skinQimmah,
     AppSkin.paper => l10n.skinPaper,
     AppSkin.glass => l10n.skinGlass,
     AppSkin.neon => l10n.skinNeon,

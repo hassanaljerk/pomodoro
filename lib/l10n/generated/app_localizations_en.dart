@@ -8,7 +8,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn() : super('en');
 
   @override
-  String get appName => 'Pomodoro';
+  String get appName => 'QIMMAH';
 
   @override
   String get timer => 'Timer';
@@ -459,4 +459,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noOverdueTasks => 'Nothing is overdue';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get review => 'Review';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get reviewSessions => 'Review sessions';
+
+  @override
+  String get reviewsDue => 'Reviews due';
+
+  @override
+  String get noReviewsDue => 'No reviews due today';
+
+  @override
+  String get dueToday => 'Due today';
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get mastered => 'Mastered';
+
+  @override
+  String get startReview => 'Start review';
+
+  @override
+  String get reviewDuration => 'Review length';
+
+  @override
+  String get estimatedDuration => 'Estimated from the task length — no study time logged';
+
+  @override
+  String get reviewMode => 'Review mode';
+
+  @override
+  String get reviewCompleteTitle => 'Review complete';
+
+  @override
+  String get reviewCompleteBody => 'The next review is scheduled.';
+
+  @override
+  String get masteredBody => 'This task is mastered.';
+
+  @override
+  String get reviewTimeline => 'Review timeline';
+
+  @override
+  String get taskCompleted => 'Task completed';
+
+  @override
+  String get nextReview => 'Next review';
+
+  @override
+  String get reviewEmpty => 'Complete a task to enroll it in spaced repetition.';
+
+  @override
+  String get adjustLength => 'Length';
+
+  @override
+  String get reviewsUpcoming => 'Upcoming reviews';
+
+  @override
+  String get reviewsMastered => 'Mastered tasks';
+
+  @override
+  String get noUpcomingReviews => 'No upcoming reviews';
+
+  @override
+  String get noMasteredTasks => 'No mastered tasks yet';
+
+  @override
+  String get reviewOverdue => 'Overdue';
+
+  @override
+  String get reviewSession => 'Review session';
+
+  @override
+  String reviewStageOf(int stage) => 'Review $stage of 5';
+
+  @override
+  String reviewMinutesFrom(int minutes) => 'Suggested from $minutes min of study';
+
+  @override
+  String reviewSessionsCount(int count) {
+    if (count == 0) {
+      return 'No reviews';
+    }
+    return intl.Intl.plural(
+      count,
+      locale: localeName,
+      one: '1 review',
+      other: '$count reviews',
+      zero: 'No reviews',
+    );
+  }
+
+  @override
+  String reviewDay(int day) => 'Day $day';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get skinQimmah => 'QIMMAH';
 }
