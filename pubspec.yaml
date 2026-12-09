@@ -30,6 +30,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # The one shipped image: the generated splash copy of the official logo, shown
+  # as the brand mark in Settings. The master PNG stays read-only under
+  # `branding/original/`; the generator writes every scaled copy.
+  assets:
+    - branding/generated/splash/qimmah_splash.png
+
   # Bundled: nothing loads at runtime. IBM Plex Sans Arabic also carries the
   # Latin face, so English and Arabic share one voice; Amiri and Reem Kufi are
   # the display faces the skins ask for.

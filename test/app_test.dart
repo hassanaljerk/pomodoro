@@ -111,4 +111,23 @@ void main() {
     expect(find.text('05'), findsOneWidget);
     expect(find.text('00'), findsOneWidget);
   });
+
+  testWidgets('the About block carries the official brand mark',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.tap(find.byKey(const ValueKey<String>('open-settings')));
+    await tester.pumpAndSettle();
+
+    // The About block is the last one; the settings list scrolls to it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -1600));
+    await tester.pumpAndSettle();
+
+    final Finder mark = find.byKey(const ValueKey<String>('about-logo'));
+    expect(mark, findsOneWidget);
+    expect(
+      (tester.widget<Image>(mark).image as AssetImage).assetName,
+      'branding/generated/splash/qimmah_splash.png',
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -519,7 +519,8 @@ the eighteen visual effects preserved but isolated. Work happens on branch
 - [x] QIMMAH identity: name, strings, industrial skin colours, gradient page.
 - [x] Official logo wired as launcher, adaptive and round icon, and splash,
       generated from the read-only 1080×1080 master; package name and signing
-      key unchanged.
+      key unchanged. The About block in Settings shows the same generated copy
+      as a 48 dp tile (`about-logo`), the app's only shipped image.
 - [x] Isolate the eighteen scenes into `visual_effects/` (own tokens, phase,
       labels, stage, registry, gallery, paint test) and remove them from the app,
       along with the scene picker, scene settings and developer panel.

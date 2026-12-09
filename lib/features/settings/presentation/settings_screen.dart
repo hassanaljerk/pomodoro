@@ -21,6 +21,10 @@ import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/settings/presentation/skin_picker_sheet.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
+/// The generated splash copy of the official logo — the only image the app
+/// ships. The master PNG stays read-only under `branding/original/`.
+const String _brandMark = 'branding/generated/splash/qimmah_splash.png';
+
 /// Opens the settings screen. Material's route machinery, our transition.
 Future<void> openSettings(BuildContext context) {
   return Navigator.of(context).push<void>(
@@ -112,6 +116,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final PomodoroSettings settings = ref.watch(settingsProvider);
     final SettingsController controller = ref.read(settingsProvider.notifier);
     final AppType type = context.type;
+    final AppTokens t = context.tokens;
     final AppLocalizations l10n = context.l10n;
 
     return AppBackground(
@@ -271,15 +276,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   const Hairline(),
-                  const SizedBox(height: AppSpacing.s3),
+                  const SizedBox(height: AppSpacing.s4),
                   Text(l10n.about, style: type.overline),
-                  const SizedBox(height: AppSpacing.s1),
-                  Text(
-                    '${l10n.appName} ${AppConstants.appVersion}',
-                    style: type.caption,
+                  const SizedBox(height: AppSpacing.s3),
+                  Row(
+                    children: <Widget>[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(t.radius),
+                        child: Image.asset(
+                          _brandMark,
+                          key: const ValueKey<String>('about-logo'),
+                          width: 48,
+                          height: 48,
+                          filterQuality: FilterQuality.medium,
+                          // The asset is bundled, but a missing file must never
+                          // take the settings screen down with it.
+                          errorBuilder: (
+                            BuildContext context,
+                            Object error,
+                            StackTrace? stack,
+                          ) =>
+                              const SizedBox(width: 48, height: 48),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s3),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              '${l10n.appName} ${AppConstants.appVersion}',
+                              style: type.label,
+                            ),
+                            const SizedBox(height: AppSpacing.s1),
+                            Text(
+                              l10n.appTagline,
+                              style: type.caption.copyWith(color: t.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.s1),
-                  Text(l10n.appTagline, style: type.caption),
                 ],
               ),
             ),

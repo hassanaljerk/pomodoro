@@ -322,13 +322,19 @@ with `is_review` and excluded from `focusSecondsByTask` and focus totals.
 says what the suggestion came from instead of re-deriving it.
 
 **Branding.** The official master is `branding/original/qimmah_logo_1080.png`
-(1080×1080, read-only). `tool/branding/generate_branding.mjs` decodes/encodes
-PNG with Node `zlib` (no ImageMagick or PIL in Termux) and writes launcher
-icons, the 432 px adaptive foreground, the 512 px splash, the store icon and
-`branding/android/res/**`. `tool/configure_android.mjs` copies that `res/`,
+(1080×1080, read-only, never redrawn or recut). `tool/branding/generate_branding.mjs`
+decodes/encodes PNG with Node `zlib` (no ImageMagick or PIL in Termux) and
+writes launcher icons, the 432 px adaptive foreground at 60 % (inside the
+66 % mask safe zone), the 512 px splash at 70 %, the 512 px store icon at 88 %
+and `branding/android/res/**`. `tool/configure_android.mjs` copies that `res/`,
 uses `@string/app_name` (Arabic/English) and adds `roundIcon`. The workflow
 regenerates branding before creating the Android project. Package name
-(`com.aljerk.pomodoro`) and signing key are unchanged on purpose.
+(`com.aljerk.pomodoro`) and signing key are unchanged on purpose. **The one
+image the app ships** is the generated splash copy, drawn as a 48 dp rounded
+tile in the Settings About block (`about-logo`); everything else on screen is
+drawn code. `promt.md` (in `/sdcard/Download/focusflow_ui/`) called for the
+launcher, adaptive icon, splash and About page; there is no login or
+registration screen, and the header is deliberately logo-free.
 
 **Scenes isolated.** The 18 `CustomPainter` scenes plus the placeholder moved to
 `visual_effects/`, a standalone package (`qimmah_visual_effects`) with its own
@@ -361,6 +367,22 @@ scrolls into view there because the lazy list had not built it).
 **Not verified here:** no Flutter/Dart in Termux. `analyze`, `test` and the APK
 build happen only in CI; the on-device notification and motion checks are still
 open.
+
+**Known gaps (prompt audit, 2026-12-10).** Nothing here fails CI.
+
+- `promt.md` (the master brief at `/sdcard/Download/focusflow_ui/promt.md`) is
+  cut mid-Part 11 ("Do not duplicate the entire timer implementation
+  unnecess"). Anything after Part 11 is unknown; everything written through
+  Part 11 has a matching implementation in this repository.
+- Logo: launcher, adaptive + round icon, splash and the Settings About mark are
+  wired. This app has no login or registration screen, and the header stays
+  logo-free by design; the master PNG is never modified.
+- No device has run 0.4.0 yet; notification permission/arrival and motion at
+  60 Hz are the open checks.
+- `timer_controller_test` prints "phase feedback unavailable" because the unit
+  test has no binding; `_playFeedback` catches it on purpose.
+- The `material_ui` import rename is deferred; affected files carry
+  `ignore_for_file: deprecated_member_use`.
 
 ## 11. How to resume
 
