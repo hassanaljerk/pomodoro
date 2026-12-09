@@ -1,15 +1,15 @@
-# Pomodoro · مؤقت بومودورو
+# QIMMAH · قمة
 
 <p align="center">
-  <b>تطبيق بومودورو بسيط يعمل بالكامل على جهازك — بلا حساب، بلا إعلانات، بلا إنترنت.</b><br>
-  <b>A simple, local-first Pomodoro timer — no account, no ads, no network.</b>
+  <b>مؤقت تركيز، مهام، ومراجعة متباعدة — كل شيء على جهازك، بلا حساب ولا إعلانات.</b><br>
+  <b>A focus timer, a task list and spaced repetition — local-first, no account, no ads.</b>
 </p>
 
 <p align="center">
   <a href="https://github.com/hassanaljerk/pomodoro/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hassanaljerk/pomodoro?label=release"></a>
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-custom%20UI-02569B">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Status" src="https://img.shields.io/badge/status-v0.3.0-brightgreen">
+  <img alt="Status" src="https://img.shields.io/badge/status-0.4.0%20in%20CI-blue">
 </p>
 
 ---
@@ -18,59 +18,64 @@
 
 ### الفكرة
 
-مؤقت بومودورو لتقنية واحدة فقط: أن تركز ٢٥ دقيقة ثم تستريح. أغلب التطبيقات
-المشابهة تطلب حساباً، أو تعرض إعلانات، أو ترفع بياناتك إلى خادم. هذا التطبيق
-يعمل بالكامل على الجهاز، ويحفظ جلساتك ومهامك محلياً، ويعمل دون اتصال.
+QIMMAH (قمة) تطبيق واحد لثلاث حاجات مترابطة: أن تركّز، أن تعرف ما عليك
+فعله، وأن تعود إلى ما تعلّمته قبل أن تنساه. كل شيء يعمل على الجهاز: لا حساب،
+لا إعلانات، لا شبكة. الجلسات والمهام والمراجعات في قاعدة SQLite محلية،
+والإعدادات في تخزين الجهاز.
 
 ### المميزات
 
 | الميزة | الوصف | الحالة |
 | --- | --- | --- |
-| مؤقت التركيز | ٢٥ دقيقة تركيز، ٥ راحة قصيرة، ١٥ راحة طويلة بعد كل ٤ جلسات. تشغيل، إيقاف مؤقت، استئناف، إعادة ضبط، تخطي | ✅ جاهز |
-| مدة قابلة للتعديل | تغيير أطوال الجلسات والفواصل من ورقة الإعدادات في شاشة المؤقت | ✅ جاهز |
-| المهام | إضافة، تعديل، إكمال، حذف، وربط مهمة بجلسة التركيز مع عدّاد بومودورو لكل مهمة | ✅ جاهز |
-| سجل النشاط | تسجيل تلقائي لكل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة) | ✅ جاهز |
-| إحصائيات يومية | عدد جلسات التركيز وإجمالي دقائق التركيز لكل يوم | ✅ جاهز |
-| إشعارات | إشعار محلي عند انتهاء كل مرحلة، مع طلب إذن أندرويد ١٣+ عند أول تشغيل | ✅ جاهز (يحتاج تحققاً على الجهاز) |
-| واجهة مخصصة | واجهة مبنية من الصفر: أزرار ونصوص وشريط تنقل وأيقونات مرسومة يدوياً. Material يُستعمل للسلوك فقط (الأوراق والحوارات وحقول الإدخال) ويُعاد تنسيقه بالكامل من نظام التصميم | ✅ جاهز |
-| عربي وإنجليزي | كل نص ظاهر مترجم إلى العربية، مع اتجاه RTL كامل: الهوامش والأيقونات الاتجاهية والشريط السفلي. الأرقام تبقى LTR وبأرقام جدولية | ✅ جاهز |
-| فاتح وداكن | وضعان كاملان يتبعان النظام أو يُختاران يدوياً، مع انتقال ناعم للون المرحلة | ✅ جاهز |
-| ١٨ مشهداً حياً | خلفيات مرسومة بالكود (لا صور) تتحرك مع الوقت: الجليد الذائب، رحلة الشمس، الشمعة، النبتة، المد، ليل القمر، انحسار المطر، الساعة الرملية، القرية الثلجية، القهوة، الصاروخ، تسلق الجبل، اليراعات، الخط العربي، الكسوف، القطار، الشفق القطبي، الكأس | ✅ جاهز |
-| خمسة أنماط | Industrial وPaper وGlass وNeon وBlock: تتغيّر الحواف والخطوط وخلفية الصفحة، ويتحول بينها في ٤٠٠ مللي ثانية | ✅ جاهز |
-| استعادة المؤقت | إن أُغلق التطبيق أثناء جلسة، تُستعاد الجلسة عند الفتح من وقت انتهائها؛ وإن انتهت أثناء الإغلاق تُسجّل مرة واحدة | ✅ جاهز |
-| مسح البيانات | «مسح كل البيانات» بعد تأكيد: يحذف المهام والجلسات والإعدادات ويُبقي اللغة | ✅ جاهز |
+| مؤقت التركيز | ٢٥ دقيقة تركيز، ٥ راحة قصيرة، ١٥ راحة طويلة بعد كل ٤ جلسات. تشغيل، إيقاف، استئناف، إعادة ضبط، تخطي | ✅ |
+| مدة قابلة للتعديل | أطوال الجلسات والفواصل من شاشة الإعدادات | ✅ |
+| المهام | إضافة، تعديل، إكمال، حذف، جدولة يوم ووقت ومدة، وربط مهمة بالجلسة | ✅ |
+| **المراجعة المتباعدة** | عند إكمال مهمة تُسجَّل تلقائيًا في جدول: ١، ٣، ٧، ١٤، ٣٠ يومًا، ثم إتقان بعد المراجعة الخامسة. صف واحد لكل مهمة، فلا تتكرر ولا تُنشئ مهمة ثانية | ✅ |
+| **مؤقت مراجعة ذكي** | ٣٠٪ من زمن الدراسة الأصلي، بحد أدنى ٥ دقائق، وقابل للتعديل من ٥ إلى ٩٠ | ✅ |
+| **المراجعة داخل المؤقت** | زر «ابدأ المراجعة» يسلّم المؤقت طور تركيز بعلامة مراجعة ومرحلة؛ لا تتقدّم المرحلة إلا إذا وصل العدّ إلى الصفر | ✅ |
+| **خط زمني للمراجعة** | في تبويب المراجعة: الإكمال، ثم المراحل الخمس، ثم الإتقان، مع حالة كل خطوة | ✅ |
+| مهام اليوم | شريط «مراجعات مستحقة» داخل تبويب مهام اليوم، دون إنشاء مهمة منفصلة | ✅ |
+| سجل النشاط | كل جلسة مكتملة (النوع، المدة، البداية والنهاية، المهمة)، مع فصل جلسات المراجعة عن التركيز | ✅ |
+| إحصائيات | دقائق اليوم، إجمالي الجلسات، أفضل يوم، السلسلة، ومخطط ٧ أيام بخط قياسي | ✅ |
+| إشعارات | إشعار عند انتهاء الطور، وعدّاد صامت في شريط الإشعارات أثناء العمل، مع طلب إذن أندرويد ١٣+ | ✅ (يحتاج تحققًا على الجهاز) |
+| عربي وإنجليزي | كل نص ظاهر مترجم، مع RTL كامل. الأرقام تبقى LTR وجدولية | ✅ |
+| فاتح وداكن | وضعان كاملان يتبعان النظام أو يُختاران، مع انتقال ناعم للون الطور | ✅ |
+| خمس سمات | Industrial (هوية QIMMAH)، Paper، Glass، Neon، Block | ✅ |
+| استعادة المؤقت | إن أُغلق التطبيق تُستعاد الجلسة من وقت انتهائها، وتُسجَّل مرة واحدة إن انتهت أثناء الإغلاق | ✅ |
+| مسح البيانات | «مسح كل البيانات» بعد تأكيد: المهام والجلسات والمراجعات والإعدادات، مع إبقاء اللغة | ✅ |
+| هوية QIMMAH | الشعار الرسمي ١٠٨٠×١٠٨٠ كما هو: أيقونة تشغيل (adaptive)، أيقونة مستديرة، وشاشة بداية | ✅ |
 
-> **ملاحظة صريحة:** الإصدار `v0.3.0` يشمل كل ما في الجدول، ويجتاز ١١٨ اختباراً
-> آلياً في CI. الجلسات والمهام تُحفظ في قاعدة بيانات SQLite محلية، والإعدادات في
-> تخزين الجهاز. ما لم يُختبر على جهاز حقيقي: ظهور الإشعار نفسه وطلب الإذن، والإحساس
-> بالحركة على شاشة ٦٠ هرتز.
+> **ملاحظة صريحة:** هذه هي نسخة `0.4.0`، ولم تُنشر بعد. التحقق الوحيد المتاح
+> هو CI: `flutter analyze` ثم `flutter test` ثم بناء APK موقّع. لا يوجد جهاز
+> أندرويد في بيئة التطوير، لذا **لم** يُختبر ظهور الإشعار وطلب الإذن، ولا إحساس
+> الحركة على ٦٠ هرتز. لا تدّعي هذه الصفحة غير ذلك.
+
+### ما الجديد في 0.4.0
+
+- دمج منطق Pomodoro العامل (المؤقت، المهام، الجلسات، السجل) مع واجهة FocusFlow.
+- نظام مراجعة متباعدة كامل: جدول `reviews`، تسجيل تلقائي، منع تكرار، إتقان.
+- طور مراجعة داخل المؤقت نفسه، لا مؤقت ثانٍ.
+- تبويب رابع «المراجعة»، وشريط تنقل بأربعة أقسام: الرئيسية، المهام، المراجعة، السجل.
+- هوية QIMMAH: الاسم، الشعار، الأيقونة، شاشة البداية، وألوان السمة الافتراضية.
+- عزل المشاهد الثمانية عشر في حزمة `visual_effects/` بدل شحنها داخل التطبيق.
 
 ### التحميل والتثبيت
 
 1. افتح صفحة **[Releases](https://github.com/hassanaljerk/pomodoro/releases)**.
-2. نزّل الملف المناسب لمعمارية جهازك من قسم **Assets**:
-   - `pomodoro-vX.Y.Z-arm64.apk` — للأجهزة الحديثة (64 بت). **اختر هذا** إن لم تكن متأكداً.
-   - `pomodoro-vX.Y.Z-arm32.apk` — للأجهزة القديمة (32 بت).
-   - `SHA256SUMS.txt` — بصمة الملفين، اختيارية للتحقق قبل التثبيت.
-3. عند فتح الملف، سيطلب أندرويد السماح بالتثبيت من هذا المصدر — اسمح به
-   (الإعدادات ← تطبيقات ← التطبيق ← التثبيت من مصادر غير معروفة).
-4. ثبّت وافتح التطبيق.
+2. نزّل الملف المناسب من **Assets**:
+   - `qimmah-vX.Y.Z-arm64.apk` — أجهزة ٦٤ بت. **اختر هذا** إن لم تكن متأكدًا.
+   - `qimmah-vX.Y.Z-arm32.apk` — أجهزة ٣٢ بت.
+   - `SHA256SUMS.txt` — بصمة الملفين للتحقق.
+3. اسمح لأندرويد بالتثبيت من هذا المصدر عند الطلب.
+4. ثبّت وافتح.
 
-**المتطلبات:** أندرويد 7.0 (API 24)، معمارية `arm64-v8a` أو
-`armeabi-v7a`. لا يوجد بناء x86 — للمحاكيات ابنِ من المصدر.
+**المتطلبات:** أندرويد ٧.٠ (API 24)، `arm64-v8a` أو `armeabi-v7a`. لا يوجد
+بناء x86.
 
-> **قبل التحديث:** إن كان لديك `v0.1.0` مثبّتاً فأزله أولاً. ذاك الإصدار كان
-> موقّعاً بمفتاح debug، وأندرويد يرفض التحديث فوق توقيع مختلف
-> (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). التحديثات من `v0.1.1` فما بعد تُثبّت
-> فوق بعضها بلا مشاكل.
-
-**لماذا ملفان؟** كل ملف يحتوي مكتبات المعمارية الخاصة به فقط، بدل حزمة واحدة
-تحمل الاثنتين. النتيجة: حجم كل ملف أقل بنحو النصف. إن ثبّت الملف الخطأ،
-سيرفض أندرويد التثبيت — نزّل الملف الآخر.
-
-> الإصدارات موقّعة بمفتاح الإصدار الخاص بالتطبيق (شهادة `CN=Pomodoro`)، لا
-> بمفتاح debug. للتحقق:
-> `apksigner verify --print-certs <file>.apk` و`sha256sum -c SHA256SUMS.txt`.
+> **الاسم والحزمة:** الاسم الظاهر تغيّر إلى QIMMAH، لكن معرّف الحزمة بقي كما هو
+> (`com.aljerk.pomodoro`) والتوقيع لم يتغيّر، لذلك **يُثبَّت 0.4.0 فوق Pomodoro
+> 0.3.0** ويحتفظ ببياناتك. الشهادة ما زالت `CN=Pomodoro`؛ تغييرها كان سيمنع
+> التحديث فوق النسخ المثبّتة.
 
 ### البناء من المصدر
 
@@ -82,95 +87,82 @@ flutter pub get
 flutter analyze
 flutter test
 
-# إنشاء مجلد android/ ثم البناء
+node tool/branding/generate_branding.mjs          # أيقونة + splash من الشعار الرسمي
 flutter create --platforms=android --project-name pomodoro .
+node tool/configure_android.mjs                   # الاسم، الصلاحيات، التوقيع، التصغير
 flutter build apk --release --split-per-abi
-# الناتج:
-#   build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   (64 بت)
-#   build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (32 بت)
 ```
 
-مجلد `android/` غير محفوظ في المستودع (يحتوي على Gradle wrapper ثنائي ويُعاد
-توليده من قالب Flutter في كل بناء). لذلك تُطبَّق إعدادات التطبيق عبر
-`tool/configure_android.mjs`، وهو ما يفعله الـ workflow تلقائياً.
+مجلد `android/` غير محفوظ في المستودع (يُعاد توليده من قالب Flutter في كل
+بناء)، وكل إعداداته تُطبَّق من `tool/configure_android.mjs`، وهو ما يفعله
+الـ workflow تلقائيًا.
 
-### التوقيع الرسمي (Release Signing)
+### الهوية والشعار
 
-البناء في GitHub Actions يقرأ مفتاح التوقيع من **GitHub Secrets**، ولا يوجد أي
-مفتاح داخل المستودع.
+- **النسخة الرئيسية:** `branding/original/qimmah_logo_1080.png` — ١٠٨٠×١٠٨٠،
+  للقراءة فقط، ولا يُعاد رسمها أو قصّها.
+- **التوليد:** `tool/branding/generate_branding.mjs` ينتج مقاسات الأيقونة
+  (48–192)، وطبقة الـ adaptive foreground (432 بكسل)، وشاشة البداية (512)،
+  وأيقونة المتجر (512)، وملفات `res/` اللازمة.
+- **التركيب:** `tool/configure_android.mjs` ينسخ `branding/android/res` إلى
+  مشروع أندرويد، ويستخدم `@string/app_name` (عربي/إنجليزي)، ويضيف `roundIcon`.
+- **شاشة البداية:** `windowSplashScreenAnimatedIcon` على API 31+، و
+  `launch_background` لما قبله.
 
-**١. توليد المفتاح** (يحتاج `keytool` من JDK 17):
+### التوقيع الرسمي
 
-```bash
-bash tool/generate_keystore.sh          # يُنشئ upload-keystore.jks
-```
+البناء في GitHub Actions يقرأ المفتاح من **GitHub Secrets**، ولا يوجد أي مفتاح
+داخل المستودع. الأسرار الأربعة: `ANDROID_KEYSTORE_BASE64`،
+`ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS`، `ANDROID_KEY_PASSWORD`.
+بدونها يُبنى APK بمفتاح debug حتى تعمل النسخ المتفرّعة.
 
-**٢. إضافة الأسرار الأربعة** في
-`Settings → Secrets and variables → Actions → New repository secret`:
-
-| السر | القيمة |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | ناتج `base64 -w 0 upload-keystore.jks` (سطر واحد) |
-| `ANDROID_KEYSTORE_PASSWORD` | كلمة مرور الـ keystore |
-| `ANDROID_KEY_ALIAS` | اسم المفتاح، الافتراضي `upload` |
-| `ANDROID_KEY_PASSWORD` | كلمة مرور المفتاح (عادةً نفس كلمة المرور) |
-
-أو عبر GitHub CLI:
-
-```bash
-base64 -w 0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
-gh secret set ANDROID_KEYSTORE_PASSWORD --body "كلمة-المرور"
-gh secret set ANDROID_KEY_ALIAS --body "upload"
-gh secret set ANDROID_KEY_PASSWORD --body "كلمة-المرور"
-```
-
-**٣. البناء:** الـ workflow يفكّ ترميز المفتاح إلى `android/app/upload-keystore.jks`،
-يكتب `android/key.properties`، ثم يبني APK موقّعاً. خطوة *Verify APK signature*
-تطبع شهادة التوقيع في سجل البناء، وتُظهر تحذيراً واضحاً إذا كان الملف موقّعاً
-بمفتاح debug.
-
-> ⚠️ **احتفظ بالمفتاح وكلمة المروره في مكان آمن.** فقدانه يعني عدم القدرة على
-> تحديث التطبيق بنفس `applicationId` إلى الأبد. لا ترفعه إلى المستودع مطلقاً —
-> `*.jks` و `*.keystore` و `key.properties` مُستثناة في `.gitignore`.
+> ⚠️ **احتفظ بالمفتاح وكلمة مروره.** فقدانه يعني عدم القدرة على تحديث التطبيق
+> بنفس `applicationId` أبدًا. `*.jks` و `*.keystore` و `*.p12` و
+> `key.properties` مستثناة في `.gitignore`.
 
 ### إصدار نسخة جديدة
 
 ```bash
-# ارفع رقم النسخة في pubspec.yaml ثم:
-git tag v0.3.0
-git push origin v0.3.0
+# ارفع version في pubspec.yaml و AppConstants.appVersion ثم:
+git tag v0.4.0
+git push origin v0.4.0
 ```
 
-يبني الـ workflow الملف ويرفعه تلقائياً إلى صفحة Releases. يمكن أيضاً تشغيل
-البناء يدوياً من `Actions → Build & Release → Run workflow` (دون نشر Release).
+الوسم ينشر Release؛ التشغيل اليدوي من `Actions → Build & Release → Run
+workflow` ينتج artifact فقط.
 
 ### البنية
 
 ```
 lib/
 ├── main.dart                  نقطة الدخول (ProviderScope)
-├── app.dart                   WidgetsApp والجذر
-├── core/                      الثوابت، السمات، الأدوات المشتركة
+├── app.dart                   الجذر، السمة، اللغة، الاتجاه
+├── core/                      الثوابت، الساعة، قاعدة البيانات، الإشعارات، التصميم
 └── features/
-    ├── timer/                 منطق المؤقت + الواجهة
-    ├── tasks/                 إدارة المهام
+    ├── timer/                 محرك خالص + متحكم + القرص
+    ├── tasks/                 المهام والجدولة
+    ├── review/                الجدول، التخزين، المتحكم، الشاشة
     ├── activity_log/          السجل والإحصائيات
-    ├── scenes/                ١٨ مشهداً حياً + محرّك الرسم
-    ├── settings/              الإعدادات والأنماط ومسح البيانات
-    └── shell/                 ثلاث تبويبات وشريط سفلي
+    ├── settings/              الإعدادات والسمات ومسح البيانات
+    └── shell/                 أربعة تبويبات وشريط سفلي
+
+visual_effects/                حزمة مستقلة: 18 مشهدًا معزولًا (غير مشحونة)
+branding/                      الشعار الرسمي والأصول المولّدة
+tool/                          توليد الترجمة، إعداد أندرويد، توليد الهوية
+design_source/focusflow/       مرجع التصميم الأصلي (غير مُترجم)
 ```
 
-كل ميزة مقسّمة إلى `data` (التخزين)، `domain` (النماذج والمنطق)،
-`presentation` (الشاشات والحالة). منطق العمل لا يعتمد على واجهة Flutter.
+كل ميزة مقسّمة إلى `data` و`domain` و`presentation`، ومنطق العمل لا يستورد
+`flutter/material.dart`. الحالة عبر Riverpod 2 بلا توليد كود، والتخزين
+`sqflite`، والإشعارات `flutter_local_notifications`.
 
-**التقنيات:** Flutter بواجهة مبنية من نظام تصميم خاص (Material للسلوك فقط، بلا Cupertino)، إدارة الحالة عبر Riverpod، التخزين
-`sqflite` (SQL علائقي مناسب لتجميع الجلسات يومياً، بلا خطوة توليد كود)،
-والإشعارات عبر `flutter_local_notifications`.
+### المشاهد الثمانية عشر
 
-### خريطة الطريق
-
-انظر [`TASKS.md`](TASKS.md) — ٢٦ مهمة مرتبة، اكتملت كلها. المتبقي هو التحقق
-اليدوي على جهاز حقيقي (الإشعارات والحركة) ثم أي ميزات تالية.
+كانت داخل التطبيق، والآن في [`visual_effects/`](visual_effects/) كحزمة مستقلة
+بلا اعتماد على التطبيق. **لا تُشحن مع 0.4.0** ولا يوجد منتقي مشاهد؛ السبب أن
+تصميمها البصري لم يكتمل. كل مشهد موثّق على حدة في
+[`visual_effects/documentation/effects/`](visual_effects/documentation/effects/)،
+والجرد في [`inventory.md`](visual_effects/documentation/inventory.md).
 
 ---
 
@@ -178,59 +170,67 @@ lib/
 
 ### The idea
 
-A Pomodoro timer with one job: help you focus for 25 minutes, then rest. Most
-similar apps want an account, show ads, or upload your data. This one runs
-entirely on the device, stores your sessions locally, and works offline.
+QIMMAH is one app for three connected things: focus, know what to do, and come
+back to what you learned before it fades. Everything runs on the device — no
+account, no ads, no network. Sessions, tasks and reviews live in a local SQLite
+database; settings live in device storage.
 
 ### Features
 
 | Feature | Description | Status |
 | --- | --- | --- |
-| Focus timer | 25 min focus, 5 min short break, 15 min long break after 4 sessions. Start, pause, resume, reset, skip | ✅ Ready |
-| Configurable durations | Change session and break lengths from the settings sheet on the timer screen | ✅ Ready |
-| Tasks | Add, edit, complete, delete; link a task to a focus session and count its pomodoros | ✅ Ready |
-| Activity log | Every completed session recorded (type, duration, start/end, task) | ✅ Ready |
-| Daily stats | Focus sessions and total focus minutes per day | ✅ Ready |
-| Notifications | Local notification when a phase ends, with the Android 13+ permission requested on first start | ✅ Ready (needs an on-device check) |
-| Custom UI | Interface built from the project's own design tokens — Material supplies only behaviour (sheets, dialogs, text fields) and is re-skinned to match; hand-drawn icons and controls | ✅ Ready |
-| Arabic + English | Every visible string is localised, with full RTL: directional padding, mirrored icons, the bottom bar. Clock digits stay LTR and tabular | ✅ Ready |
-| Light + dark | Two complete modes, following the system or chosen by hand, with a soft tween between phase colours | ✅ Ready |
-| 18 living scenes | Backgrounds drawn in code (no images) that move with the clock: melting ice, sun journey, burning candle, growing plant, rising tide, moon night, rain clearing, hourglass, snowy village, cooling coffee, rocket launch, mountain hike, fireflies in a jar, calligraphy, solar eclipse, train journey, aurora, filling glass | ✅ Ready |
-| Five skins | Industrial, Paper, Glass, Neon, Block: different radii, typefaces and page treatment, cross-fading in 400 ms | ✅ Ready |
-| Timer that survives | Close the app mid-phase and it comes back on the same phase, counted from its end instant; a phase that ended while closed is logged once | ✅ Ready |
-| Reset all data | Confirmed wipe of tasks, sessions and settings, keeping the chosen language | ✅ Ready |
+| Focus timer | 25 min focus, 5 min short break, 15 min long break after 4 sessions. Start, pause, resume, reset, skip | ✅ |
+| Configurable durations | Session and break lengths in Settings | ✅ |
+| Tasks | Add, edit, complete, delete, schedule a day/time/length, link a task to a session | ✅ |
+| **Spaced repetition** | Completing a task enrolls it automatically: 1, 3, 7, 14, 30 days, mastered after the fifth review. One row per task — no duplicates, no second task | ✅ |
+| **Smart review timer** | 30% of the original study time, five-minute floor, adjustable 5–90 | ✅ |
+| **Review inside the timer** | "Start review" hands the existing timer a focus phase carrying a review flag and stage; the stage advances only when the countdown reaches zero | ✅ |
+| **Review timeline** | In the Review tab: completion, the five stages, mastery, each with its state | ✅ |
+| Today's reviews | A "reviews due" strip inside Today, without creating a second task | ✅ |
+| Activity log | Every completed session (type, duration, start/end, task), with reviews counted separately from focus | ✅ |
+| Stats | Today's minutes, all-time sessions, best day, streak, 7-day chart with a record line | ✅ |
+| Notifications | Phase-end alert and a silent ongoing countdown, with the Android 13+ permission prompt | ✅ (needs an on-device check) |
+| Arabic + English | Every visible string localised, full RTL; digits stay LTR and tabular | ✅ |
+| Light + dark | Two complete modes, following the system or chosen by hand | ✅ |
+| Five skins | Industrial (the QIMMAH identity), Paper, Glass, Neon, Block | ✅ |
+| Timer that survives | A closed app restores the phase from its end instant; a phase that ended while closed is logged once | ✅ |
+| Reset all data | Confirmed wipe of tasks, sessions, reviews and settings, keeping the language | ✅ |
+| QIMMAH identity | The official 1080×1080 logo, unchanged: adaptive launcher icon, round icon, splash | ✅ |
 
-> **Honest note:** `v0.3.0` covers everything in the table and passes 118
-> automated tests in CI. Sessions and tasks live in a local SQLite database,
-> settings in device storage. Not verified on real hardware: the notification and
-> its permission prompt, and how the motion feels at 60 Hz.
+> **Honest note:** this is `0.4.0` and it is not released yet. The only
+> verification available is CI: `flutter analyze`, `flutter test`, then a signed
+> APK build. There is no Android device in the development environment, so the
+> notification, its permission prompt and how the motion feels at 60 Hz have
+> **not** been checked. This page does not claim otherwise.
+
+### What is new in 0.4.0
+
+- The working Pomodoro logic (timer, tasks, sessions, history) merged into the
+  FocusFlow interface.
+- A complete spaced-repetition system: a `reviews` table, automatic enrolment,
+  duplicate protection, mastery.
+- Review mode inside the existing timer, not a second timer.
+- A fourth tab, Review, and a four-section nav: Home, Tasks, Review, History.
+- The QIMMAH identity: name, logo, launcher icon, splash, default skin colours.
+- The eighteen scenes isolated into `visual_effects/` instead of shipping.
 
 ### Download & install
 
 1. Open the **[Releases](https://github.com/hassanaljerk/pomodoro/releases)** page.
-2. Download the file matching your device's architecture from **Assets**:
-   - `pomodoro-vX.Y.Z-arm64.apk` — modern 64-bit devices. **Pick this one** if unsure.
-   - `pomodoro-vX.Y.Z-arm32.apk` — older 32-bit devices.
-   - `SHA256SUMS.txt` — optional checksums, to verify before installing.
-3. Android will ask permission to install from this source — allow it
-   (Settings → Apps → the app → Install unknown apps).
+2. Download from **Assets**:
+   - `qimmah-vX.Y.Z-arm64.apk` — 64-bit devices. **Pick this** if unsure.
+   - `qimmah-vX.Y.Z-arm32.apk` — 32-bit devices.
+   - `SHA256SUMS.txt` — checksums for both.
+3. Allow Android to install from this source when asked.
 4. Install and open.
 
-**Requires:** Android 7.0 (API 24), `arm64-v8a` or `armeabi-v7a`.
-There is no x86 build — build from source for emulators.
+**Requires:** Android 7.0 (API 24), `arm64-v8a` or `armeabi-v7a`. There is no
+x86 build.
 
-> **Before updating:** if `v0.1.0` is installed, uninstall it first. That build
-> was debug-signed, and Android refuses an update signed with a different key
-> (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Updates from `v0.1.1` onward install
-> over each other.
-
-**Why two files?** Each APK contains only its own architecture's native
-libraries instead of one bundle carrying both, which roughly halves the download.
-Android refuses to install the wrong one — grab the other file if that happens.
-
-> Builds are signed with the app's release key (certificate `CN=Pomodoro`), not
-> the debug key. Verify with `apksigner verify --print-certs <file>.apk` and
-> `sha256sum -c SHA256SUMS.txt`.
+> **Name and package:** the visible name is now QIMMAH, but the application id
+> is unchanged (`com.aljerk.pomodoro`) and so is the signing key, so **0.4.0
+> installs over Pomodoro 0.3.0** and keeps your data. The certificate still
+> reads `CN=Pomodoro`; changing it would block updates over installed builds.
 
 ### Build from source
 
@@ -242,98 +242,83 @@ flutter pub get
 flutter analyze
 flutter test
 
+node tool/branding/generate_branding.mjs
 flutter create --platforms=android --project-name pomodoro .
+node tool/configure_android.mjs
 flutter build apk --release --split-per-abi
-# → build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   (64-bit)
-# → build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk (32-bit)
 ```
 
-`android/` is not committed (it holds a binary Gradle wrapper and is regenerated
-from the Flutter template on every build), so app-level Android settings are
-applied by `tool/configure_android.mjs`, which the workflow runs automatically.
+`android/` is not committed; it is regenerated from the Flutter template on
+every build, and `tool/configure_android.mjs` applies the label, permissions,
+signing config and shrinking rules. The workflow does the same.
+
+### Identity and logo
+
+- **Master:** `branding/original/qimmah_logo_1080.png` — 1080×1080, read-only,
+  never redrawn or cropped.
+- **Generated:** `tool/branding/generate_branding.mjs` emits launcher sizes
+  48–192, the 432 px adaptive foreground, the 512 px splash, the 512 px store
+  icon and the required `res/` files.
+- **Applied:** `tool/configure_android.mjs` copies `branding/android/res` into
+  the Android project, uses `@string/app_name` (Arabic/English) and adds
+  `roundIcon`.
+- **Splash:** `windowSplashScreenAnimatedIcon` on API 31+, `launch_background`
+  below it.
 
 ### Release signing
 
-CI reads the signing key from **GitHub Secrets**. No key material is stored in
-the repository.
+CI reads the key from **GitHub Secrets**; no key material is stored in the
+repository. The four secrets are `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
+Without them the APK is debug-signed so forks still build.
 
-**1. Generate a keystore** (requires `keytool` from JDK 17):
-
-```bash
-bash tool/generate_keystore.sh          # creates upload-keystore.jks
-```
-
-**2. Add four repository secrets**
-(`Settings → Secrets and variables → Actions → New repository secret`):
-
-| Secret | Value |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | output of `base64 -w 0 upload-keystore.jks` (one line) |
-| `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
-| `ANDROID_KEY_ALIAS` | key alias, default `upload` |
-| `ANDROID_KEY_PASSWORD` | key password (usually the same) |
-
-Or with the GitHub CLI:
-
-```bash
-base64 -w 0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
-gh secret set ANDROID_KEYSTORE_PASSWORD --body "your-password"
-gh secret set ANDROID_KEY_ALIAS --body "upload"
-gh secret set ANDROID_KEY_PASSWORD --body "your-password"
-```
-
-**3. Build:** the workflow decodes the keystore to
-`android/app/upload-keystore.jks`, writes `android/key.properties`, and builds a
-signed APK. The *Verify APK signature* step prints the signing certificate and
-raises a warning if the artifact is still debug-signed.
-
-> ⚠️ **Back up the keystore and password.** Losing them means you can never
-> update this app under the same `applicationId`. Never commit them —
-> `*.jks`, `*.keystore` and `key.properties` are all in `.gitignore`.
+> ⚠️ **Back up the keystore and password.** Losing them means never updating
+> under the same `applicationId` again. `*.jks`, `*.keystore`, `*.p12` and
+> `key.properties` are gitignored.
 
 ### Cutting a release
 
 ```bash
-# bump `version:` in pubspec.yaml first, then:
-git tag v0.2.0
-git push origin v0.2.0
+# bump version in pubspec.yaml and AppConstants.appVersion, then:
+git tag v0.4.0
+git push origin v0.4.0
 ```
 
-The workflow builds and attaches the APK to the Releases page. You can also run
-it manually from `Actions → Build & Release → Run workflow` (artifact only, no
-release).
+A tag publishes a release; `workflow_dispatch` produces an artifact only.
 
 ### Architecture
 
 ```
 lib/
 ├── main.dart                 entry point (ProviderScope)
-├── app.dart                  WidgetsApp root
-├── core/design/              tokens, skins, type scale, motion, theme scope
-├── core/widgets/             pressable, button, controls, pill nav, tick dial,
-│                             path-drawn icons
-├── core/notifications/       phase-end alert + ongoing countdown
+├── app.dart                  root: theme, locale, direction
+├── core/                     constants, clock, database, notifications, design
 └── features/
-    ├── timer/                timestamp-driven engine + dial
-    ├── tasks/                task management
-    ├── activity_log/         history + statistics
-    ├── scenes/               18 painted backgrounds + engine
+    ├── timer/                pure engine + controller + dial
+    ├── tasks/                tasks and scheduling
+    ├── review/               schedule, storage, controller, screen
+    ├── activity_log/         history and statistics
     ├── settings/             preferences, skins, reset
-    └── shell/                three tabs, one hairline nav
+    └── shell/                four tabs, one hairline nav
+
+visual_effects/               separate package: 18 isolated scenes (not shipped)
+branding/                     the official logo and generated assets
+tool/                         l10n generator, Android config, branding
+design_source/focusflow/      the original design reference (not compiled)
 ```
 
-Each feature is split into `data` (storage), `domain` (models and logic) and
-`presentation` (screens and state). Business logic never imports Flutter widgets,
-so the UI can be replaced.
+Each feature is split into `data`, `domain` and `presentation`; business logic
+never imports `flutter/material.dart`. State is Riverpod 2 without codegen,
+storage is `sqflite`, notifications use `flutter_local_notifications`.
 
-**Stack:** Flutter with a UI built from the project's own design system (Material used for behaviour only, no Cupertino), Riverpod for state, `sqflite` for storage
-(relational SQL suits daily aggregation and needs no code generation), and
-`flutter_local_notifications` for phase-end alerts.
+### The eighteen scenes
 
-### Roadmap
-
-See [`TASKS.md`](TASKS.md) — 26 ordered tasks, all complete. What remains is a
-manual on-device check (notifications, motion) and whatever comes next.
+They used to live in the app and now live in
+[`visual_effects/`](visual_effects/) as a standalone package with no dependency
+on the app. **They do not ship in 0.4.0** and there is no scene picker; their
+visual design is unfinished. Each scene is documented on its own in
+[`visual_effects/documentation/effects/`](visual_effects/documentation/effects/),
+with the inventory in [`inventory.md`](visual_effects/documentation/inventory.md).
 
 ---
 

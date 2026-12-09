@@ -1,5 +1,7 @@
 # Pomodoro — the 26-task redesign
 
+> Phase 3 (QIMMAH, 0.4.0) is appended at the end of this file.
+
 Visual north star: *teenage engineering* — precision hardware / editorial
 catalogue. Flat surfaces, 1px hairlines, no shadows in the chrome, 4dp radius,
 very thin large numerals, quiet labels, one chromatic colour per mode.
@@ -489,3 +491,40 @@ same primitives.
   template and `SHA256SUMS.txt` was attached to it.
 - **Note:** `aapt2` prints `minSdkVersion:'24'`, not `sdkVersion:'24'`; the first
   parse attempt was case-sensitive and silently produced "unknown".
+
+---
+
+# Phase 3 — QIMMAH (0.4.0)
+
+The owner asked for one app built from the FocusFlow interface and the working
+Pomodoro logic, under the QIMMAH identity, with a spaced-repetition system and
+the eighteen visual effects preserved but isolated. Work happens on branch
+`qimmah`; `AGENTS.md` section 10 carries the decisions.
+
+- [x] Merge the working logic into `focusflow_ui`: database, timer engine and
+      controller, tasks, sessions, notifications, clock.
+- [x] Preserve the FocusFlow originals under `design_source/focusflow/` and
+      exclude them from analysis.
+- [x] Schema v3: `sessions.is_review`, `sessions.review_stage`, `reviews` table
+      with `UNIQUE(task_id)`; additive migration and tests.
+- [x] Spaced repetition domain: 1, 3, 7, 14, 30 days; mastery at five; one row
+      per task; idempotent enrolment on first completion.
+- [x] Smart review length: 30% of study time, five-minute floor, 5–90 adjustable.
+- [x] Review inside the timer: `setReviewPhase`, `startReview`, `isReview` in the
+      snapshot, stage advances only when the countdown reaches zero.
+- [x] Review tab (due / upcoming / mastered, timeline) and a due strip in Today,
+      without creating a second task.
+- [x] Four-section nav: Home, Tasks, Review, History, with a due dot.
+- [x] Activity: review sessions separated from focus totals and per-task seconds.
+- [x] QIMMAH identity: name, strings, industrial skin colours, gradient page.
+- [x] Official logo wired as launcher, adaptive and round icon, and splash,
+      generated from the read-only 1080×1080 master; package name and signing
+      key unchanged.
+- [x] Isolate the eighteen scenes into `visual_effects/` (own tokens, phase,
+      labels, stage, registry, gallery, paint test) and remove them from the app,
+      along with the scene picker, scene settings and developer panel.
+- [x] Documentation: per-effect pages, inventory, README, release notes,
+      `AGENTS.md`, this file.
+- [ ] CI green on `qimmah` (analyze, app tests, APK build, `visual-effects` job).
+- [ ] On-device pass: notification permission and arrival, ongoing countdown,
+      motion at 60 Hz.

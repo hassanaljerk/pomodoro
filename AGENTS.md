@@ -4,7 +4,7 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-08 (v0.3.0 released; all 26 tasks done)
+Last updated: 2026-12-09 (QIMMAH 0.4.0 merged on branch `qimmah`; CI pending)
 
 ---
 
@@ -13,13 +13,12 @@ Last updated: 2026-12-08 (v0.3.0 released; all 26 tasks done)
 | Item | State |
 | --- | --- |
 | Stack | Flutter 3.50 (stable), Dart 3.4+, Material **for behaviour only**, Riverpod 2, sqflite, shared_preferences, flutter_local_notifications |
-| App code | Timer driven by a pure `TimerEngine` + `TimerController` (one-shot ticker), tasks in SQLite, activity log with per-day stats, phase-end notifications |
-| Repository | https://github.com/hassanaljerk/pomodoro (public) |
-| Latest release | `v0.3.0` (published 2026-12-08, CI `48047828640`) — arm64 18.4 MiB, arm32 16.3 MiB, signed `CN=Pomodoro` |
-| CI | `analyze` → `test` (135 tests) → `build apk --release --split-per-abi` → release on tag |
-| Design (before the redesign) | dark-only custom system, 8pt spacing, indigo accent, pill nav |
-| Design (target) | "teenage engineering": flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL |
-| Next step | On-device pass: notification permission + arrival, ongoing countdown, motion at 60 Hz. Nothing else is open. |
+| App code | QIMMAH: timer driven by a pure `TimerEngine` + `TimerController`, tasks in SQLite, spaced-repetition reviews, activity log with per-day stats, phase-end notifications |
+| Repository | https://github.com/hassanaljerk/pomodoro (public); work branch `qimmah` |
+| Latest release | `v0.3.0` (published 2026-12-08, CI `48047828640`). `0.4.0` is merged but **not tagged or published** |
+| CI | `analyze` → `test` → `build apk --release --split-per-abi` → release on tag; a second job `visual-effects` analyzes and paints the isolated scenes |
+| Design | "teenage engineering" chrome + QIMMAH identity: flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL, five skins |
+| Next step | Green CI on `qimmah`, then the on-device pass (notification permission + arrival, ongoing countdown, motion at 60 Hz). Nothing else is open. |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -244,25 +243,28 @@ opacity, motion only on action or state change.
 ## 8. Data and state
 
 ```
-lib/core/database/app_database.dart    schema v1 (tasks, sessions), FK on
-lib/core/database/database_providers   appDatabase / taskRepository / sessionRepository
+lib/core/database/app_database.dart    schema v3 (tasks, sessions, reviews), FK on
+lib/core/database/database_providers   appDatabase / task / session / review repositories
 lib/core/clock.dart                    clockProvider — the only place DateTime.now is read
 lib/core/notifications/                NotificationService + Local/Noop
 lib/features/<feature>/{domain,data,application,presentation}
 ```
 
 - Riverpod 2 without codegen: `Notifier` for settings and the timer,
-  `AsyncNotifier` for tasks and activity.
+  `AsyncNotifier` for tasks, activity and reviews.
 - `TimerEngine` takes `now` on every call and never reads the clock; the
   controller is the only place that does (`clockProvider`).
 - Widget tests override the repository and notification providers with the fakes
   in `test/support/fake_repositories.dart`; database tests use
   `sqflite_common_ffi` against a temp file.
-- A skipped phase is `completed: false` and is never written to the log.
-- Task schema v2 adds `scheduled_at` and `duration_minutes` (Task 3). The
-  migration is additive; old rows get null / 25.
+- A skipped phase is `completed: false` and is never written to the log, and a
+  skipped review never advances its stage.
+- Task schema v2 adds `scheduled_at` and `duration_minutes`; schema v3 adds
+  `sessions.is_review`, `sessions.review_stage` and the `reviews` table
+  (`UNIQUE(task_id)`, `completed_count`, `next_due_at`, `mastered`). Both
+  migrations are additive and covered in `test/core/database_test.dart`.
 
-## 9. The 26-task redesign (in flight)
+## 9. The 26-task redesign (complete, v0.3.0)
 
 Decisions already taken (details in `NOTES.md`):
 
@@ -283,11 +285,76 @@ Decisions already taken (details in `NOTES.md`):
   reduce-motion, sound, haptics, keep-awake; the JSON reader stays tolerant.
 - The scene engine computes `p` from timestamps and interpolates between the
   timer's 1-second snapshots, so a 25-minute phase moves at 60fps and survives
-  pause/restart.
+  pause/restart. **Superseded in 0.4.0:** the scenes and that engine now live in
+  `visual_effects/` (section 10) and are no longer part of the app.
 
-## 10. How to resume
+## 10. QIMMAH merge — 0.4.0 (branch `qimmah`)
+
+The owner asked for one app, **QIMMAH (قمة)**, built from two existing projects:
+`~/focusflow_ui` supplied the interface and stayed the working tree;
+`~/777/pomodoro` supplied the working logic (timer, tasks, sessions, database,
+history) and was copied over it. The FocusFlow originals are preserved under
+`design_source/focusflow/` and excluded from analysis.
+
+**Four tabs.** Home (timer), Tasks, Review, History. `PillNav` keys are
+`nav-home`, `nav-tasks`, `nav-review`, `nav-history`; the Review tab carries a
+warning dot when reviews are due.
+
+**Spaced repetition.** `lib/features/review/` is new:
+`ReviewSchedule` (pure: 1, 3, 7, 14, 30 days; mastery at five), `ReviewItem`
+(one row per task), `ReviewRepository` + `SqfliteReviewRepository`, and
+`ReviewsController` joining rows with tasks and focus seconds. Completing a task
+enrolls it (`tasks_controller.dart`), idempotently; `UNIQUE(task_id)` plus
+`ConflictAlgorithm.ignore` is what makes that true. The review is never a second
+task: it is a row linked to the original.
+
+**Review timer.** `TimerEngine.setReviewPhase` turns the current phase into a
+focus phase with its own length, a task and a stage; `CompletedPhase` carries
+`isReview`/`reviewStage`; `updateSettings` refuses to resize a running review;
+`selectTask` leaves review mode. `TimerController.startReview` clamps 5–180
+minutes. Only a phase that reaches zero calls `ReviewRepository.complete` (a
+transaction); skip and reset never advance the stage. Review sessions are logged
+with `is_review` and excluded from `focusSecondsByTask` and focus totals.
+
+**Smart length.** 30% of the original study time, floored to whole minutes, min
+5. `ReviewEntry` carries `suggestedMinutes` and `originalMinutes`, so the sheet
+says what the suggestion came from instead of re-deriving it.
+
+**Branding.** The official master is `branding/original/qimmah_logo_1080.png`
+(1080×1080, read-only). `tool/branding/generate_branding.mjs` decodes/encodes
+PNG with Node `zlib` (no ImageMagick or PIL in Termux) and writes launcher
+icons, the 432 px adaptive foreground, the 512 px splash, the store icon and
+`branding/android/res/**`. `tool/configure_android.mjs` copies that `res/`,
+uses `@string/app_name` (Arabic/English) and adds `roundIcon`. The workflow
+regenerates branding before creating the Android project. Package name
+(`com.aljerk.pomodoro`) and signing key are unchanged on purpose.
+
+**Scenes isolated.** The 18 `CustomPainter` scenes plus the placeholder moved to
+`visual_effects/`, a standalone package (`qimmah_visual_effects`) with its own
+`SceneTokens`, `ScenePhase`, `SceneLabels` and `SceneStage`. The app no longer
+imports them, `lib/features/scenes/` and its test are deleted, and
+`PomodoroSettings` lost `sceneId`/`sceneQuality` along with the picker and the
+developer panel. The package is excluded from the app's analysis and has its own
+CI job. Every scene is documented in
+`visual_effects/documentation/effects/` (generated by
+`visual_effects/tool/generate_effect_docs.mjs`); the inventory is
+`documentation/inventory.md`.
+
+**Design.** The `industrial` skin is now the QIMMAH identity: background
+`0xFF0A0920`, surface `0xFF14123A`, hairline `0xFF2B2866`, radius 16, violet
+focus accent, teal short break, gold long break, with the FocusFlow gradient
+background. Other skins are untouched.
+
+**Version.** `pubspec.yaml` 0.4.0+5, `AppConstants.appVersion` 0.4.0,
+`databaseVersion` 3, ARB 167 keys regenerated with `tool/gen_l10n.mjs`.
+
+**Not verified here:** no Flutter/Dart in Termux. `analyze`, `test` and the APK
+build happen only in CI; the on-device notification and motion checks are still
+open.
+
+## 11. How to resume
 
 1. Read `TASKS.md`, find the first unchecked item.
-2. Read this file's section 9 and `NOTES.md` for decisions.
+2. Read this file's sections 9–10 and `NOTES.md` for decisions.
 3. Implement only that task, run what can run locally (nothing Dart-specific),
    push, let CI verify, fix, then tick and commit.
