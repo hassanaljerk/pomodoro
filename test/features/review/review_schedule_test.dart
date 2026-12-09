@@ -72,13 +72,19 @@ void main() {
       expect(item(completedCount: 5, mastered: true).stage, 5);
     });
 
-    test('due and overdue are judged at day boundaries', () {
+    test('due is today or earlier, overdue only from an earlier day', () {
       final DateTime now = DateTime(2026, 12, 5, 14);
       final DateTime endOfToday = DateTime(2026, 12, 6);
 
+      // Due earlier today: due, but the day has not been missed.
       final ReviewItem due = item(nextDueAt: DateTime(2026, 12, 5, 9));
       expect(due.isDueBy(endOfToday), isTrue);
-      expect(due.isOverdueAt(now), isTrue);
+      expect(due.isOverdueAt(now), isFalse);
+
+      // A whole day has passed: the review is late.
+      final ReviewItem yesterday = item(nextDueAt: DateTime(2026, 12, 4, 23));
+      expect(yesterday.isDueBy(endOfToday), isTrue);
+      expect(yesterday.isOverdueAt(now), isTrue);
 
       final ReviewItem laterToday = item(nextDueAt: DateTime(2026, 12, 5, 23));
       expect(laterToday.isDueBy(endOfToday), isTrue);

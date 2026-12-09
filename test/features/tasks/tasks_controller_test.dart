@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
+import 'package:pomodoro/features/review/domain/review_item.dart';
 import 'package:pomodoro/features/tasks/application/tasks_controller.dart';
 import 'package:pomodoro/features/tasks/domain/task_item.dart';
 
@@ -8,13 +9,16 @@ import '../../support/fake_repositories.dart';
 
 void main() {
   late FakeTaskRepository repository;
+  late FakeReviewRepository reviews;
   late ProviderContainer container;
 
   setUp(() {
     repository = FakeTaskRepository();
+    reviews = FakeReviewRepository();
     container = ProviderContainer(
       overrides: <Override>[
         taskRepositoryProvider.overrideWithValue(repository),
+        reviewRepositoryProvider.overrideWithValue(reviews),
       ],
     );
   });
@@ -56,6 +60,22 @@ void main() {
 
     expect(container.read(tasksProvider).value!.single.completed, isTrue);
     expect(repository.rows.single.completed, isTrue);
+  });
+
+  test('completing a task enrolls it in reviews exactly once', () async {
+    await controller().add('Revise the chapter');
+    final TaskItem task = container.read(tasksProvider).value!.single;
+
+    await controller().toggle(task);
+    expect(reviews.rows, hasLength(1));
+    final ReviewItem enrolled = reviews.rows.values.single;
+
+    // Un-completing and completing again must not reset the schedule.
+    await controller().toggle(container.read(tasksProvider).value!.single);
+    await controller().toggle(container.read(tasksProvider).value!.single);
+
+    expect(reviews.rows, hasLength(1));
+    expect(reviews.rows.values.single.nextDueAt, enrolled.nextDueAt);
   });
 
   test('rename updates the title', () async {

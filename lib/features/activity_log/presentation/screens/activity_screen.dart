@@ -30,7 +30,7 @@ class ActivityScreen extends ConsumerWidget {
     // 360x640 screen the header block alone is taller than the page, and a
     // Column would overflow instead of scrolling.
     final List<Widget> header = <Widget>[
-      Text(l10n.activity, style: type.overline),
+      Text(l10n.history, style: type.overline),
       const SizedBox(height: AppSpacing.s5),
       Text(
         stats.todaySessions == 0 ? l10n.noSessionsToday : l10n.todayFocus,

@@ -26,9 +26,10 @@ void main() {
     });
 
     test('the required terms match the brief', () {
+      expect(ar.home, 'الرئيسية');
       expect(ar.timer, 'المؤقت');
       expect(ar.tasks, 'المهام');
-      expect(ar.activity, 'النشاط');
+      expect(ar.review, 'المراجعة');
       expect(ar.history, 'السجل');
       expect(ar.focus, 'تركيز');
       expect(ar.start, 'ابدأ');
@@ -42,6 +43,13 @@ void main() {
 
   group('English', () {
     final AppLocalizations en = AppLocalizations.forLocale(const Locale('en'));
+
+    test('the four tabs are named', () {
+      expect(en.home, 'Home');
+      expect(en.tasks, 'Tasks');
+      expect(en.review, 'Review');
+      expect(en.history, 'History');
+    });
 
     test('keeps singular and plural apart', () {
       expect(en.sessionsCount(0), 'No sessions');

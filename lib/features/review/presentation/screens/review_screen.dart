@@ -338,20 +338,32 @@ class _TimelineLine extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.s3),
             child: Row(
               children: <Widget>[
-                Text(
-                  label,
-                  style: type.caption.copyWith(
-                    color: current ? t.ink : t.muted,
-                  ),
-                ),
-                const Spacer(),
-                if (detail.isNotEmpty)
-                  Text(
-                    detail,
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: type.caption.copyWith(
-                      color: current ? t.accent : t.muted,
+                      color: current ? t.ink : t.muted,
                     ),
                   ),
+                ),
+                if (detail.isNotEmpty) ...<Widget>[
+                  const SizedBox(width: AppSpacing.s2),
+                  Flexible(
+                    flex: 2,
+                    child: Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: type.caption.copyWith(
+                        color: current ? t.accent : t.muted,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

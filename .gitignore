@@ -5,6 +5,9 @@
 .packages
 build/
 
+# Local CI log captures (from `gh run view --log`) are scratch files.
+.ci_*.log
+
 # Note: pubspec.lock is intentionally committed — this is an application, not a
 # package, so builds should be reproducible.
 

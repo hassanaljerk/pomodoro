@@ -17,9 +17,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks => 'Tasks';
 
   @override
-  String get activity => 'Activity';
-
-  @override
   String get focus => 'Focus';
 
   @override

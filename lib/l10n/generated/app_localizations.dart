@@ -35,7 +35,6 @@ abstract class AppLocalizations {
   String get appName;
   String get timer;
   String get tasks;
-  String get activity;
   String get focus;
   String get shortBreak;
   String get longBreak;

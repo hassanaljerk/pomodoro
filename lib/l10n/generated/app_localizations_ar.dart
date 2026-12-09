@@ -17,9 +17,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasks => 'المهام';
 
   @override
-  String get activity => 'السجل';
-
-  @override
   String get focus => 'تركيز';
 
   @override
