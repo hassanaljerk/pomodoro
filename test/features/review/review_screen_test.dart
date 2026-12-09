@@ -120,7 +120,13 @@ void main() {
 
     expect(insideReview(find.text('المراجعة')), findsOneWidget);
     expect(insideReview(find.text('Read chapter 3')), findsOneWidget);
-    // The timeline is the row that had no width bound before the fix.
+    expect(tester.takeException(), isNull);
+
+    // The timeline sits below the fold at this size, so it is not built until
+    // the list scrolls; scrolling lays out the rows the fix ellipsises.
+    await tester.drag(find.byKey(_reviewScreen), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
     expect(insideReview(find.text('مسار المراجعة')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
