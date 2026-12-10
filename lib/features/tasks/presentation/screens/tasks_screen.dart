@@ -627,6 +627,7 @@ class _TaskList extends StatelessWidget {
   final ValueChanged<TaskItem> onMoveToToday;
   final bool allEmpty;
 
+  @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) {
       return _Empty(
@@ -693,7 +694,7 @@ class _TaskList extends StatelessWidget {
     for (final TaskItem task in rows) {
       if (tab == _TaskTab.week) {
         final DateTime day = _dayStart(task.scheduledAt ?? task.createdAt);
-        if (lastDay == null || !_sameDay(lastDay!, day)) {
+        if (lastDay == null || !_sameDay(lastDay, day)) {
           flush();
           children.add(_DayHeader(day: day));
           lastDay = day;

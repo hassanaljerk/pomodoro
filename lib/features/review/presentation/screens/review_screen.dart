@@ -9,9 +9,11 @@ import 'package:pomodoro/core/clock.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
+import 'package:pomodoro/core/widgets/focusflow.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/review/application/review_controller.dart';
 import 'package:pomodoro/features/review/domain/review_schedule.dart';
@@ -42,7 +44,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final List<ReviewEntry> all = async.value ?? const <ReviewEntry>[];
     final DateTime now = ref.watch(clockProvider)();
     final AppLocalizations l10n = context.l10n;
-    final AppType type = context.type;
     final AppTokens t = context.tokens;
 
     final List<ReviewEntry> due =
@@ -71,18 +72,16 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         AppSpacing.s8,
       ),
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Text(l10n.review, style: type.overline),
-            const Spacer(),
+        FfHeader(
+          title: l10n.review,
+          actions: <Widget>[
             if (due.isNotEmpty)
-              Text(
-                '${due.length}',
-                style: type.caption.copyWith(color: t.warning),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8),
+                child: FfBadge(count: '${due.length}'),
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.s4),
         SegmentedControl<_ReviewTab>(
           values: const <_ReviewTab>[
             _ReviewTab.due,
@@ -90,10 +89,15 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             _ReviewTab.mastered,
           ],
           labels: <String>[l10n.dueToday, l10n.upcoming, l10n.mastered],
+          badges: <String?>[
+            due.isEmpty ? null : '${due.length}',
+            null,
+            null,
+          ],
           selected: _tab,
           onChanged: (_ReviewTab tab) => setState(() => _tab = tab),
         ),
-        const SizedBox(height: AppSpacing.s4),
+        const SizedBox(height: 14),
         if (async.isLoading)
           const _ReviewLoading()
         else if (all.isEmpty)
@@ -108,14 +112,19 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           )
         else
           for (final ReviewEntry entry in visible)
-            _ReviewRow(
-              entry: entry,
-              now: now,
-              onStart: () => unawaited(_start(context, ref, entry)),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 12),
+              child: _ReviewRow(
+                entry: entry,
+                now: now,
+                onStart: () => unawaited(_start(context, ref, entry)),
+              ),
             ),
         if (timelineEntry != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.s6),
-          _Timeline(entry: timelineEntry, now: now),
+          const SizedBox(height: 4),
+          _ScheduleCard(entry: timelineEntry),
+          const SizedBox(height: 12),
+          _SmartTimerCard(entry: timelineEntry),
         ],
       ],
     );
@@ -129,9 +138,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   ) async {
     final int? minutes = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: context.tokens.background,
+      backgroundColor: context.tokens.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.tokens.radius),
+        borderRadius: BorderRadius.circular(22),
       ),
       builder: (BuildContext sheetContext) => _ReviewSheet(entry: entry),
     );
@@ -159,219 +168,298 @@ class _ReviewRow extends StatelessWidget {
   final VoidCallback onStart;
 
   @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final AppType type = context.type;
-    final AppTokens t = context.tokens;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s3),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: t.hairline, width: t.borderWidth),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  entry.task.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.title.copyWith(fontSize: 17),
-                ),
-                const SizedBox(height: AppSpacing.s1),
-                Text(
-                  '${l10n.reviewStageOf(entry.stage)} · '
-                  '${_dueLabel(context, entry, now)}',
-                  style: type.caption.copyWith(
-                    color: entry.overdue ? t.warning : t.muted,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s1),
-                Text(
-                  '${entry.suggestedMinutes} ${l10n.minutesShort}'
-                  '${entry.estimated ? ' · ${l10n.estimatedDuration}' : ''}',
-                  style: type.caption.copyWith(color: t.muted),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s3),
-          _MiniButton(label: l10n.startReview, onTap: onStart),
-        ],
-      ),
-    );
-  }
-}
-
-/// The review timeline: completion, the five intervals, then mastery.
-class _Timeline extends StatelessWidget {
-  const _Timeline({required this.entry, required this.now});
-
-  final ReviewEntry entry;
-  final DateTime now;
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final AppType type = context.type;
     final AppTokens t = context.tokens;
-    final int completed = entry.review.completedCount;
-    final bool mastered = entry.mastered;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(t.radius),
-        border: Border.all(color: t.hairline, width: t.borderWidth),
-      ),
+    final bool overdue = entry.overdue && !entry.mastered;
+    final bool mastered = entry.mastered;
+    final Color tagColor = mastered
+        ? Ff.green
+        : (overdue ? Ff.orange : (entry.dueToday ? t.accent : t.accent));
+    final String tag = mastered
+        ? l10n.mastered
+        : (overdue ? l10n.reviewOverdue : (entry.dueToday ? l10n.dueToday : l10n.upcoming));
+
+    return FfCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(l10n.reviewTimeline, style: type.label),
-          const SizedBox(height: AppSpacing.s3),
-          _TimelineLine(
-            label: l10n.taskCompleted,
-            detail: _date(context, entry.review.createdAt),
-            state: _StepState.done,
+          Row(
+            children: <Widget>[
+              Flexible(child: FfPill(label: tag, color: tagColor)),
+              const Spacer(),
+              AppIcon(AppIconType.clock, size: 14, color: t.muted),
+              const SizedBox(width: 4),
+              Text(
+                '${entry.suggestedMinutes} ${l10n.minutesShort}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: t.muted,
+                ),
+              ),
+            ],
           ),
-          for (int stage = 1; stage <= ReviewSchedule.stageCount; stage++)
-            _TimelineLine(
-              label: l10n.reviewDay(ReviewSchedule.daysForStage(stage)),
-              detail: _stageDetail(context, stage),
-              state: stage <= completed
-                  ? _StepState.done
-                  : (stage == entry.stage && !mastered
-                      ? _StepState.current
-                      : _StepState.upcoming),
-              last: false,
+          const SizedBox(height: 10),
+          Text(
+            entry.task.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: t.fontHeading,
+              fontSize: 18,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: t.ink,
             ),
-          _TimelineLine(
-            label: l10n.mastered,
-            detail: mastered ? l10n.done : '',
-            state: mastered ? _StepState.done : _StepState.upcoming,
-            last: true,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${l10n.reviewStageOf(entry.stage)} · '
+            '${_dueLabel(context, entry, now)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: overdue ? Ff.orange : t.muted,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (mastered)
+            Text(
+              l10n.masteredBody,
+              style: TextStyle(fontSize: 12.5, color: t.muted),
+            )
+          else
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    l10n.reviewMinutesFrom(entry.originalMinutes),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: t.muted),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Pressable(
+                  onTap: onStart,
+                  scale: 0.95,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        colors: <Color>[t.accent, t.accentAlt],
+                      ),
+                      boxShadow: t.ffShadowSoft,
+                    ),
+                    child: Text(
+                      l10n.startReview,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: t.onAccent,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+/// the completed stages filled and the current one ringed.
+class _ScheduleCard extends StatelessWidget {
+  const _ScheduleCard({required this.entry});
+
+  final ReviewEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final AppTokens t = context.tokens;
+    final int completed = entry.review.completedCount;
+    final Color track = t.accentAlt.withValues(alpha: 0.25);
+
+    return FfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              AppIcon(AppIconType.review, size: 18, color: t.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.reviewTimeline,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: t.fontHeading,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: t.ink,
+                  ),
+                ),
+              ),
+              Text(
+                '$completed/${ReviewSchedule.stageCount}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: t.muted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (int i = 1; i <= ReviewSchedule.stageCount; i++)
+                Expanded(
+                  child: Column(
+                    children: <Widget>[
+                      SizedBox(
+                        height: 20,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              child: Container(
+                                height: 2,
+                                color: i <= completed ? t.accent : track,
+                              ),
+                            ),
+                            Container(
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i <= completed ? t.accent : t.surface,
+                                border: Border.all(
+                                  color: i <= completed
+                                      ? t.accent
+                                      : (i == entry.stage && !entry.mastered
+                                          ? t.accent
+                                          : track),
+                                  width: 2,
+                                ),
+                              ),
+                              child: i <= completed
+                                  ? Center(
+                                      child: AppIcon(
+                                        AppIconType.check,
+                                        size: 11,
+                                        color: t.onAccent,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.reviewDay(ReviewSchedule.daysForStage(i)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: i == entry.stage
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: i <= completed ? t.accent : t.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              entry.mastered
+                  ? l10n.masteredBody
+                  : '${l10n.nextReview}: '
+                      '${entry.dueAt == null ? '—' : _date(context, entry.dueAt!)}',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: t.muted),
+            ),
           ),
         ],
       ),
     );
   }
-
-  String _stageDetail(BuildContext context, int stage) {
-    final AppLocalizations l10n = context.l10n;
-    if (stage <= entry.review.completedCount) return l10n.done;
-    if (stage == entry.stage && entry.dueAt != null) {
-      return _date(context, entry.dueAt!);
-    }
-    return '';
-  }
 }
 
-enum _StepState { done, current, upcoming }
+/// What the suggested review length means, in FocusFlow's lavender box.
+class _SmartTimerCard extends StatelessWidget {
+  const _SmartTimerCard({required this.entry});
 
-class _TimelineLine extends StatelessWidget {
-  const _TimelineLine({
-    required this.label,
-    required this.detail,
-    required this.state,
-    this.last = false,
-  });
-
-  final String label;
-  final String detail;
-  final _StepState state;
-  final bool last;
+  final ReviewEntry entry;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
     final AppTokens t = context.tokens;
-    final AppType type = context.type;
-    final bool done = state == _StepState.done;
-    final bool current = state == _StepState.current;
-    final Color color = done || current ? t.accent : t.tickOff;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SizedBox(
-          width: 22,
-          child: Column(
+    return FfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Container(
-                width: 12,
-                height: 12,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: done ? t.accent : const Color(0x00000000),
-                  border: Border.all(
-                    color: color,
-                    width: current ? 2 : 1,
+              const AppIcon(AppIconType.bolt, size: 20, color: Ff.orange),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.reviewDuration,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: t.fontHeading,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: t.ink,
                   ),
                 ),
-                child: done
-                    ? AppIcon(
-                        AppIconType.check,
-                        size: 8,
-                        color: t.onAccent,
-                        strokeWidth: 2,
-                      )
-                    : null,
               ),
-              if (!last)
-                Container(
-                  width: 1,
-                  height: 26,
-                  color: done ? t.accent : t.hairline,
-                ),
             ],
           ),
-        ),
-        const SizedBox(width: AppSpacing.s3),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.s3),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.caption.copyWith(
-                      color: current ? t.ink : t.muted,
-                    ),
-                  ),
-                ),
-                if (detail.isNotEmpty) ...<Widget>[
-                  const SizedBox(width: AppSpacing.s2),
-                  Flexible(
-                    flex: 2,
-                    child: Text(
-                      detail,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: type.caption.copyWith(
-                        color: current ? t.accent : t.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.softFill,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              l10n.reviewMinutesFrom(entry.originalMinutes),
+              style: TextStyle(fontSize: 13, height: 1.35, color: t.ink),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
+
 
 class _ReviewSheet extends StatefulWidget {
   const _ReviewSheet({required this.entry});
@@ -518,10 +606,22 @@ class _ReviewEmpty extends StatelessWidget {
     final AppType type = context.type;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
       child: Column(
         children: <Widget>[
-          AppIcon(AppIconType.review, size: 26, color: t.tickOff),
+          SizedBox(
+            width: 92,
+            height: 92,
+            child: CustomPaint(
+              painter: CalendarClockPainter(
+                accent: t.accent,
+                accentAlt: t.accentAlt,
+                soft: t.softFill,
+                surface: t.surface,
+                ink: t.ink,
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.s3),
           Text(
             message,
