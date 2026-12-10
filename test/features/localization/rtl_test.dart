@@ -75,9 +75,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('nav-history')));
     await tester.pumpAndSettle();
-    expect(find.text('لا جلسات اليوم بعد'), findsOneWidget);
+    expect(find.text('تركيز اليوم'), findsOneWidget);
     expect(find.text('لا شيء مسجّل بعد'), findsOneWidget);
-    expect(find.text('أفضل يوم'), findsOneWidget);
+    expect(find.text('أيام متتالية'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

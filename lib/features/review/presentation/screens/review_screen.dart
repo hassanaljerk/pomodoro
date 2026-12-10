@@ -429,7 +429,7 @@ class _SmartTimerCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l10n.reviewDuration,
+                  l10n.reviewSessions,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
