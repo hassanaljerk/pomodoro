@@ -44,7 +44,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final List<ReviewEntry> all = async.value ?? const <ReviewEntry>[];
     final DateTime now = ref.watch(clockProvider)();
     final AppLocalizations l10n = context.l10n;
-    final AppTokens t = context.tokens;
 
     final List<ReviewEntry> due =
         all.where((ReviewEntry e) => !e.mastered && e.dueToday).toList();
@@ -237,7 +236,9 @@ class _ReviewRow extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    l10n.reviewMinutesFrom(entry.originalMinutes),
+                    l10n.reviewMinutesFrom(
+                      entry.originalMinutes ?? entry.suggestedMinutes,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: t.muted),
@@ -450,7 +451,9 @@ class _SmartTimerCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
-              l10n.reviewMinutesFrom(entry.originalMinutes),
+              l10n.reviewMinutesFrom(
+                entry.originalMinutes ?? entry.suggestedMinutes,
+              ),
               style: TextStyle(fontSize: 13, height: 1.35, color: t.ink),
             ),
           ),
@@ -535,43 +538,6 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     );
   }
 }
-
-class _MiniButton extends StatelessWidget {
-  const _MiniButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final AppType type = context.type;
-
-    return Pressable(
-      onTap: onTap,
-      scale: 0.95,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 38),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: t.accent,
-          borderRadius: BorderRadius.circular(t.radius),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: type.caption.copyWith(
-            color: t.onAccent,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TextAction extends StatelessWidget {
   const _TextAction({required this.label, required this.onTap});
 

@@ -7,7 +7,9 @@ import 'package:pomodoro/core/clock.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
+import 'package:pomodoro/core/widgets/focusflow.dart';
 import 'package:pomodoro/features/activity_log/application/activity_controller.dart';
 import 'package:pomodoro/features/activity_log/domain/activity_stats.dart';
 import 'package:pomodoro/l10n/l10n.dart';
@@ -23,90 +25,118 @@ class ActivityScreen extends ConsumerWidget {
     final ActivityStats stats = async.value ?? ActivityStats.empty;
     final DateTime today = ref.watch(clockProvider)();
     final AppTokens t = context.tokens;
-    final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
     // A sliver list, not a Column with an Expanded child: at 1.3 text on a
     // 360x640 screen the header block alone is taller than the page, and a
     // Column would overflow instead of scrolling.
     final List<Widget> header = <Widget>[
-      Text(l10n.history, style: type.overline),
-      const SizedBox(height: AppSpacing.s5),
-      Text(
-        stats.todaySessions == 0 ? l10n.noSessionsToday : l10n.todayFocus,
-        style: type.caption.copyWith(color: t.muted),
-      ),
-      const SizedBox(height: AppSpacing.s1),
+      FfHeader(title: l10n.history),
       Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Flexible(
-            child: _CountUp(
-              value: stats.todayFocus.inMinutes,
-              style: type.display.copyWith(
-                fontSize: 84,
-                height: 0.95,
-                color: t.ink,
+          Expanded(
+            child: FfStat(
+              icon: AppIconType.check,
+              color: t.accent,
+              value: '${stats.totalSessions}',
+              label: l10n.allTime,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FfStat(
+              icon: AppIconType.clock,
+              color: Ff.orange,
+              value: formatDurationShort(l10n, stats.todayFocus),
+              label: l10n.todayFocus,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FfStat(
+              icon: AppIconType.trophy,
+              color: Ff.green,
+              value: '${stats.streak}',
+              label: l10n.dayStreak,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      FfCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            AppIcon(AppIconType.review, size: 16, color: t.accent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.reviewSessions,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: t.muted),
+              ),
+            ),
+            Text(
+              '${stats.totalReviewSessions} · '
+              '${formatDurationShort(l10n, stats.totalReviewFocus)}',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: t.muted,
                 fontFeatures: const <FontFeature>[
                   FontFeature.tabularFigures(),
                 ],
               ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.s2),
-          Text(
-            l10n.minutesShort,
-            style: type.label.copyWith(color: t.muted),
-          ),
-        ],
+          ],
+        ),
       ),
-      const SizedBox(height: AppSpacing.s5),
-      Row(
-        children: <Widget>[
-          _Cell(value: stats.totalSessions, label: l10n.allTime),
-          const _CellDivider(),
-          _Cell(
-            value: stats.bestDay == null
-                ? '—'
-                : formatDurationShort(l10n, stats.bestDay!.focus),
-            label: l10n.bestDay,
-          ),
-          const _CellDivider(),
-          _Cell(value: stats.streak, label: l10n.dayStreak),
-        ],
-      ),
-      const SizedBox(height: AppSpacing.s3),
-      Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              l10n.reviewSessions,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.caption.copyWith(color: t.muted),
+      const SizedBox(height: 12),
+      FfCard(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                AppIcon(AppIconType.activity, size: 18, color: t.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.thisWeek,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: t.fontHeading,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: t.ink,
+                    ),
+                  ),
+                ),
+                if (stats.bestDay != null)
+                  Text(
+                    formatDurationShort(l10n, stats.bestDay!.focus),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+              ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.s2),
-          Text(
-            '${stats.totalReviewSessions} · '
-            '${formatDurationShort(l10n, stats.totalReviewFocus)}',
-            style: type.label.copyWith(
-              color: t.muted,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            const SizedBox(height: 12),
+            _WeekChart(
+              week: stats.week,
+              record: stats.bestDay?.focus ?? Duration.zero,
+              today: today,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-      const SizedBox(height: AppSpacing.s5),
-      _WeekChart(
-        week: stats.week,
-        record: stats.bestDay?.focus ?? Duration.zero,
-        today: today,
-      ),
-      const SizedBox(height: AppSpacing.s5),
-      Container(height: AppSpacing.hairline, color: t.hairline),
-      const SizedBox(height: AppSpacing.s3),
+      const SizedBox(height: 16),
     ];
 
     final Widget days = async.when(
@@ -159,73 +189,6 @@ class ActivityScreen extends ConsumerWidget {
           sliver: days,
         ),
       ],
-    );
-  }
-}
-
-class _Cell extends StatelessWidget {
-  const _Cell({required this.value, required this.label});
-
-  /// A number counts up; anything else (a duration, a dash) is printed as is.
-  final Object value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final AppType type = context.type;
-
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          if (value is int)
-            _CountUp(
-              value: value as int,
-              style: type.title.copyWith(
-                fontSize: 22,
-                color: t.ink,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
-              ),
-            )
-          else
-            Text(
-              value.toString(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.title.copyWith(
-                fontSize: 22,
-                color: t.ink,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
-              ),
-            ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: type.caption.copyWith(color: t.muted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CellDivider extends StatelessWidget {
-  const _CellDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSpacing.hairline,
-      height: 34,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
-      color: context.tokens.hairline,
     );
   }
 }
@@ -400,15 +363,11 @@ class _DayRow extends StatelessWidget {
     final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
-    return Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: t.hairline, width: t.borderWidth),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s2),
-      child: Row(
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 8),
+      child: FfCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
         children: <Widget>[
           Expanded(
             child: Column(
@@ -427,14 +386,17 @@ class _DayRow extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            formatDurationShort(l10n, summary.focus),
-            style: type.label.copyWith(
-              color: t.muted,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            Text(
+              formatDurationShort(l10n, summary.focus),
+              style: type.label.copyWith(
+                color: t.muted,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -481,32 +443,6 @@ class _EmptyHistory extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A number that counts up from zero on first build.
-class _CountUp extends StatelessWidget {
-  const _CountUp({required this.value, required this.style});
-
-  final int value;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: value.toDouble()),
-      duration: context.motion(const Duration(milliseconds: 700)),
-      curve: Curves.easeOutCubic,
-      builder: (BuildContext context, double v, Widget? child) {
-        return Text(
-          '${v.round()}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textDirection: TextDirection.ltr,
-          style: style,
-        );
-      },
     );
   }
 }

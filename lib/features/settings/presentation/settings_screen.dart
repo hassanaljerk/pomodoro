@@ -10,9 +10,11 @@ import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_background.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
+import 'package:pomodoro/core/widgets/focusflow.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/settings/application/reset_all_data.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
@@ -133,18 +135,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               child: Row(
                 children: <Widget>[
-                  SquareIconButton(
+                  FfCircleIcon(
                     icon: AppIconType.chevronLeft,
                     label: l10n.back,
+                    margin: EdgeInsets.zero,
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
-                  const SizedBox(width: AppSpacing.s3),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       l10n.settings,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: type.title,
+                      style: TextStyle(
+                        fontFamily: t.fontHeading,
+                        fontSize: 28,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                        color: t.ink,
+                      ),
                     ),
                   ),
                 ],
@@ -335,7 +344,19 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: context.type.overline);
+    final AppTokens t = context.tokens;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: t.fontHeading,
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          color: t.ink,
+        ),
+      ),
+    );
   }
 }
 
@@ -366,10 +387,12 @@ class _ValueRow extends StatelessWidget {
         scale: 0.99,
         child: Container(
           height: AppSpacing.touch,
+          margin: const EdgeInsetsDirectional.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: t.hairline, width: t.borderWidth),
-            ),
+            color: t.surface,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: t.ffShadowSoft,
           ),
           child: Row(
             children: <Widget>[
@@ -457,8 +480,15 @@ class _StepperRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
+    final AppTokens t = context.tokens;
+    return Container(
+      margin: const EdgeInsetsDirectional.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: t.ffShadowSoft,
+      ),
       child: Row(
         children: <Widget>[
           Expanded(child: Text(label, style: context.type.body)),
@@ -488,8 +518,16 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final AppTokens t = context.tokens;
+    return Container(
       height: AppSpacing.touch,
+      margin: const EdgeInsetsDirectional.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: t.ffShadowSoft,
+      ),
       child: Row(
         children: <Widget>[
           Expanded(child: Text(label, style: context.type.body)),
