@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
-import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
@@ -134,62 +133,5 @@ class _BreathingState extends State<_Breathing>
   @override
   Widget build(BuildContext context) {
     return ScaleTransition(scale: _scale, child: widget.child);
-  }
-}
-
-/// A round, lifted icon button for secondary actions.
-class GhostIconButton extends StatelessWidget {
-  const GhostIconButton({
-    super.key,
-    required this.icon,
-    required this.onTap,
-    this.label,
-    this.size = 54,
-    this.iconSize = 20,
-    this.directional = false,
-  });
-
-  final AppIconType icon;
-  final VoidCallback? onTap;
-
-  /// Screen-reader label; the icon carries no text.
-  final String? label;
-
-  final double size;
-  final double iconSize;
-  final bool directional;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-
-    return Semantics(
-      button: true,
-      label: label,
-      child: Pressable(
-        onTap: onTap,
-        scale: 0.94,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: t.surface,
-            shape: BoxShape.circle,
-            boxShadow: t.ffShadowSoft,
-            border: t.isDark
-                ? Border.all(color: t.hairline, width: t.borderWidth)
-                : null,
-          ),
-          child: Center(
-            child: AppIcon(
-              icon,
-              size: iconSize,
-              color: t.ink,
-              directional: directional,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -4,8 +4,9 @@ Read this first when resuming. `TASKS.md` is the ordered plan; this file is the
 context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
-Last updated: 2026-12-10 (QIMMAH 0.4.0 on branch `qimmah`; CI green at run
-`48408163509`, 148 app tests + 15 effect tests; 0.4.0 not tagged yet)
+Last updated: 2026-12-10 (QIMMAH 0.4.0 on branch `qimmah`; the FocusFlow design
+adoption is merged and CI is green at run `48479263609`, 149 app tests + 15
+effect tests; `v0.4.0` is tagged from that commit)
 
 ---
 
@@ -16,10 +17,10 @@ Last updated: 2026-12-10 (QIMMAH 0.4.0 on branch `qimmah`; CI green at run
 | Stack | Flutter 3.50 (stable), Dart 3.4+, Material **for behaviour only**, Riverpod 2, sqflite, shared_preferences, flutter_local_notifications |
 | App code | QIMMAH: timer driven by a pure `TimerEngine` + `TimerController`, tasks in SQLite, spaced-repetition reviews, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public); work branch `qimmah` |
-| Latest release | `v0.3.0` (published 2026-12-08, CI `48047828640`). `0.4.0` is merged but **not tagged or published** |
+| Latest release | `v0.4.0` (published 2026-12-10, CI `48479263609`), the FocusFlow design adoption. `v0.3.0` was the QIMMAH merge |
 | CI | `analyze` → `test` → `build apk --release --split-per-abi` → release on tag; a second job `visual-effects` analyzes and paints the isolated scenes |
-| Design | "teenage engineering" chrome + QIMMAH identity: flat, 1px hairlines, 4dp radius, one mode colour, dark + light, English + Arabic RTL, five skins |
-| Next step | The on-device pass (notification permission + arrival, ongoing countdown, motion at 60 Hz), then tag `v0.4.0`. Nothing else is open. |
+| Design | FocusFlow (the `hassanaljerk/focusflow` repo), adopted for 0.4.0: lavender gradient page, white 22dp cards with a violet bloom, `#5B3FD9 → #8A6CF5` gradient actions, pale segmented track, floating bottom bar, 250dp ring; dark + light, English + Arabic RTL, five skins |
+| Next step | The on-device pass (notification permission + arrival, ongoing countdown, motion at 60 Hz). The release `v0.4.0` is published from this commit; nothing else is open. |
 
 Redesign progress: Task 1 (tokens, theme scope, settings skeleton, fonts) and
 Task 2 (English/Arabic, RTL, 128 ARB keys, generated localisations, RTL test at
@@ -334,7 +335,8 @@ image the app ships** is the generated splash copy, drawn as a 48 dp rounded
 tile in the Settings About block (`about-logo`); everything else on screen is
 drawn code. `promt.md` (in `/sdcard/Download/focusflow_ui/`) called for the
 launcher, adaptive icon, splash and About page; there is no login or
-registration screen, and the header is deliberately logo-free.
+registration screen; the home header carries the mark as a 30 dp tile beside
+the name.
 
 **Scenes isolated.** The 18 `CustomPainter` scenes plus the placeholder moved to
 `visual_effects/`, a standalone package (`qimmah_visual_effects`) with its own
@@ -347,22 +349,36 @@ CI job. Every scene is documented in
 `visual_effects/tool/generate_effect_docs.mjs`); the inventory is
 `documentation/inventory.md`.
 
-**Design.** The `industrial` skin is now the QIMMAH identity: background
-`0xFF0A0920`, surface `0xFF14123A`, hairline `0xFF2B2866`, radius 16, violet
-focus accent, teal short break, gold long break, with the FocusFlow gradient
-background. Other skins are untouched.
+**Design.** The owner named the `focusflow` repository itself as the design
+source, so the presentation layer follows it rather than the earlier
+`focusflow_ui` redesign. The light page is its two-stop lavender wash
+(`#E6E0FA → #F6F3FF`), cards are white with 22dp corners and a violet bloom
+(8 %, blur 18, y 6), the primary action is a `#5B3FD9 → #8A6CF5` gradient pill,
+the segmented control is a pale track with one accent pill, the bottom bar
+floats (margin 14, radius 28), the timer is the 250dp ring with 58/800 numerals,
+and every tab opens with the 28/800 FocusFlow page header.
+`lib/core/design/focusflow.dart` holds the palette and the token helpers;
+`lib/core/widgets/focusflow.dart` holds `FfCard`, `FfHeader`, `FfCircleIcon`,
+`FfBadge`, `FfCheckDot`, `FfPill`, `FfRing`, `FfGhostButton`, `FfStat` and the
+drawn calendar-and-clock illustration. Icons stay drawn code: `AppIcon` grew
+`menu`, `search`, `send`, `calendar`, `info`, `bolt`, `clock`, `trophy`, `home`
+and `drag`, so hard rule 7 is intact. The `industrial` skin resolves to the
+FocusFlow values exactly (`#5B3FD9` / `#8A6CF5` / `#EDE8FF` / `#1E1A3C` /
+`#7B7797`); the other skins keep their own palettes on the same shapes. Dark
+mode is the same design derived: deep violet page, raised `#14123A` surfaces,
+hairline edges because a violet shadow would only read as noise. The old tick
+dial and the square ghost button were deleted. Tests: the skip control now sits
+below the fold, so `app_test` scrolls the home list; `design_tokens_test` pins
+the new accents; the Arabic layout test checks the stat-card labels.
 
 **Version.** `pubspec.yaml` 0.4.0+5, `AppConstants.appVersion` 0.4.0,
 `databaseVersion` 3, ARB 166 keys regenerated with `tool/gen_l10n.mjs`.
 
-**CI.** Run `48408163509` is green: `analyze`, 148 app tests, both split APKs
-(arm64 19.4 MB, arm32 17.2 MB) and the `visual-effects` job (15 tests). It took
-a last cleanup pass: the History tab and its screen now both read `history`
-(the duplicate `activity` key is gone, ARB 166), "overdue" is judged at day
-boundaries in the review tests, the tasks controller test overrides the review
-repository that `toggle` started needing, and `review_screen_test.dart` covers
-the due list, the start handover and Arabic at 1.3 text on 360x640 (the timeline
-scrolls into view there because the lazy list had not built it).
+**CI.** Run `48479263609` is green with the FocusFlow design: `analyze`, 149 app
+tests, both split APKs (arm64 19.7 MB, arm32 17.4 MB) and the `visual-effects`
+job (15 tests). The merge before it was green at `48408163509`; the cleanup
+pass there renamed the History tab and screen to `history`, judged "overdue" at
+day boundaries and covered the review screen in Arabic at 1.3 text.
 
 **Not verified here:** no Flutter/Dart in Termux. `analyze`, `test` and the APK
 build happen only in CI; the on-device notification and motion checks are still
@@ -374,9 +390,10 @@ open.
   cut mid-Part 11 ("Do not duplicate the entire timer implementation
   unnecess"). Anything after Part 11 is unknown; everything written through
   Part 11 has a matching implementation in this repository.
-- Logo: launcher, adaptive + round icon, splash and the Settings About mark are
-  wired. This app has no login or registration screen, and the header stays
-  logo-free by design; the master PNG is never modified.
+- Logo: launcher, adaptive + round icon, splash, the Settings About mark and
+  the 30 dp tile beside the name on the home header all come from the generated
+  copy. This app has no login or registration screen; the master PNG is never
+  modified.
 - No device has run 0.4.0 yet; notification permission/arrival and motion at
   60 Hz are the open checks.
 - `timer_controller_test` prints "phase feedback unavailable" because the unit

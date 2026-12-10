@@ -40,7 +40,7 @@ QIMMAH (قمة) تطبيق واحد لثلاث حاجات مترابطة: أن �
 | إشعارات | إشعار عند انتهاء الطور، وعدّاد صامت في شريط الإشعارات أثناء العمل، مع طلب إذن أندرويد ١٣+ | ✅ (يحتاج تحققًا على الجهاز) |
 | عربي وإنجليزي | كل نص ظاهر مترجم، مع RTL كامل. الأرقام تبقى LTR وجدولية | ✅ |
 | فاتح وداكن | وضعان كاملان يتبعان النظام أو يُختاران، مع انتقال ناعم للون الطور | ✅ |
-| خمس سمات | Industrial (هوية QIMMAH)، Paper، Glass، Neon، Block | ✅ |
+| خمس سمات | Industrial (هوية QIMMAH وواجهة FocusFlow)، Paper، Glass، Neon، Block | ✅ |
 | استعادة المؤقت | إن أُغلق التطبيق تُستعاد الجلسة من وقت انتهائها، وتُسجَّل مرة واحدة إن انتهت أثناء الإغلاق | ✅ |
 | مسح البيانات | «مسح كل البيانات» بعد تأكيد: المهام والجلسات والمراجعات والإعدادات، مع إبقاء اللغة | ✅ |
 | هوية QIMMAH | الشعار الرسمي ١٠٨٠×١٠٨٠ كما هو: أيقونة تشغيل (adaptive)، أيقونة مستديرة، شاشة بداية، وشعار صغير في «حول» | ✅ |
@@ -57,6 +57,7 @@ QIMMAH (قمة) تطبيق واحد لثلاث حاجات مترابطة: أن �
 - طور مراجعة داخل المؤقت نفسه، لا مؤقت ثانٍ.
 - تبويب رابع «المراجعة»، وشريط تنقل بأربعة أقسام: الرئيسية، المهام، المراجعة، السجل.
 - هوية QIMMAH: الاسم، الشعار، الأيقونة، شاشة البداية، وألوان السمة الافتراضية.
+- واجهة FocusFlow كما في مستودعها: خلفية بنفسجية متدرجة، بطاقات بيضاء بحواف ٢٢، أزرار متدرجة، شريط تنقل عائم وحلقة مؤقت ٢٥٠.
 - عزل المشاهد الثمانية عشر في حزمة `visual_effects/` بدل شحنها داخل التطبيق.
 
 ### التحميل والتثبيت
@@ -197,7 +198,7 @@ database; settings live in device storage.
 | Reset all data | Confirmed wipe of tasks, sessions, reviews and settings, keeping the language | ✅ |
 | QIMMAH identity | The official 1080×1080 logo, unchanged: adaptive launcher icon, round icon, splash | ✅ |
 
-> **Honest note:** this is `0.4.0` and it is not released yet. The only
+> **Honest note:** this is `0.4.0`. The only
 > verification available is CI: `flutter analyze`, `flutter test`, then a signed
 > APK build. There is no Android device in the development environment, so the
 > notification, its permission prompt and how the motion feels at 60 Hz have
@@ -212,6 +213,8 @@ database; settings live in device storage.
 - Review mode inside the existing timer, not a second timer.
 - A fourth tab, Review, and a four-section nav: Home, Tasks, Review, History.
 - The QIMMAH identity: name, logo, launcher icon, splash, default skin colours.
+- The FocusFlow interface as its repository draws it: lavender gradient page,
+  white 22dp cards, gradient buttons, a floating nav and the 250dp timer ring.
 - The eighteen scenes isolated into `visual_effects/` instead of shipping.
 
 ### Download & install
@@ -294,12 +297,12 @@ lib/
 ├── app.dart                  root: theme, locale, direction
 ├── core/                     constants, clock, database, notifications, design
 └── features/
-    ├── timer/                pure engine + controller + dial
+    ├── timer/                pure engine + controller + FocusFlow ring
     ├── tasks/                tasks and scheduling
     ├── review/               schedule, storage, controller, screen
     ├── activity_log/         history and statistics
     ├── settings/             preferences, skins, reset
-    └── shell/                four tabs, one hairline nav
+    └── shell/                four tabs and the floating FocusFlow bar
 
 visual_effects/               separate package: 18 isolated scenes (not shipped)
 branding/                     the official logo and generated assets

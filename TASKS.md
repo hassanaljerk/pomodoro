@@ -531,3 +531,43 @@ the eighteen visual effects preserved but isolated. Work happens on branch
       and arm32 17.2 MB APKs, signatures verified. No device was involved.
 - [ ] On-device pass: notification permission and arrival, ongoing countdown,
       motion at 60 Hz.
+
+---
+
+# Phase 4 — the FocusFlow design adoption (0.4.0)
+
+The owner named the `hassanaljerk/focusflow` repository as the design source for
+the merge, so the presentation layer was rebuilt on that vocabulary. Logic,
+storage, timer, reviews and notifications were not touched.
+
+- [x] Palette and tokens: the two-stop lavender page, white 22dp cards with the
+      violet bloom, `#5B3FD9 → #8A6CF5` gradient actions, the pale segmented
+      track, the floating bar and the 250dp ring; `industrial` resolves to those
+      values exactly, the other skins keep their palettes on the same shapes.
+- [x] Shared widgets: `FfCard`, `FfHeader`, `FfCircleIcon`, `FfBadge`,
+      `FfCheckDot`, `FfPill`, `FfRing`, `FfGhostButton`, `FfStat` and the drawn
+      calendar-and-clock illustration; `SegmentedControl`, `PillNav` and
+      `AppButton` restyled on top of them. Icons stay drawn: `AppIcon` grew
+      `menu`, `search`, `send`, `calendar`, `info`, `bolt`, `clock`, `trophy`,
+      `home` and `drag`.
+- [x] Home: logo tile, name and tagline, phase segments, the ring with split
+      numerals, the task card, the gradient start control and the session line.
+- [x] Tasks: page header with the open count, quick-add card with the send
+      circle, clustered task cards with a 28dp check dot, play bubble and
+      remove glyph, and the due-review strip.
+- [x] Review: page title with the due badge, review cards (tag, stage, due date,
+      suggested length, gradient Start review pill), the five-circle schedule
+      track, and a lavender card for the suggested length.
+- [x] History: page title, three scorecards (all-time sessions, today's focus,
+      streak), the review-session line, the week chart in a card and one card
+      per logged day.
+- [x] Settings: round back button, 28/800 title, bold section headings and white
+      rounded rows for every value, stepper and switch; skin picker and the
+      About logo kept.
+- [x] Tests: the skip control moved below the fold, so `app_test` scrolls the
+      home list; `design_tokens_test` pins the new accents; the Arabic layout
+      test checks the stat-card labels. Dead code deleted: `tick_dial.dart` and
+      `GhostIconButton`.
+- [x] CI green at run `48479263609`: analyze, 149 app tests, 15 effect tests,
+      arm64 19.7 MB and arm32 17.4 MB APKs, signatures verified, no device.
+- [x] Tag `v0.4.0` and publish the split APKs from that CI build.

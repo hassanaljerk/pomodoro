@@ -19,9 +19,9 @@ class AppBackground extends StatelessWidget {
     Widget background = ColoredBox(color: t.background);
 
     if (t.skin == AppSkin.industrial) {
-      // The QIMMAH page: the FocusFlow violet-to-navy wash. It is a gradient
-      // rather than a flat fill, so the rounded surfaces sit on something with
-      // depth without adding a single shadow.
+      // The QIMMAH page: the FocusFlow lavender wash, top #E6E0FA to bottom
+      // #F6F3FF in the light theme. It is a gradient rather than a flat fill so
+      // the lifted cards sit on something with depth.
       background = DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
