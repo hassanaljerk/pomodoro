@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pomodoro/app.dart';
 import 'package:pomodoro/core/database/database_providers.dart';
 import 'package:pomodoro/core/notifications/notification_providers.dart';
-import 'package:pomodoro/core/widgets/app_button.dart';
 
 import 'support/fake_repositories.dart';
 
@@ -104,7 +103,7 @@ void main() {
   testWidgets('skip moves to the break phase', (WidgetTester tester) async {
     await tester.pumpWidget(buildApp());
 
-    await tester.tap(find.byType(GhostIconButton).at(1));
+    await tester.tap(find.byKey(const ValueKey<String>('timer-skip')));
     await tester.pump();
 
     expect(find.text('Short break'), findsWidgets);

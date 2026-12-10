@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
-/// The primary action: a filled rectangle in the mode colour.
+/// The primary action: FocusFlow's gradient pill.
 ///
 /// Deliberately the only filled control on the timer — if two things look this
 /// loud, one of them is wrong.
@@ -28,7 +29,6 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final AppType type = context.type;
 
     final Widget button = Semantics(
       button: true,
@@ -37,37 +37,45 @@ class AppButton extends StatelessWidget {
         onTap: onTap,
         scale: 0.96,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 54, minWidth: 132),
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          height: 56,
+          constraints: const BoxConstraints(minWidth: 132),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
           decoration: BoxDecoration(
-            color: t.accent,
-            borderRadius: BorderRadius.circular(t.radius),
-            border: Border.all(color: t.accent, width: t.borderWidth),
-            boxShadow: t.hasShadow
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: t.ink,
-                      offset: t.shadowOffset,
-                      blurRadius: 0,
-                    ),
-                  ]
-                : null,
+            borderRadius: BorderRadius.circular(28),
+            gradient: LinearGradient(
+              colors: <Color>[t.accent, t.accentAlt],
+            ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: t.isDark
+                    ? const Color(0x59000000)
+                    : t.accent.withValues(alpha: 0.35),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                AppIcon(icon!, size: 16, color: t.onAccent),
+                AppIcon(icon!, size: 22, color: t.onAccent),
                 const SizedBox(width: 8),
               ],
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: type.button.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: t.fontBody,
+                    fontSize: 19,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    color: t.onAccent,
+                  ),
                 ),
               ),
             ],
@@ -129,7 +137,7 @@ class _BreathingState extends State<_Breathing>
   }
 }
 
-/// A square hairline button for secondary actions.
+/// A round, lifted icon button for secondary actions.
 class GhostIconButton extends StatelessWidget {
   const GhostIconButton({
     super.key,
@@ -166,8 +174,11 @@ class GhostIconButton extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             color: t.surface,
-            borderRadius: BorderRadius.circular(t.radius),
-            border: Border.all(color: t.hairline, width: t.borderWidth),
+            shape: BoxShape.circle,
+            boxShadow: t.ffShadowSoft,
+            border: t.isDark
+                ? Border.all(color: t.hairline, width: t.borderWidth)
+                : null,
           ),
           child: Center(
             child: AppIcon(

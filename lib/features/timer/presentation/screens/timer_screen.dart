@@ -8,11 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_button.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
+import 'package:pomodoro/core/widgets/focusflow.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
-import 'package:pomodoro/core/widgets/tick_dial.dart';
 import 'package:pomodoro/features/settings/application/settings_providers.dart';
 import 'package:pomodoro/features/settings/domain/pomodoro_settings.dart';
 import 'package:pomodoro/features/settings/presentation/settings_screen.dart';
@@ -23,11 +24,14 @@ import 'package:pomodoro/features/timer/application/timer_state.dart';
 import 'package:pomodoro/features/timer/domain/session_type.dart';
 import 'package:pomodoro/l10n/l10n.dart';
 
-/// The timer tab.
+/// The generated splash copy of the official logo — the app's only image.
+const String _brandMark = 'branding/generated/splash/qimmah_splash.png';
+
+/// The timer tab, drawn as FocusFlow's home page: a centred title, the ring,
+/// the linked task card, one gradient action and two pale ones.
 ///
-/// The dial is the only loud thing on screen: sixty hairlines, a needle and a
-/// very thin numeral. Everything else is a hairline or a quiet label. All state
-/// comes from [timerProvider]; this widget only draws it and forwards taps.
+/// All state comes from [timerProvider]; this widget only draws it and forwards
+/// taps.
 class TimerScreen extends ConsumerWidget {
   const TimerScreen({super.key});
 
@@ -42,148 +46,238 @@ class TimerScreen extends ConsumerWidget {
     final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
 
-    return Padding(
+    final String taskLabel = linked?.title ??
+        (timer.taskId != null ? l10n.taskMissing : l10n.noTaskSelected);
+
+    return ListView(
       key: const ValueKey<String>('timer-screen'),
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.screen,
-        AppSpacing.s2,
-        AppSpacing.screen,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Text(l10n.appName, style: type.overline),
-              const Spacer(),
-              Semantics(
-                button: true,
-                label: l10n.settings,
-                child: Pressable(
-                  key: const ValueKey<String>('open-settings'),
-                  onTap: () => unawaited(openSettings(context)),
-                  scale: 0.9,
-                  child: SizedBox(
-                    width: AppSpacing.touch,
-                    height: AppSpacing.touch,
-                    child: Center(
-                      child: AppIcon(
-                        AppIconType.sliders,
-                        size: 18,
-                        color: t.muted,
-                      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(22, 10, 22, 20),
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                _brandMark,
+                width: 30,
+                height: 30,
+                filterQuality: FilterQuality.medium,
+                errorBuilder: (
+                  BuildContext context,
+                  Object error,
+                  StackTrace? stack,
+                ) =>
+                    const SizedBox(width: 30, height: 30),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    l10n.appName,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: t.fontHeading,
+                      fontSize: 26,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                      color: t.ink,
+                    ),
+                  ),
+                  Text(
+                    l10n.appTagline,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.5, color: t.muted),
+                  ),
+                ],
+              ),
+            ),
+            Semantics(
+              button: true,
+              label: l10n.settings,
+              child: Pressable(
+                key: const ValueKey<String>('open-settings'),
+                onTap: () => unawaited(openSettings(context)),
+                scale: 0.9,
+                child: SizedBox(
+                  width: AppSpacing.touch,
+                  height: AppSpacing.touch,
+                  child: Center(
+                    child: AppIcon(
+                      AppIconType.sliders,
+                      size: 22,
+                      color: t.ink,
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        SegmentedControl<SessionType>(
+          values: const <SessionType>[
+            SessionType.focus,
+            SessionType.shortBreak,
+            SessionType.longBreak,
+          ],
+          labels: <String>[
+            l10n.focus,
+            l10n.shortBreak,
+            l10n.longBreak,
+          ],
+          selected: timer.phase,
+          onChanged: (SessionType phase) =>
+              ref.read(timerProvider.notifier).selectPhase(phase),
+        ),
+        if (timer.isReview) ...<Widget>[
+          const SizedBox(height: 10),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: t.softFill,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${l10n.reviewMode} · '
+                '${l10n.reviewStageOf(timer.reviewStage ?? 1)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: t.accent,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.s3),
-          SegmentedControl<SessionType>(
-            values: const <SessionType>[
-              SessionType.focus,
-              SessionType.shortBreak,
-              SessionType.longBreak,
-            ],
-            labels: <String>[
-              l10n.focus,
-              l10n.shortBreak,
-              l10n.longBreak,
-            ],
-            selected: timer.phase,
-            onChanged: (SessionType phase) =>
-                ref.read(timerProvider.notifier).selectPhase(phase),
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          if (timer.isReview) ...<Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+        ],
+        const SizedBox(height: 22),
+        Center(
+          child: FfRing(
+            progress: timer.progress,
+            stroke: 12,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                AppIcon(AppIconType.review, size: 14, color: t.accent),
-                const SizedBox(width: AppSpacing.s2),
+                SizedBox(
+                  width: 200,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _TimerDigits(
+                      label: timer.timeLabel,
+                      fontSize: 58,
+                      style: type.display.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0,
+                      ),
+                      color: t.ink,
+                      running: timer.isRunning,
+                      reduceMotion: settings.reduceMotion,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
-                  '${l10n.reviewMode} · '
-                  '${l10n.reviewStageOf(timer.reviewStage ?? 1)}',
-                  style: type.caption.copyWith(color: t.accent),
+                  sessionLabel(l10n, timer.phase),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: t.fontHeading,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
+                    color: t.ink,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _CycleDots(
+                  position: timer.cyclePosition,
+                  total: settings.longBreakEvery,
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.s2),
+          ),
+        ),
+        const SizedBox(height: 22),
+        FfCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Pressable(
+            onTap: () => _pickTask(context, ref, tasks),
+            scale: 0.98,
+            child: Row(
+              children: <Widget>[
+                FfCheckDot(on: linked != null),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    taskLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: t.fontBody,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: linked == null ? t.muted : t.ink,
+                    ),
+                  ),
+                ),
+                AppIcon(
+                  AppIconType.chevronRight,
+                  size: 18,
+                  color: t.ink,
+                  directional: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        AppButton(
+          key: const ValueKey<String>('timer-toggle'),
+          label: _actionLabel(l10n, timer),
+          icon: timer.isRunning ? AppIconType.pause : AppIconType.play,
+          breathing: timer.isFresh && !timer.isRunning,
+          onTap: () => ref.read(timerProvider.notifier).toggle(),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: FfGhostButton(
+                key: const ValueKey<String>('timer-reset'),
+                icon: AppIconType.reset,
+                label: l10n.reset,
+                onTap: () => ref.read(timerProvider.notifier).reset(),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: FfGhostButton(
+                key: const ValueKey<String>('timer-skip'),
+                icon: AppIconType.skip,
+                label: l10n.skip,
+                onTap: () => unawaited(
+                  ref.read(timerProvider.notifier).skip(),
+                ),
+              ),
+            ),
           ],
-          _SessionLine(
-            position: timer.cyclePosition,
-            total: settings.longBreakEvery,
-            label: l10n.sessionOf(
+        ),
+        const SizedBox(height: 14),
+        Center(
+          child: Text(
+            l10n.sessionOf(
               math.min(timer.cyclePosition + 1, settings.longBreakEvery),
               settings.longBreakEvery,
             ),
+            textAlign: TextAlign.center,
+            style: type.caption,
           ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final double side = math
-                    .min(constraints.maxWidth, constraints.maxHeight)
-                    .clamp(120.0, 300.0)
-                    .toDouble();
-                return Center(
-                  child: RepaintBoundary(
-                    child: TickDial(
-                      progress: timer.progress,
-                      color: t.accent,
-                      trackColor: t.tickOff,
-                      size: side,
-                      isRunning: timer.isRunning,
-                      reduceMotion: settings.reduceMotion,
-                      pulse: timer.completionPulse,
-                      child: _DialFace(
-                        timer: timer,
-                        taskTitle: linked?.title,
-                        reduceMotion: settings.reduceMotion,
-                        side: side,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Center(
-            child: _TaskChip(
-              task: linked,
-              hasSelection: timer.taskId != null,
-              onTap: () => _pickTask(context, ref, tasks),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s5),
-          Row(
-            children: <Widget>[
-              GhostIconButton(
-                icon: AppIconType.reset,
-                onTap: () => ref.read(timerProvider.notifier).reset(),
-                label: l10n.reset,
-              ),
-              const SizedBox(width: AppSpacing.s3),
-              Expanded(
-                child: AppButton(
-                  key: const ValueKey<String>('timer-toggle'),
-                  label: _actionLabel(l10n, timer),
-                  breathing: timer.isFresh && !timer.isRunning,
-                  onTap: () => ref.read(timerProvider.notifier).toggle(),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.s3),
-              GhostIconButton(
-                icon: AppIconType.skip,
-                directional: true,
-                onTap: () => unawaited(ref.read(timerProvider.notifier).skip()),
-                label: l10n.skip,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s3),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -202,115 +296,30 @@ TaskItem? _linkedTask(List<TaskItem> tasks, int? id) {
   return null;
 }
 
-/// Four squares and a quiet "Session 2 of 4".
-class _SessionLine extends StatelessWidget {
-  const _SessionLine({
-    required this.position,
-    required this.total,
-    required this.label,
-  });
+/// The four cycle squares, folded to the width of the ring.
+class _CycleDots extends StatelessWidget {
+  const _CycleDots({required this.position, required this.total});
 
   final int position;
   final int total;
-  final String label;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final AppType type = context.type;
-
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (int i = 0; i < total; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            width: 10,
-            height: 10,
-            margin: EdgeInsetsDirectional.only(
-              end: i == total - 1 ? 0 : AppSpacing.s1,
-            ),
+          Container(
+            width: 8,
+            height: 8,
+            margin: EdgeInsetsDirectional.only(end: i == total - 1 ? 0 : 6),
             decoration: BoxDecoration(
-              color: i < position ? t.accent : const Color(0x00000000),
-              borderRadius: BorderRadius.circular(1),
-              border: Border.all(
-                color: i < position ? t.accent : t.tickOff,
-                width: t.borderWidth,
-              ),
+              color: i < position ? t.accent : t.accentAlt.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-        const SizedBox(width: AppSpacing.s3),
-        Text(label, style: type.caption.copyWith(color: t.muted)),
       ],
-    );
-  }
-}
-
-/// Numerals, a blinking colon and the linked task, all inside the dial.
-class _DialFace extends StatelessWidget {
-  const _DialFace({
-    required this.timer,
-    required this.taskTitle,
-    required this.reduceMotion,
-    required this.side,
-  });
-
-  final TimerState timer;
-  final String? taskTitle;
-  final bool reduceMotion;
-  final double side;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final AppType type = context.type;
-    final AppLocalizations l10n = context.l10n;
-    final double fontSize = (side * 0.21).clamp(40.0, 66.0).toDouble();
-
-    return Semantics(
-      label: '${sessionLabel(l10n, timer.phase)} ${timer.timeLabel}',
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // The numerals are measured unconstrained and scaled down to the
-          // dial, so a wide face or a large accessibility font can never
-          // overflow the ticks.
-          SizedBox(
-            width: side * 0.8,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: _TimerDigits(
-                label: timer.timeLabel,
-                fontSize: fontSize,
-                style: type.display,
-                color: t.ink,
-                running: timer.isRunning,
-                reduceMotion: reduceMotion,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s1),
-          Text(
-            sessionLabel(l10n, timer.phase),
-            style: type.label.copyWith(color: t.accent, letterSpacing: 1.2),
-          ),
-          if (taskTitle != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.s2),
-            SizedBox(
-              width: side * 0.62,
-              child: Text(
-                taskTitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: type.caption.copyWith(color: t.muted),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -400,9 +409,8 @@ class _TimerDigitsState extends State<_TimerDigits>
             animation: _blink,
             builder: (BuildContext context, Widget? child) {
               final bool blinking = widget.running && !widget.reduceMotion;
-              final double wave = blinking
-                  ? math.sin(_blink.value * math.pi).abs()
-                  : 0;
+              final double wave =
+                  blinking ? math.sin(_blink.value * math.pi).abs() : 0;
               return Opacity(
                 opacity: 1 - 0.82 * wave,
                 child: child,
@@ -410,81 +418,14 @@ class _TimerDigitsState extends State<_TimerDigits>
             },
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                start: widget.fontSize * 0.06,
-                end: widget.fontSize * 0.06,
+                start: widget.fontSize * 0.05,
+                end: widget.fontSize * 0.05,
               ),
               child: Text(':', style: numeral),
             ),
           ),
           Text(seconds, style: numeral),
         ],
-      ),
-    );
-  }
-}
-
-class _TaskChip extends StatelessWidget {
-  const _TaskChip({
-    required this.task,
-    required this.hasSelection,
-    required this.onTap,
-  });
-
-  final TaskItem? task;
-  final bool hasSelection;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-    final AppType type = context.type;
-    final AppLocalizations l10n = context.l10n;
-
-    final bool active = task != null;
-    final String label = task?.title ??
-        (hasSelection ? l10n.taskMissing : l10n.noTaskSelected);
-
-    return Semantics(
-      button: true,
-      label: active ? '${l10n.focusOn} $label' : label,
-      child: Pressable(
-        onTap: onTap,
-        scale: 0.97,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 280, minHeight: 36),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s3,
-            vertical: AppSpacing.s2,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(t.radius),
-            border: Border.all(
-              color: active ? t.accent : t.hairline,
-              width: t.borderWidth,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              AppIcon(
-                active ? AppIconType.tasks : AppIconType.plus,
-                size: 14,
-                color: active ? t.accent : t.muted,
-              ),
-              const SizedBox(width: AppSpacing.s2),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.caption.copyWith(
-                    color: active ? t.ink : t.muted,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -550,8 +491,8 @@ class _TaskPickerSheet extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: t.surface,
-          borderRadius: BorderRadius.circular(t.radius),
-          border: Border.all(color: t.hairline, width: t.borderWidth),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: t.ffShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

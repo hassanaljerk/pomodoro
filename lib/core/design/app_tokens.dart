@@ -45,8 +45,8 @@ abstract final class ModeColors {
           // one violet for focus, teal for a short break, gold for a long one.
           SessionType.focus =>
             brightness == Brightness.dark
-                ? const Color(0xFF8A5CFF)
-                : const Color(0xFF5B2BD9),
+                ? const Color(0xFF9B7BFF)
+                : const Color(0xFF5B3FD9),
           SessionType.shortBreak =>
             brightness == Brightness.dark
                 ? const Color(0xFF2DD4BF)

@@ -4,6 +4,7 @@ import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
+import 'package:pomodoro/core/widgets/focusflow.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 
 /// A 1px separator. Used instead of cards almost everywhere.
@@ -23,7 +24,7 @@ class Hairline extends StatelessWidget {
   }
 }
 
-/// A small, flat, hairline-bounded choice group.
+/// A pale track with one accent pill: FocusFlow's segmented control.
 class SegmentedControl<T> extends StatelessWidget {
   const SegmentedControl({
     super.key,
@@ -31,6 +32,7 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.labels,
     required this.selected,
     required this.onChanged,
+    this.badges = const <String?>[],
   });
 
   final List<T> values;
@@ -38,30 +40,28 @@ class SegmentedControl<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// A count shown on the top corner of a segment, aligned with [values].
+  final List<String?> badges;
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final AppType type = context.type;
 
     return Container(
-      height: 48,
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(t.radius),
-        border: Border.all(color: t.hairline, width: t.borderWidth),
+        color: t.isDark ? t.surfaceRaised : t.surface.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(24),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Row(
         children: <Widget>[
           for (int i = 0; i < values.length; i++)
             Expanded(
               child: _Segment(
                 label: labels[i],
+                badge: i < badges.length ? badges[i] : null,
                 selected: values[i] == selected,
-                first: i == 0,
-                last: i == values.length - 1,
                 onTap: () => onChanged(values[i]),
-                type: type,
-                tokens: t,
               ),
             ),
         ],
@@ -74,61 +74,58 @@ class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
     required this.selected,
-    required this.first,
-    required this.last,
     required this.onTap,
-    required this.type,
-    required this.tokens,
+    this.badge,
   });
 
   final String label;
   final bool selected;
-  final bool first;
-  final bool last;
   final VoidCallback onTap;
-  final AppType type;
-  final AppTokens tokens;
+  final String? badge;
 
   @override
   Widget build(BuildContext context) {
-    final bool filled = selected && tokens.skin.isBlock;
+    final AppTokens t = context.tokens;
+
     return Semantics(
       button: true,
       selected: selected,
       label: label,
-      child: Pressable(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        scale: 0.97,
         child: AnimatedContainer(
           duration: AppMotion.base,
           curve: AppMotion.ease,
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
           decoration: BoxDecoration(
-            color: selected
-                ? (filled ? tokens.accent : tokens.accentSoft)
-                : const Color(0x00000000),
-            border: BorderDirectional(
-              end: last
-                  ? BorderSide.none
-                  : BorderSide(
-                      color: tokens.hairline,
-                      width: tokens.borderWidth,
-                    ),
-            ),
+            borderRadius: BorderRadius.circular(20),
+            color: selected ? t.accent : const Color(0x00000000),
           ),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: type.label.copyWith(
-              color: selected
-                  ? (filled ? tokens.onAccent : tokens.ink)
-                  : tokens.muted,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              fontSize: 12,
-            ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: <Widget>[
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: t.fontBody,
+                  fontSize: 14,
+                  height: 1.1,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: selected ? t.onAccent : t.ink,
+                ),
+              ),
+              if (badge != null)
+                Positioned(
+                  right: 0,
+                  top: -14,
+                  child: FfBadge(count: badge!),
+                ),
+            ],
           ),
         ),
       ),

@@ -34,9 +34,8 @@ class AppBackground extends StatelessWidget {
                     Color(0xFF090818),
                   ]
                 : const <Color>[
-                    Color(0xFFE6DEFF),
-                    Color(0xFFF3F0FF),
-                    Color(0xFFF8F6FF),
+                    Color(0xFFE6E0FA),
+                    Color(0xFFF6F3FF),
                   ],
           ),
         ),

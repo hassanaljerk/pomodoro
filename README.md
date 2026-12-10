@@ -9,7 +9,7 @@
   <a href="https://github.com/hassanaljerk/pomodoro/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hassanaljerk/pomodoro?label=release"></a>
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-custom%20UI-02569B">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Status" src="https://img.shields.io/badge/status-0.4.0%20in%20CI-blue">
+  <img alt="Status" src="https://img.shields.io/badge/status-0.4.0-blue">
 </p>
 
 ---
@@ -43,12 +43,12 @@ QIMMAH (قمة) تطبيق واحد لثلاث حاجات مترابطة: أن �
 | خمس سمات | Industrial (هوية QIMMAH)، Paper، Glass، Neon، Block | ✅ |
 | استعادة المؤقت | إن أُغلق التطبيق تُستعاد الجلسة من وقت انتهائها، وتُسجَّل مرة واحدة إن انتهت أثناء الإغلاق | ✅ |
 | مسح البيانات | «مسح كل البيانات» بعد تأكيد: المهام والجلسات والمراجعات والإعدادات، مع إبقاء اللغة | ✅ |
-| هوية QIMMAH | الشعار الرسمي ١٠٨٠×١٠٨٠ كما هو: أيقونة تشغيل (adaptive)، أيقونة مستديرة، وشاشة بداية | ✅ |
+| هوية QIMMAH | الشعار الرسمي ١٠٨٠×١٠٨٠ كما هو: أيقونة تشغيل (adaptive)، أيقونة مستديرة، شاشة بداية، وشعار صغير في «حول» | ✅ |
 
-> **ملاحظة صريحة:** هذه هي نسخة `0.4.0`، ولم تُنشر بعد. التحقق الوحيد المتاح
-> هو CI: `flutter analyze` ثم `flutter test` ثم بناء APK موقّع. لا يوجد جهاز
-> أندرويد في بيئة التطوير، لذا **لم** يُختبر ظهور الإشعار وطلب الإذن، ولا إحساس
-> الحركة على ٦٠ هرتز. لا تدّعي هذه الصفحة غير ذلك.
+> **ملاحظة صريحة:** هذه نسخة `0.4.0`. التحقق المتاح هو CI: `flutter analyze` ثم
+> `flutter test` ثم بناء APK موقّع. لا يوجد جهاز أندرويد في بيئة التطوير، لذا
+> **لم** يُختبر ظهور الإشعار وطلب الإذن، ولا إحساس الحركة على ٦٠ هرتز. لا تدّعي
+> هذه الصفحة غير ذلك.
 
 ### ما الجديد في 0.4.0
 

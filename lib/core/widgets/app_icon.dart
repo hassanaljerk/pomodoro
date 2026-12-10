@@ -23,6 +23,16 @@ enum AppIconType {
   chevronRight,
   chevronDown,
   arrowRight,
+  menu,
+  search,
+  send,
+  calendar,
+  info,
+  bolt,
+  clock,
+  trophy,
+  home,
+  drag,
 }
 
 /// A stroked glyph painted in a 24×24 design space.
@@ -256,6 +266,120 @@ class _GlyphPainter extends CustomPainter {
             ..lineTo(13.5, 17.5),
           stroke,
         );
+        return;
+
+      case AppIconType.menu:
+        for (final double y in <double>[7, 12, 17]) {
+          canvas.drawLine(ui.Offset(4.5, y), ui.Offset(19.5, y), stroke);
+        }
+        return;
+
+      case AppIconType.search:
+        canvas.drawCircle(const ui.Offset(10.5, 10.5), 5.6, stroke);
+        canvas.drawLine(const ui.Offset(14.7, 14.7), const ui.Offset(19.2, 19.2), stroke);
+        return;
+
+      case AppIconType.send:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(4.5, 12)
+            ..lineTo(19.5, 5)
+            ..lineTo(15, 19.5)
+            ..lineTo(12, 13.5)
+            ..close(),
+          stroke,
+        );
+        canvas.drawLine(const ui.Offset(12, 13.5), const ui.Offset(19.5, 5), stroke);
+        return;
+
+      case AppIconType.calendar:
+        canvas.drawRRect(
+          ui.RRect.fromLTRBR(4.5, 6, 19.5, 19.5, const ui.Radius.circular(2.5)),
+          stroke,
+        );
+        canvas.drawLine(const ui.Offset(8.5, 3.5), const ui.Offset(8.5, 7.5), stroke);
+        canvas.drawLine(const ui.Offset(15.5, 3.5), const ui.Offset(15.5, 7.5), stroke);
+        canvas.drawLine(const ui.Offset(4.5, 10.5), const ui.Offset(19.5, 10.5), stroke);
+        for (final double x in <double>[8.5, 12, 15.5]) {
+          canvas.drawCircle(ui.Offset(x, 14.2), 0.9, fill);
+        }
+        return;
+
+      case AppIconType.info:
+        canvas.drawCircle(const ui.Offset(12, 12), 8, stroke);
+        canvas.drawLine(const ui.Offset(12, 11), const ui.Offset(12, 16.5), stroke);
+        canvas.drawCircle(const ui.Offset(12, 7.8), 1, fill);
+        return;
+
+      case AppIconType.bolt:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(13, 3)
+            ..lineTo(6, 13.5)
+            ..lineTo(11.5, 13.5)
+            ..lineTo(10.5, 21)
+            ..lineTo(18, 10.5)
+            ..lineTo(12.5, 10.5)
+            ..close(),
+          fill,
+        );
+        return;
+
+      case AppIconType.clock:
+        canvas.drawCircle(const ui.Offset(12, 12), 8, stroke);
+        canvas.drawLine(const ui.Offset(12, 7.5), const ui.Offset(12, 12), stroke);
+        canvas.drawLine(const ui.Offset(12, 12), const ui.Offset(15.2, 13.6), stroke);
+        return;
+
+      case AppIconType.trophy:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(7.5, 4.5)
+            ..lineTo(7.5, 9.5)
+            ..quadraticBezierTo(7.5, 14, 12, 14)
+            ..quadraticBezierTo(16.5, 14, 16.5, 9.5)
+            ..lineTo(16.5, 4.5)
+            ..close(),
+          stroke,
+        );
+        canvas.drawLine(const ui.Offset(12, 14), const ui.Offset(12, 18), stroke);
+        canvas.drawLine(const ui.Offset(8.5, 20), const ui.Offset(15.5, 20), stroke);
+        canvas.drawLine(const ui.Offset(7.5, 6), const ui.Offset(4.8, 6), stroke);
+        canvas.drawLine(const ui.Offset(16.5, 6), const ui.Offset(19.2, 6), stroke);
+        return;
+
+      case AppIconType.home:
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(4, 11)
+            ..lineTo(12, 4.5)
+            ..lineTo(20, 11),
+          stroke,
+        );
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(6.5, 9.6)
+            ..lineTo(6.5, 19.5)
+            ..lineTo(17.5, 19.5)
+            ..lineTo(17.5, 9.6),
+          stroke,
+        );
+        canvas.drawPath(
+          ui.Path()
+            ..moveTo(10.5, 19.5)
+            ..lineTo(10.5, 14.5)
+            ..lineTo(13.5, 14.5)
+            ..lineTo(13.5, 19.5),
+          stroke,
+        );
+        return;
+
+      case AppIconType.drag:
+        for (final double y in <double>[8, 16]) {
+          for (final double x in <double>[9, 12, 15]) {
+            canvas.drawCircle(ui.Offset(x, y), 1.1, fill);
+          }
+        }
         return;
     }
   }
