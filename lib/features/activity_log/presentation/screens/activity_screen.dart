@@ -32,8 +32,10 @@ class ActivityScreen extends ConsumerWidget {
     // Column would overflow instead of scrolling.
     final List<Widget> header = <Widget>[
       FfHeader(title: l10n.history),
+      // No : the cards are laid out inside a sliver, which has no
+      // bounded height to stretch them to.
       Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Expanded(
             child: FfStat(
