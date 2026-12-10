@@ -5,8 +5,8 @@ context the plan does not carry. If the two disagree, trust this file for facts
 and `TASKS.md` for what to do next, then the git log.
 
 Last updated: 2026-12-10 (QIMMAH 0.4.0 on branch `qimmah`; the FocusFlow design
-adoption is merged and CI is green at run `48479263609`, 149 app tests + 15
-effect tests; `v0.4.0` is tagged from that commit)
+adoption is merged, CI is green (149 app tests + 15 effect tests) and `v0.4.0` is
+published with its split APKs)
 
 ---
 
@@ -17,7 +17,7 @@ effect tests; `v0.4.0` is tagged from that commit)
 | Stack | Flutter 3.50 (stable), Dart 3.4+, Material **for behaviour only**, Riverpod 2, sqflite, shared_preferences, flutter_local_notifications |
 | App code | QIMMAH: timer driven by a pure `TimerEngine` + `TimerController`, tasks in SQLite, spaced-repetition reviews, activity log with per-day stats, phase-end notifications |
 | Repository | https://github.com/hassanaljerk/pomodoro (public); work branch `qimmah` |
-| Latest release | `v0.4.0` (published 2026-12-10, CI `48479263609`), the FocusFlow design adoption. `v0.3.0` was the QIMMAH merge |
+| Latest release | `v0.4.0` (published 2026-12-10 from tag build `48482529812`, commit `58f7ef0`), the FocusFlow design adoption. `v0.3.0` was the QIMMAH merge |
 | CI | `analyze` → `test` → `build apk --release --split-per-abi` → release on tag; a second job `visual-effects` analyzes and paints the isolated scenes |
 | Design | FocusFlow (the `hassanaljerk/focusflow` repo), adopted for 0.4.0: lavender gradient page, white 22dp cards with a violet bloom, `#5B3FD9 → #8A6CF5` gradient actions, pale segmented track, floating bottom bar, 250dp ring; dark + light, English + Arabic RTL, five skins |
 | Next step | The on-device pass (notification permission + arrival, ongoing countdown, motion at 60 Hz). The release `v0.4.0` is published from this commit; nothing else is open. |
