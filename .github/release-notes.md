@@ -23,6 +23,7 @@
 - **تبويب المراجعة:** المستحق والآتي والمتقن، مع خط زمني للمراحل.
 - **داخل المؤقت:** المراجعة طور تركيز بعلامة مراجعة؛ لا تتقدّم المرحلة إلا عند
   وصول العدّ إلى الصفر.
+- **واجهة FocusFlow:** الصفحة البنفسجية المتدرجة، البطاقات البيضاء بحواف ٢٢، الأزرار المتدرجة، شريط التنقل العائم، وحلقة المؤقت ٢٥٠ — بالعربية والإنجليزية، فاتحة وداكنة.
 - **هوية QIMMAH:** الاسم والشعار الرسمي كأيقونة تشغيل وشاشة بداية.
 - المشاهد الثمانية عشر خرجت من التطبيق إلى حزمة تطوير مستقلة، ولم تُشحن في هذا
   الإصدار.
@@ -71,6 +72,9 @@ your data.
 - **Review tab:** due, upcoming and mastered, with a timeline of the stages.
 - **Inside the timer:** a review is a focus phase carrying a review flag; the
   stage advances only when the countdown reaches zero.
+- **The FocusFlow interface:** the lavender gradient page, white 22dp cards,
+  gradient actions, the floating nav and the 250dp timer ring, in both
+  languages and both brightnesses.
 - **QIMMAH identity:** the name and the official logo as launcher icon and
   splash.
 - The eighteen scenes moved out of the app into a separate development package
