@@ -103,6 +103,14 @@ void main() {
   testWidgets('skip moves to the break phase', (WidgetTester tester) async {
     await tester.pumpWidget(buildApp());
 
+    // The home page scrolls like FocusFlow's; the skip control sits below the
+    // fold on the 800x600 test surface.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('timer-screen')),
+      const Offset(0, -260),
+    );
+    await tester.pump();
+
     await tester.tap(find.byKey(const ValueKey<String>('timer-skip')));
     await tester.pump();
 

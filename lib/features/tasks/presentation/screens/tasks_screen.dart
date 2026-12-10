@@ -10,8 +10,10 @@ import 'package:pomodoro/core/design/app_motion.dart';
 import 'package:pomodoro/core/design/app_spacing.dart';
 import 'package:pomodoro/core/design/app_theme.dart';
 import 'package:pomodoro/core/design/app_tokens.dart';
+import 'package:pomodoro/core/design/focusflow.dart';
 import 'package:pomodoro/core/widgets/app_icon.dart';
 import 'package:pomodoro/core/widgets/controls.dart';
+import 'package:pomodoro/core/widgets/focusflow.dart';
 import 'package:pomodoro/core/widgets/pressable.dart';
 import 'package:pomodoro/features/review/application/review_controller.dart';
 import 'package:pomodoro/features/shell/application/shell_providers.dart';
@@ -72,10 +74,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Text(l10n.tasks, style: type.overline),
-              const Spacer(),
+          FfHeader(
+            title: l10n.tasks,
+            actions: <Widget>[
               if (open > 0)
                 Text(
                   l10n.openTasks(open),
@@ -83,7 +84,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.s4),
+          const SizedBox(height: AppSpacing.s2),
           SegmentedControl<_TaskTab>(
             values: const <_TaskTab>[
               _TaskTab.today,
@@ -281,138 +282,132 @@ class _AddBarState extends State<_AddBar> {
       duration: AppMotion.base,
       curve: AppMotion.ease,
       alignment: AlignmentDirectional.topStart,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Container(
-            height: 48,
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: widget.expanded ? t.accent : t.hairline,
-                width: t.borderWidth,
-              ),
-              borderRadius: BorderRadius.circular(t.radius),
-            ),
-            padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
-            child: Row(
+      child: FfCard(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
               children: <Widget>[
-                Pressable(
-                  key: const ValueKey<String>('add-task-submit'),
-                  onTap: widget.expanded ? _submit : widget.onToggle,
-                  scale: 0.9,
-                  child: SizedBox(
-                    width: AppSpacing.touch,
-                    height: AppSpacing.touch,
-                    child: Center(
-                      child: AppIcon(
-                        widget.expanded ? AppIconType.check : AppIconType.plus,
-                        size: 16,
-                        color: widget.expanded ? t.accent : t.muted,
+                FfCircleIcon(
+                  icon:
+                      widget.expanded ? AppIconType.close : AppIconType.plus,
+                  filled: !widget.expanded,
+                  margin: EdgeInsets.zero,
+                  onTap: widget.onToggle,
+                  label: widget.expanded ? l10n.cancel : l10n.addTask,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Pressable(
+                    onTap: widget.expanded ? null : widget.onToggle,
+                    child: Text(
+                      l10n.addTask,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: t.fontBody,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: widget.expanded ? t.ink : t.muted,
                       ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: widget.expanded
-                      ? TextField(
-                          controller: _controller,
-                          focusNode: _focus,
-                          autofocus: true,
-                          style: type.body.copyWith(color: t.ink),
-                          cursorColor: t.accent,
-                          cursorWidth: 1.6,
-                          maxLines: 1,
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (String _) => _submit(),
-                          onTapOutside: (_) =>
-                              FocusScope.of(context).unfocus(),
-                          decoration: InputDecoration.collapsed(
-                            hintText: l10n.addTask,
-                            hintStyle: type.body.copyWith(color: t.muted),
-                          ),
-                        )
-                      : Pressable(
-                          onTap: widget.onToggle,
-                          child: SizedBox(
-                            height: 48,
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                l10n.addTask,
-                                style: type.body.copyWith(color: t.muted),
-                              ),
-                            ),
-                          ),
-                        ),
                 ),
                 if (widget.expanded)
                   Pressable(
-                    onTap: widget.onToggle,
+                    key: const ValueKey<String>('add-task-submit'),
+                    onTap: _submit,
                     scale: 0.9,
-                    child: Semantics(
-                      button: true,
-                      label: l10n.cancel,
-                      child: SizedBox(
-                        width: 40,
-                        height: 48,
-                        child: Center(
-                          child: AppIcon(
-                            AppIconType.close,
-                            size: 14,
-                            color: t.muted,
-                          ),
+                    child: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: <Color>[t.accent, t.accentAlt],
+                        ),
+                        boxShadow: t.ffShadowSoft,
+                      ),
+                      child: Center(
+                        child: AppIcon(
+                          AppIconType.send,
+                          size: 20,
+                          color: t.onAccent,
                         ),
                       ),
                     ),
                   ),
               ],
             ),
-          ),
-          if (widget.expanded) ...<Widget>[
-            const SizedBox(height: AppSpacing.s2),
-            SegmentedControl<_TaskTab>(
-              values: const <_TaskTab>[
-                _TaskTab.today,
-                _TaskTab.week,
-                _TaskTab.overdue,
-              ],
-              labels: <String>[l10n.today, l10n.tomorrow, l10n.someday],
-              selected: _day,
-              onChanged: (_TaskTab day) => setState(() => _day = day),
-            ),
-            const SizedBox(height: AppSpacing.s2),
-            Row(
-              children: <Widget>[
-                _CycleChip(
-                  label: _day == _TaskTab.overdue
-                      ? l10n.startTime
-                      : _timeLabel(context),
-                  enabled: _day != _TaskTab.overdue,
-                  onTap: () => setState(
-                    () => _timeIndex = (_timeIndex + 1) % _timeSlots.length,
+            if (widget.expanded) ...<Widget>[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: t.softFill,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  autofocus: true,
+                  style: type.body.copyWith(color: t.ink),
+                  cursorColor: t.accent,
+                  cursorWidth: 1.6,
+                  maxLines: 1,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (String _) => _submit(),
+                  onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                  decoration: InputDecoration.collapsed(
+                    hintText: l10n.taskTitle,
+                    hintStyle: type.body.copyWith(color: t.muted),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s2),
-                _CycleChip(
-                  label: '$_duration ${l10n.minutesShort}',
-                  onTap: () => setState(() {
-                    final int next = _durations.indexOf(_duration) + 1;
-                    _duration = _durations[next % _durations.length];
-                  }),
-                ),
-                const Spacer(),
-                Text(
-                  l10n.duration,
-                  style: type.caption.copyWith(color: t.muted),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 10),
+              SegmentedControl<_TaskTab>(
+                values: const <_TaskTab>[
+                  _TaskTab.today,
+                  _TaskTab.week,
+                  _TaskTab.overdue,
+                ],
+                labels: <String>[l10n.today, l10n.tomorrow, l10n.someday],
+                selected: _day,
+                onChanged: (_TaskTab day) => setState(() => _day = day),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  _CycleChip(
+                    label: _day == _TaskTab.overdue
+                        ? l10n.startTime
+                        : _timeLabel(context),
+                    enabled: _day != _TaskTab.overdue,
+                    onTap: () => setState(
+                      () =>
+                          _timeIndex = (_timeIndex + 1) % _timeSlots.length,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s2),
+                  _CycleChip(
+                    label: '$_duration ${l10n.minutesShort}',
+                    onTap: () => setState(() {
+                      final int next = _durations.indexOf(_duration) + 1;
+                      _duration = _durations[next % _durations.length];
+                    }),
+                  ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
-
   String _timeLabel(BuildContext context) {
     final DateTime now = DateTime.now();
     final DateTime slot =
@@ -449,8 +444,11 @@ class _CycleChip extends StatelessWidget {
           height: 40,
           padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(t.radius),
-            border: Border.all(color: t.hairline, width: t.borderWidth),
+            borderRadius: BorderRadius.circular(14),
+            color: enabled ? t.softFill : t.surface,
+            border: enabled
+                ? null
+                : Border.all(color: t.hairline, width: t.borderWidth),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -458,7 +456,8 @@ class _CycleChip extends StatelessWidget {
               Text(
                 label,
                 style: type.caption.copyWith(
-                  color: enabled ? t.ink : t.tickOff,
+                  color: enabled ? t.ink : t.muted,
+                  fontWeight: FontWeight.w600,
                   fontFeatures: const <FontFeature>[
                     FontFeature.tabularFigures(),
                   ],
@@ -468,7 +467,7 @@ class _CycleChip extends StatelessWidget {
               AppIcon(
                 AppIconType.chevronDown,
                 size: 12,
-                color: enabled ? t.muted : t.tickOff,
+                color: enabled ? t.accent : t.muted,
               ),
             ],
           ),
@@ -497,86 +496,112 @@ class _ReviewDueStrip extends ConsumerWidget {
     if (due.isEmpty) return const SizedBox.shrink();
 
     final AppLocalizations l10n = context.l10n;
-    final AppType type = context.type;
     final AppTokens t = context.tokens;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
+      child: FfCard(
+        color: t.softFill,
+        shadow: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            AppIcon(AppIconType.review, size: 14, color: t.warning),
-            const SizedBox(width: AppSpacing.s2),
-            Text(
-              l10n.reviewsDue,
-              style: type.caption.copyWith(
-                color: t.warning,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-            Text('${due.length}', style: type.caption.copyWith(color: t.muted)),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.s1),
-        for (final ReviewEntry entry in due.take(3))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
-            child: Row(
+            Row(
               children: <Widget>[
+                AppIcon(AppIconType.review, size: 16, color: t.accent),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        entry.task.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.body,
-                      ),
-                      Text(
-                        '${l10n.reviewStageOf(entry.stage)} · '
-                        '${entry.overdue ? l10n.reviewOverdue : l10n.dueToday}',
-                        style: type.caption.copyWith(
-                          color: entry.overdue ? t.warning : t.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s2),
-                Pressable(
-                  onTap: () => onStart(entry),
-                  scale: 0.95,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s3,
-                      vertical: AppSpacing.s1,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(t.radius),
-                      border: Border.all(
-                        color: t.accent,
-                        width: t.borderWidth,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        AppIcon(AppIconType.play, size: 12, color: t.accent),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.startReview,
-                          style: type.caption.copyWith(color: t.accent),
-                        ),
-                      ],
+                  child: Text(
+                    l10n.reviewsDue,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: t.accent,
                     ),
                   ),
                 ),
+                FfBadge(count: '${due.length}'),
               ],
             ),
-          ),
-      ],
+            const SizedBox(height: 6),
+            for (final ReviewEntry entry in due.take(3))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            entry.task.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: t.fontBody,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: t.ink,
+                            ),
+                          ),
+                          Text(
+                            '${l10n.reviewStageOf(entry.stage)} · '
+                            '${entry.overdue ? l10n.reviewOverdue : l10n.dueToday}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: entry.overdue ? Ff.orange : t.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Pressable(
+                      onTap: () => onStart(entry),
+                      scale: 0.95,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: LinearGradient(
+                            colors: <Color>[t.accent, t.accentAlt],
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            AppIcon(
+                              AppIconType.play,
+                              size: 12,
+                              color: t.onAccent,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              l10n.startReview,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: t.onAccent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -602,7 +627,6 @@ class _TaskList extends StatelessWidget {
   final ValueChanged<TaskItem> onMoveToToday;
   final bool allEmpty;
 
-  @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) {
       return _Empty(
@@ -621,33 +645,63 @@ class _TaskList extends StatelessWidget {
       );
     }
 
+    final AppTokens t = context.tokens;
     final List<Widget> children = <Widget>[];
+    final List<TaskItem> bucket = <TaskItem>[];
     DateTime? lastDay;
 
-    for (final TaskItem task in rows) {
-      if (tab == _TaskTab.week) {
-        final DateTime day = _dayStart(task.scheduledAt ?? task.createdAt);
-        if (lastDay == null || !_sameDay(lastDay, day)) {
-          children.add(_DayHeader(day: day));
-          lastDay = day;
-        }
-      }
+    void flush() {
+      if (bucket.isEmpty) return;
+      final List<TaskItem> group = List<TaskItem>.of(bucket);
+      bucket.clear();
       children.add(
-        _Stagger(
-          index: children.length,
-          child: _TaskRow(
-            key: ValueKey<String>('task-${task.id ?? task.title}'),
-            task: task,
-            showDate: tab == _TaskTab.overdue,
-            onStart: () => onStart(task),
-            onToggle: () => onToggle(task),
-            onRemove: () => onRemove(task),
-            onRename: () => onRename(task),
-            onMoveToToday: () => onMoveToToday(task),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: 12),
+          child: FfCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: <Widget>[
+                for (int i = 0; i < group.length; i++) ...<Widget>[
+                  _Stagger(
+                    index: children.length + i,
+                    child: _TaskRow(
+                      key: ValueKey<String>(
+                        'task-${group[i].id ?? group[i].title}',
+                      ),
+                      task: group[i],
+                      showDate: tab == _TaskTab.overdue,
+                      onStart: () => onStart(group[i]),
+                      onToggle: () => onToggle(group[i]),
+                      onRemove: () => onRemove(group[i]),
+                      onRename: () => onRename(group[i]),
+                      onMoveToToday: () => onMoveToToday(group[i]),
+                    ),
+                  ),
+                  if (i != group.length - 1)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 54),
+                      child: Container(height: 1, color: t.softFill),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
       );
     }
+
+    for (final TaskItem task in rows) {
+      if (tab == _TaskTab.week) {
+        final DateTime day = _dayStart(task.scheduledAt ?? task.createdAt);
+        if (lastDay == null || !_sameDay(lastDay!, day)) {
+          flush();
+          children.add(_DayHeader(day: day));
+          lastDay = day;
+        }
+      }
+      bucket.add(task);
+    }
+    flush();
 
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.s6),
@@ -707,7 +761,6 @@ class _TaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final AppType type = context.type;
     final AppLocalizations l10n = context.l10n;
     final String locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -720,86 +773,107 @@ class _TaskRow extends StatelessWidget {
       if (task.pomodoroCount > 0) '×${task.pomodoroCount}',
     ];
 
-    return Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: t.hairline, width: t.borderWidth),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12),
       child: Row(
         children: <Widget>[
-          _TaskCheck(
-            value: task.completed,
-            label: task.title,
+          Pressable(
             onTap: onToggle,
+            scale: 0.9,
+            child: Semantics(
+              button: true,
+              toggled: task.completed,
+              label: task.title,
+              child: FfCheckDot(on: task.completed),
+            ),
           ),
-          const SizedBox(width: AppSpacing.s1),
+          const SizedBox(width: 12),
           Expanded(
             child: Pressable(
               onTap: onRename,
               scale: 0.99,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    // The strike fades in through the decoration colour; a
-                    // plain Text would swap it on in one frame.
-                    AnimatedDefaultTextStyle(
-                      duration: context.motion(AppMotion.base),
-                      curve: AppMotion.ease,
-                      style: type.body.copyWith(
-                        color: task.completed ? t.muted : t.ink,
-                        decoration: task.completed
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                        decorationColor: task.completed
-                            ? t.muted
-                            : const Color(0x00000000),
-                      ),
-                      child: Text(
-                        task.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // The strike fades in through the decoration colour; a plain
+                  // Text would swap it on in one frame.
+                  AnimatedDefaultTextStyle(
+                    duration: context.motion(AppMotion.base),
+                    curve: AppMotion.ease,
+                    style: TextStyle(
+                      fontFamily: t.fontBody,
+                      fontSize: 16,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      color: task.completed ? t.muted : t.ink,
+                      decoration: task.completed
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
+                      decorationColor: task.completed
+                          ? t.muted
+                          : const Color(0x00000000),
                     ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            meta.join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.caption.copyWith(color: t.muted),
-                          ),
+                    child: Text(
+                      task.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          meta.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12.5, color: t.muted),
                         ),
-                        if (showDate) ...<Widget>[
-                          const SizedBox(width: AppSpacing.s2),
-                          Pressable(
-                            onTap: onMoveToToday,
-                            child: Text(
-                              l10n.moveToToday,
-                              style: type.caption.copyWith(color: t.accent),
+                      ),
+                      if (showDate) ...<Widget>[
+                        const SizedBox(width: 8),
+                        Pressable(
+                          onTap: onMoveToToday,
+                          child: Text(
+                            l10n.moveToToday,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.accent,
                             ),
                           ),
-                        ],
+                        ),
                       ],
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
           if (!task.completed)
-            SquareIconButton(
-              icon: AppIconType.play,
-              size: 36,
-              iconSize: 13,
-              label: '${l10n.start} ${task.title}',
+            Pressable(
               onTap: onStart,
+              scale: 0.9,
+              child: Semantics(
+                button: true,
+                label: '${l10n.start} ${task.title}',
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: t.softFill,
+                  ),
+                  child: Center(
+                    child: AppIcon(
+                      AppIconType.play,
+                      size: 14,
+                      color: t.accent,
+                    ),
+                  ),
+                ),
+              ),
             ),
           Pressable(
             onTap: onRemove,
@@ -808,10 +882,10 @@ class _TaskRow extends StatelessWidget {
               button: true,
               label: l10n.delete,
               child: SizedBox(
-                width: 40,
-                height: AppSpacing.touch,
+                width: 36,
+                height: 48,
                 child: Center(
-                  child: AppIcon(AppIconType.close, size: 14, color: t.tickOff),
+                  child: AppIcon(AppIconType.close, size: 14, color: t.muted),
                 ),
               ),
             ),
@@ -823,120 +897,6 @@ class _TaskRow extends StatelessWidget {
 }
 
 /// A hairline square whose tick is drawn on, not swapped in.
-class _TaskCheck extends StatelessWidget {
-  const _TaskCheck({
-    required this.value,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool value;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppTokens t = context.tokens;
-
-    return Semantics(
-      button: true,
-      checked: value,
-      label: label,
-      child: Pressable(
-        onTap: onTap,
-        scale: 0.88,
-        child: SizedBox(
-          width: AppSpacing.touch,
-          height: AppSpacing.touch,
-          child: Center(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: value ? 1 : 0),
-              duration: AppMotion.base,
-              curve: AppMotion.ease,
-              builder: (BuildContext context, double progress, Widget? child) {
-                return CustomPaint(
-                  size: const Size.square(22),
-                  painter: _CheckPainter(
-                    progress: progress,
-                    border: Color.lerp(t.tickOff, t.accent, progress)!,
-                    fill: t.accent.withValues(alpha: progress),
-                    tick: t.onAccent,
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CheckPainter extends CustomPainter {
-  const _CheckPainter({
-    required this.progress,
-    required this.border,
-    required this.fill,
-    required this.tick,
-  });
-
-  final double progress;
-  final Color border;
-  final Color fill;
-  final Color tick;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final RRect box = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      const Radius.circular(4),
-    );
-
-    if (progress > 0) {
-      canvas.drawRRect(box, Paint()..color = fill);
-    }
-    canvas.drawRRect(
-      box.deflate(0.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = border,
-    );
-
-    final double drawn = ((progress - 0.25) / 0.75).clamp(0.0, 1.0).toDouble();
-    if (drawn <= 0) return;
-
-    // The tick is stroked on, segment by segment, so it reads as drawn rather
-    // than as an icon that swapped in.
-    final Offset a = Offset(size.width * 0.24, size.height * 0.52);
-    final Offset b = Offset(size.width * 0.44, size.height * 0.71);
-    final Offset c = Offset(size.width * 0.76, size.height * 0.32);
-    final double first = (b - a).distance;
-    final double second = (c - b).distance;
-    final double reached = (first + second) * drawn;
-
-    final Paint stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.square
-      ..color = tick;
-
-    if (reached <= first) {
-      canvas.drawLine(a, a + (b - a) * (reached / first), stroke);
-    } else {
-      canvas.drawLine(a, b, stroke);
-      canvas.drawLine(b, b + (c - b) * ((reached - first) / second), stroke);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_CheckPainter old) =>
-      old.progress != progress ||
-      old.border != border ||
-      old.fill != fill ||
-      old.tick != tick;
-}
-
 class _Loading extends StatelessWidget {
   const _Loading();
 

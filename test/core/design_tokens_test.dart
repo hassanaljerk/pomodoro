@@ -28,14 +28,14 @@ void main() {
       expect(dark.background, const Color(0xFF0A0920));
       expect(dark.surface, const Color(0xFF14123A));
       // The focus accent is the FocusFlow violet.
-      expect(dark.accent, const Color(0xFF8A5CFF));
+      expect(dark.accent, const Color(0xFF9B7BFF));
       expect(dark.hairline, const Color(0xFF2B2866));
       expect(dark.radius, 16);
 
       final AppTokens light =
           AppTokens.base(AppSkin.industrial, Brightness.light);
       expect(light.background, const Color(0xFFF3F0FF));
-      expect(light.accent, const Color(0xFF5B2BD9));
+      expect(light.accent, const Color(0xFF5B3FD9));
     });
 
     test('the type scale is size and weight, never colour', () {

@@ -97,12 +97,14 @@ class FfCircleIcon extends StatelessWidget {
     this.onTap,
     this.filled = false,
     this.label,
+    this.margin = const EdgeInsetsDirectional.only(start: 8),
   });
 
   final AppIconType icon;
   final VoidCallback? onTap;
   final bool filled;
   final String? label;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +112,7 @@ class FfCircleIcon extends StatelessWidget {
     final Widget body = Container(
       width: 42,
       height: 42,
-      margin: const EdgeInsetsDirectional.only(start: 8),
+      margin: margin,
       decoration: BoxDecoration(
         color: filled ? t.accent : t.softFill,
         shape: BoxShape.circle,
